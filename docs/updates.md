@@ -1,48 +1,63 @@
-# Публічні правки після публікації — механізм (правило від 29.11.2026)
+# Публічні правки після публікації — механізм, статус і готові тексти
 
 **Правило автора (діє для всіх майбутніх хакатонів):** правки вже
-опублікованих текстів НЕ вносити тихим редагуванням. Натомість:
+опублікованих текстів НЕ вносити тихим редагуванням:
 
-1. **Devpost** — функція проєкту **«Post an update»** (оновлення в стрічці
-   проєкту; бачать ті, хто стежить за проєктом).
-2. **dev.to** — **UPD-блок у КІНЦЬ статті** з датою й часом.
+1. **Devpost** — лише **новий** «Post an update»; раніше опубліковані
+   оновлення **редагувати не можна** (підтверджено автором 29.11).
+2. **dev.to** — **UPD-блок у кінці статті** з датою й часом; наявний UPD
+   можна доповнити в редакторі поста (це не переписування статті).
 
-Джерело: відповідь автора 29.11.2026; записано в досьє (§12, Conditions).
-Самі тексти правок — нижче, копі-паст. Дата/час у UPD — момент дописування:
-якщо постиш пізніше за час у шаблоні — онови його.
+Джерело правила: відповідь автора 29.11.2026; досьє §12.
+
+## Стан (перевірено по живих сторінках 29.11)
+
+| Площина | Що висить | Дата публікації |
+| --- | --- | --- |
+| Devpost, оновлення **#1** | «A clarification on the headline number…» (476 = сусідство; вердикт = прямий вплив) | Nov 29, 2026, 06:43 AM EST |
+| dev.to, **UPD #1** | «One clarification on "476 rows"…» у кінці статті | 29.11.2026, 13:35 (Kyiv) |
+| Обидва | **без речення про гасло** — `score is a claim` відсутній у текстах (звірено) | — |
+
+Отже, лишилось донести **одне речення про межу гасла** — тексти нижче.
 
 ---
 
-## 1. Devpost — текст оновлення (копі-паст у «Post an update»)
+## 1. Devpost — оновлення #2 (НОВЕ; редагування попереднього немає)
 
-**Title:** `What "476" means: direct breakage vs the four-hop neighbourhood`
+**Title:** `What "the path is the proof" means — a precision`
 
 **Body:**
 
 ```
-A clarification on the headline number, in the project's own vocabulary.
-
-The one-line verdict is the direct breakage — for PU-1004: 2 listings offline, 1 page deadened, 1 feed contract broken. That is what stopping the sale actually breaks.
-
-The 476 figure is the bounded four-hop neighbourhood: every Listing, Page, Rule, Campaign, Segment and Feed reachable from the product. Measured on the shipped store: 381 listings (379 of them belong to other products sharing the category) plus 95 shared objects. That layer is context, not breakage — the MCP tool says so in its own label: "direct = real breakage; neighbourhood = context, not breakage".
-
-Reachability is not causality: two products in one category do not break each other's listings — a path proves the link, not the damage. The same limit applies to the slogan used in the demo: a score is a claim; a path is a claim with evidence. The full breakdown lives in docs/limitations.md ("Reachability is not causality"); the query is queries/01_blast_radius.cypher.
+One more precision, so the slogan is not read as a causal claim: a path proves the connection between two objects — not that the far end will break. The README now reads "a score is a claim; a path is a claim with evidence": the evidence is the route itself, re-runnable in the viewer and citable by an agent. Causality is carried elsewhere — by the typed direct layer the verdict reads (2 listings for PU-1004, not 379) and by the queries that encode feed contracts and dates. Reachability is not causality; the full breakdown stays in docs/limitations.md ("Reachability is not causality").
 ```
 
 ---
 
-## 2. dev.to — UPD-блок (дописати в КІНЦЬ статті, після всього тексту)
+## 2. dev.to — доповнити наявний UPD
+
+Речення вставити в кінець наявного UPD-абзацу, **перед** `Full breakdown:`:
 
 ```
-**UPD — 29 November 2026, 13:35 (Kyiv):** One clarification on "476 rows": each row is an object reachable from the discontinued product within four hops — the neighbourhood, not a proven causal consequence. On the shipped store, 379 of those rows are listings of other products in the same category; PU-1004's own direct breakage is the verdict above — 2 listings, 1 page, 1 feed contract. The MCP tool labels the layers itself: *"direct = real breakage; neighbourhood = context, not breakage."* Reachability is not causality — presence at four hops is not proof of breakage, and the path in the demo proves the connection, not the damage: **a score is a claim; a path is a claim with evidence.** Full breakdown: docs/limitations.md, section "Reachability is not causality".
+The same limit applies to the slogan: the path proves the connection, not the damage — a score is a claim; a path is a claim with evidence.
+```
+
+**Запасний варіант** (якщо редагування поста недоступне) — другий блок у
+кінць статті, час заповнити моментом дописування:
+
+```
+**UPD — 29 November 2026, __:__ (Kyiv):** One more precision: the path proves the connection, not the damage — "a score is a claim; a path is a claim with evidence". Causality lives in the typed direct layer the verdict reads (2 listings for PU-1004, not 379) and in the queries that encode feed contracts and dates, not in the four-hop walk. Full breakdown: docs/limitations.md, "Reachability is not causality".
 ```
 
 ---
 
-## 3. Що вже виправлено в репо (29.11.2026, без тихого правлення публічного)
+## 3. Що вже виправлено в репо (29.11.2026)
 
-- `README.md` — прибрано узагальнення «every answer arrives as a path» /
-  «every why-question answers with a path»: тепер proof-питання (02) і
-  bounding-сусідство (01) описані окремо, з підписом шарів;
-- `docs/limitations.md` — новий розділ **«Reachability is not causality»**
-  з повним розкладом 476 = 381 (379 чужих + 2 свої) + 95 спільних.
+- `README.md` (2 місця): гасло → **«A score is a claim. A path is a claim
+  with evidence.»**; прибрано «consequence is proven, not asserted»;
+- `docs/limitations.md`: розділ **«Reachability is not causality»**
+  (476 = 381 лістинг, з них **379 чужих** + 2 свої, + 95 спільних об'єктів);
+- `PLAN64`, крок 59: блок **«Якщо запитають про причинність»** — дослівна
+  30-секундна відповідь суддям;
+- **не редагується:** твіт 28.11 («one path as proof» — одна публікація) і
+  субтитр відео 0:23 (заморожене) — пояснюються блоком кроку 59.
