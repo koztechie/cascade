@@ -44,8 +44,18 @@ venv:
 data:
 	$(PYTHON) scripts/generate_data.py
 
+# Refuses to delete a store this repository did not commit: the file must be
+# tracked and match HEAD (escape: FORCE=1) — rationale in docs/limitations.md.
 store: setup data
 	@mkdir -p store
+	@if [ -f "$(STORE)" ] && [ "$(FORCE)" != "1" ] && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then \
+	  git cat-file -e "HEAD:$(STORE)" 2>/dev/null && git diff --quiet HEAD -- "$(STORE)" 2>/dev/null || { \
+	    echo "== store: refusing to delete $(STORE): it is not this repository's committed file =="; \
+	    echo "==          a verification run must not destroy data it did not generate. Move =="; \
+	    echo "==          your file aside — or re-run with FORCE=1 if replacing it is intentional. =="; \
+	    exit 1; \
+	  }; \
+	fi
 	@echo "rebuilding $(STORE) — this replaces whatever is in the file (explicit target)"
 	@rm -rf $(STORE)
 	$(RELATE) query --database $(STORE) < data/load.cypher

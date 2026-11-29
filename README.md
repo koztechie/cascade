@@ -26,7 +26,7 @@
 
 What breaks if we stop selling · why a listing was rejected · what is invisible or unlinked · what a merge touches (an inventory, not a simulation) · which products get rejected next · promo standing as of `as_of` (pinned by the scripts) · the one fix that clears the most risk — seven one-statement files in `queries/`, swap `$sku` / `$from` / `$to`.
 
-**Two layers.** The **verdict** is what actually stops — two listings, one page, one feed contract. The **reach** is what is merely near — 476 objects within four hops, *context, not breakage* — why you can trust it; the number alone is never the claim.
+**Two layers.** The **verdict** is what actually stops — two listings, one page, one feed contract. The **reach** is what is merely near — objects within four hops, *context, not breakage* — why you can trust it; the number alone is never the claim.
 
 **The walk-through, no Cypher:** open [`viewer.html`](viewer.html) → paste `make report`'s verdict into the ticket (markdown) → the tables show *why* → section 4: the **47 products** failing the **next feed sync** → section 7: backfill `gtin`, clearing **67 feed risks**.
 

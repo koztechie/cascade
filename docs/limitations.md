@@ -286,6 +286,13 @@ Stated plainly, in the spirit of the honest status pages in this gallery:
   read-write, so a rebuild equals the committed file — checked by rebuilding
   twice. Read-only opens never trigger it; a manual read-write `relate query`
   does, and any `make` target restores the stable bytes.
+- **The rebuild refuses to delete data it did not generate** (`make store`,
+  and through it `verify` and `golden`): before its `rm -rf`, the target
+  requires the file at `$(STORE)` to be this repository's committed store —
+  tracked, matching `HEAD`, inside the checkout — otherwise it stops with
+  the reason and a `FORCE=1` escape (own catalog at the standard path, a
+  `STORE=` override, a file someone dropped in). Outside a git checkout the
+  guard does not engage: there is no baseline to compare against.
 - **The end-to-end story runs on one SKU (`PU-1004`) and one merge pair.**
   The other queries run catalog-wide, but no second SKU walkthrough has been
   recorded — a single demo SKU can flatter a system, and a small demo set is
