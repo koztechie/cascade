@@ -7,6 +7,18 @@
 *Embedded and agent-native — **no signup, no server**: one deterministic,
 inspectable file, and every answer is **connected context you can cite**.*
 
+**In 20 seconds:** one question — *what breaks if we stop selling this
+product?* — answered as a path you can re-run, not a score to trust.
+
+- **The verdict leads:** delisting `PU-1004` takes **2 listings** offline,
+  deadens **1 page**, breaks **1 feed contract**; everything else within four
+  hops is labelled *neighbourhood — context, not breakage*.
+- **Run it:** `git clone` + `make verify` → `== verify: OK ==` in **12–17 s**
+  (step by step in *Run it in 60 seconds* below).
+- **What it is not:** synthetic data, no causality claims —
+  [limitations](docs/limitations.md) and the
+  [scenario matrix](docs/scenarios.md) say the rest.
+
 [![In the viewer, one click on a product lights up every edge it touches — each edge a real relationship in the committed store](video/viewer.gif)](viewer.html)
 
 *That is [`viewer.html`](viewer.html) above: **click a product**, and every edge
@@ -554,8 +566,8 @@ there; growing past one file is a change of address, not a rewrite.
 
 ## Use this template, add your case
 
-The shape is deliberately generic: a committed store, eleven gates, a one-line
-verdict, five read-only MCP tools. To point it at your own catalog, change the
+The shape is deliberately generic: a committed store and a one-line verdict.
+To point it at your own catalog, change the
 generator (`scripts/generate_data.py`, seed 42) and `data/demo_params.json`,
 then adjust the seven questions in `queries/` — each one a single statement you
 can copy out on its own. The report is markdown, so your case ends up in a
