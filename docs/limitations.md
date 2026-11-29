@@ -43,6 +43,11 @@ score without data would be an invented edge, the one thing this project
 refuses to make. The report answers what touches what, what breaks at the next
 sync and which single fix clears the most; the manager still brings the GMV.
 An explicit numbered runbook on top of the verdict is the cheapest next step.
+Likewise, query `04` is a merge **impact inventory**, not a simulation: it
+lists what must be re-pointed after the merge, not what the merged state would
+do. A real counterfactual — build the merged state, diff it against the
+before-picture, compare the values of rules that would then co-apply, compute
+the new prices — needs a state builder, and stays on this list.
 
 ## One writer per store (a Relate rule)
 
