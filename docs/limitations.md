@@ -204,6 +204,13 @@ and every stage of it is a named roadmap item rather than a hidden wish: the
 submission is the mechanism plus two non-dev surfaces; the persona's journey
 is what comes after the importer.
 
+The same rule governs the **direct layer**: `direct_counts` counts only
+**live** listings (pending and rejected were never selling) and the product's
+own page — measured: zero shared pages in this store. What a delisting does
+to an out-of-stock page, to a page carrying alternatives, or to a feed that
+auto-removes the SKU is post-change behaviour: that needs the state builder,
+not a count.
+
 ## What this demo does not prove
 
 Stated plainly, in the spirit of the honest status pages in this gallery:
