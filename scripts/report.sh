@@ -58,9 +58,10 @@ echo "##4. Rejection risk pool (will fail the next feed sync)"
 echo
 "$RELATE" query --database "$STORE" --read-only --mode markdown < queries/05_rejection_risk.cypher
 echo
-echo "##5. Promo standing as of2026-12-09 (active vs expired)"
+AS_OF="${AS_OF:-2026-12-09}"
+echo "##5. Promo standing as of$AS_OF (active vs expired)"
 echo
-"$RELATE" query --database "$STORE" --read-only --mode markdown < queries/06_active_vs_expired.cypher
+"$RELATE" query --database "$STORE" --read-only --mode markdown --param "as_of=\"$AS_OF\"" < queries/06_active_vs_expired.cypher
 echo
 echo "##6. Dry run: merge \`${FROM}\` into \`${TO}\` — what collides"
 echo

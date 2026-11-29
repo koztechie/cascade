@@ -59,6 +59,12 @@ has to discover it the hard way.
   the cap bounds the answer, not the work, and `row_count` stays exact on
   purpose (the CLI/MCP parity gate reads it). A bounded two-phase fetch
   belongs with real stores — i.e., with the importer.
+- **Promos carry an end date only.** `active_from` is null on every rule, so
+  "not started" is not a state the graph can report — a generator gap, not a
+  query that ignored a column. History stays out under "No time travel". The
+  as-of date itself is a parameter now (`--param as_of=…` / `AS_OF=…`), and
+  only the test callers pin it: determinism lives in the harness, not in a
+  crippled query.
 
 ## What would come next
 

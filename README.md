@@ -91,7 +91,7 @@ statement each:
 3. **What is invisible or unlinked** right now? → `queries/03_orphans.cypher`
 4. **Merge impact: what the merge touches** if we merge category X into Y — every rule, campaign, mapping, segment and page to re-point, listed before you make it (an inventory of decisions, not a state simulation — see limitations) → `queries/04_merge_conflicts.cypher`
 5. **Which products will be rejected next** (required field missing, found early)? → `queries/05_rejection_risk.cypher`
-6. **Is this promo still in force?** — standing of every promo rule as of a fixed date → `queries/06_active_vs_expired.cypher`
+6. **Is this promo still in force?** — standing of every promo rule as of an `as_of` date parameter; the scripts pin the submission date so tests stay deterministic → `queries/06_active_vs_expired.cypher`
 7. **What single fix clears the most risk?** — remediation ranked by payoff → `queries/07_remediation.cypher`
 
 Each check is **one Cypher file** — swap `$sku` / `$from` / `$to` to ask the

@@ -148,8 +148,9 @@ if query_out - "FAIL 07: control count query errored" "$RELATE" query --database
   echo "   negative control: 553 products with gtin are never flagged"
 fi
 
-echo "-- 08 temporal standing (promo active vs expired as of 2026-12-09)"
-if query_out 8 "FAIL 08: query errored" "$RELATE" query --database "$STORE" --read-only --mode table < queries/06_active_vs_expired.cypher; then
+AS_OF="${AS_OF:-2026-12-09}"
+echo "-- 08 temporal standing (promo active vs expired as of $AS_OF)"
+if query_out 8 "FAIL 08: query errored" "$RELATE" query --database "$STORE" --read-only --mode table --param "as_of=\"$AS_OF\"" < queries/06_active_vs_expired.cypher; then
   echo "$out" | grep -q 'active'   || { echo "FAIL 08: no active promo row"; fail=1; }
   echo "$out" | grep -q 'expired' || { echo "FAIL 08: no expired promo row"; fail=1; }
 fi

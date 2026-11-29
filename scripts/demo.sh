@@ -39,9 +39,10 @@ echo "### 05 — What will the marketplace reject next? (proactive, before it sa
   < queries/05_rejection_risk.cypher
 
 echo
-echo "### 06 — Which promos are active vs expired as of 2026-12-09?"
+AS_OF="${AS_OF:-2026-12-09}"
+echo "### 06 — Which promos are active vs expired as of $AS_OF?"
 "$RELATE" query --database "$STORE" --read-only --mode table \
-  < queries/06_active_vs_expired.cypher
+  --param "as_of=\"$AS_OF\"" < queries/06_active_vs_expired.cypher
 
 echo
 echo "### 07 — Which single fix clears the most rejection risk?"
