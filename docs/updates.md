@@ -26,7 +26,7 @@ The one-line verdict is the direct breakage — for PU-1004: 2 listings offline,
 
 The 476 figure is the bounded four-hop neighbourhood: every Listing, Page, Rule, Campaign, Segment and Feed reachable from the product. Measured on the shipped store: 381 listings (379 of them belong to other products sharing the category) plus 95 shared objects. That layer is context, not breakage — the MCP tool says so in its own label: "direct = real breakage; neighbourhood = context, not breakage".
 
-Reachability is not causality: two products in one category do not break each other's listings. The full breakdown lives in docs/limitations.md ("Reachability is not causality"); the query is queries/01_blast_radius.cypher.
+Reachability is not causality: two products in one category do not break each other's listings — a path proves the link, not the damage. The same limit applies to the slogan used in the demo: a score is a claim; a path is a claim with evidence. The full breakdown lives in docs/limitations.md ("Reachability is not causality"); the query is queries/01_blast_radius.cypher.
 ```
 
 ---
@@ -34,7 +34,7 @@ Reachability is not causality: two products in one category do not break each ot
 ## 2. dev.to — UPD-блок (дописати в КІНЦЬ статті, після всього тексту)
 
 ```
-**UPD — 29 November 2026, 13:35 (Kyiv):** One clarification on "476 rows": each row is an object reachable from the discontinued product within four hops — the neighbourhood, not a proven causal consequence. On the shipped store, 379 of those rows are listings of other products in the same category; PU-1004's own direct breakage is the verdict above — 2 listings, 1 page, 1 feed contract. The MCP tool labels the layers itself: *"direct = real breakage; neighbourhood = context, not breakage."* Reachability is not causality — presence at four hops is not proof of breakage. Full breakdown: docs/limitations.md, section "Reachability is not causality".
+**UPD — 29 November 2026, 13:35 (Kyiv):** One clarification on "476 rows": each row is an object reachable from the discontinued product within four hops — the neighbourhood, not a proven causal consequence. On the shipped store, 379 of those rows are listings of other products in the same category; PU-1004's own direct breakage is the verdict above — 2 listings, 1 page, 1 feed contract. The MCP tool labels the layers itself: *"direct = real breakage; neighbourhood = context, not breakage."* Reachability is not causality — presence at four hops is not proof of breakage, and the path in the demo proves the connection, not the damage: **a score is a claim; a path is a claim with evidence.** Full breakdown: docs/limitations.md, section "Reachability is not causality".
 ```
 
 ---

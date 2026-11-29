@@ -135,9 +135,10 @@ the pattern, the join list and the recursive CTE are
 
 **An agent asks → five read-only MCP tools → the graph → an auditable path
 comes back.** Nothing writes, nothing guesses: `read_cypher`, `get_schema`,
-`blast_radius`, `rejection_causes`, `remediation`. **The path is the proof** —
-not a confidence score, not a summary: a route through the graph you can open
-in the viewer and run again yourself.
+`blast_radius`, `rejection_causes`, `remediation`. **A score is a claim. A
+path is a claim with evidence.** The evidence is the route itself — through
+the graph, openable in the viewer, re-runnable by you: proof of the
+connection, while the verdict counts the breakage.
 
 ## What connects to what
 
@@ -176,11 +177,12 @@ The full node and relationship tables live under [How it uses Relate](#how-it-us
   | `FEATURES`, `COVERS`, `LINKS_TO` | what the site shows and links |
 
 Where the answer is a route, it arrives as a **path** — the route from the
-change to the consequence, so the consequence is proven, not asserted.
-Queries that check existence (`03`, `05`) report the objects themselves; `02`
-returns its proof path as columns (listing → product → category → mapping →
-feed), while `01` returns the bounded neighbourhood with distances — **context,
-not breakage**, exactly as the MCP tool labels it.
+change to the object, so the connection is shown, not asserted: a path proves
+the link exists, not that the far end breaks. Queries that check existence
+(`03`, `05`) report the objects themselves; `02` returns its proof path as
+columns (listing → product → category → mapping → feed), while `01` returns
+the bounded neighbourhood with distances — **context, not breakage**, exactly
+as the MCP tool labels it.
 
 ## Run it in 60 seconds (what a judge can explore)
 
