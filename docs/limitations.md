@@ -23,6 +23,15 @@ has to discover it the hard way.
   theory but is cut from scope on purpose (clarity over exhaustiveness).
 - **No time travel.** The graph is current-state. Historical change log is not
   modeled.
+- **One planted disease, one generic check.** The store plants exactly one
+  required-field defect (missing `gtin`); the root-cause, early-warning and
+  remediation queries share one field-generic predicate
+  (`m.required AND p[m.target_field] IS NULL`) — correct for whichever field
+  the contract demands, demonstrated on the one the data has. Format
+  validation (invalid GTIN, currency, broken images) and marketplace-rule
+  checks are not modeled at all, and the schema carries no feed→marketplace
+  edge to verify that a feed matches the listing's marketplace — those belong
+  to the feed platform or to the next schema.
 
 ## Product gaps (honest list)
 

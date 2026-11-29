@@ -7,7 +7,7 @@
 //     < queries/07_remediation.cypher
 MATCH (p:Product)-[:IN_CATEGORY]->(c:Category)
 MATCH (f:Feed)-[:HAS_MAPPING]->(m:Mapping)-[:APPLIES_TO]->(c)
-WHERE m.required AND p.gtin IS NULL
+WHERE m.required AND p[m.target_field] IS NULL
 RETURN m.target_field AS missing_field,
        count(DISTINCT p) AS products_to_fix,
        count(*) AS feed_risks_cleared

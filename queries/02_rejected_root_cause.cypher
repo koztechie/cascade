@@ -6,7 +6,7 @@
 //     < queries/02_rejected_root_cause.cypher
 MATCH (l:Listing {status: 'rejected'})-[:OFFERS]->(p:Product)-[:IN_CATEGORY]->(c:Category)
 MATCH (f:Feed)-[:HAS_MAPPING]->(m:Mapping)-[:APPLIES_TO]->(c)
-WHERE m.required AND p.gtin IS NULL
+WHERE m.required AND p[m.target_field] IS NULL
 RETURN l.id AS listing,
        p.sku AS sku,
        c.name AS category,

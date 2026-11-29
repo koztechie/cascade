@@ -7,7 +7,7 @@
 //     < queries/05_rejection_risk.cypher
 MATCH (p:Product)-[:IN_CATEGORY]->(c:Category)
 MATCH (f:Feed)-[:HAS_MAPPING]->(m:Mapping)-[:APPLIES_TO]->(c)
-WHERE m.required AND p.gtin IS NULL
+WHERE m.required AND p[m.target_field] IS NULL
 RETURN p.sku AS sku,
        p.status AS status,
        c.name AS category,
