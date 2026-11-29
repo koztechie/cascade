@@ -61,6 +61,10 @@ before-picture, compare the values of rules that would then co-apply, compute
 the new prices — needs a state builder, and stays on this list. So does a
 second planted disease — a required `color` on another category — which would
 give the fix ranking more than one contestant without touching the mechanism.
+Above all, the gap this project cannot argue away: **a real public feed
+through the importer, checked against `docs/scenarios.md`, with scenarios
+authored by someone who did not write these queries** — the difference
+between a mechanism that works and a value that is measured.
 
 ## One writer per store (a Relate rule)
 
