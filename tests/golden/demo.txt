@@ -508,6 +508,44 @@ L-0309-0 | OR-1309 | Lighting  | Google Merchant Center | gtin
 L-0417-0 | OR-1417 | Fitness   | Google Merchant Center | gtin         
 L-0417-1 | OR-1417 | Fitness   | Google Merchant Center | gtin         
 L-0417-2 | OR-1417 | Fitness   | Google Merchant Center | gtin         
+L-0085-0 | PU-1085 | Audio     | Google Merchant Center | gtin         
+L-0085-1 | PU-1085 | Audio     | Google Merchant Center | gtin         
+L-0123-0 | PU-1123 | Audio     | Google Merchant Center | gtin         
+L-0167-0 | PU-1167 | Kitchen   | Google Merchant Center | gtin         
+L-0250-0 | PU-1250 | Audio     | Google Merchant Center | gtin         
+L-0250-1 | PU-1250 | Audio     | Google Merchant Center | gtin         
+L-0521-0 | PU-1521 | Boots     | Google Merchant Center | gtin         
+L-0012-0 | QU-1012 | Fitness   | Google Merchant Center | gtin         
+L-0396-0 | TE-1396 | Storage   | Google Merchant Center | gtin         
+L-0508-0 | TE-1508 | Skincare  | Google Merchant Center | gtin         
+L-0578-0 | TE-1578 | Outdoor   | Google Merchant Center | gtin         
+L-0093-0 | VE-1093 | Wearables | Google Merchant Center | gtin         
+L-0093-1 | VE-1093 | Wearables | Google Merchant Center | gtin         
+L-0131-0 | VE-1131 | Skincare  | Google Merchant Center | gtin         
+L-0131-1 | VE-1131 | Skincare  | Google Merchant Center | gtin         
+L-0131-2 | VE-1131 | Skincare  | Google Merchant Center | gtin         
+L-0221-0 | VE-1221 | Sandals   | Google Merchant Center | gtin         
+L-0221-1 | VE-1221 | Sandals   | Google Merchant Center | gtin         
+L-0229-0 | VE-1229 | Outdoor   | Google Merchant Center | gtin         
+L-0081-0 | BR-1081 | Haircare  | Meta Catalog           | gtin         
+L-0343-0 | BR-1343 | Audio     | Meta Catalog           | gtin         
+L-0256-0 | NO-1256 | Audio     | Meta Catalog           | gtin         
+L-0293-0 | NO-1293 | Skincare  | Meta Catalog           | gtin         
+L-0297-0 | NO-1297 | Haircare  | Meta Catalog           | gtin         
+L-0297-1 | NO-1297 | Haircare  | Meta Catalog           | gtin         
+L-0346-0 | NO-1346 | Wearables | Meta Catalog           | gtin         
+L-0346-1 | NO-1346 | Wearables | Meta Catalog           | gtin         
+L-0085-0 | PU-1085 | Audio     | Meta Catalog           | gtin         
+L-0085-1 | PU-1085 | Audio     | Meta Catalog           | gtin         
+L-0123-0 | PU-1123 | Audio     | Meta Catalog           | gtin         
+L-0250-0 | PU-1250 | Audio     | Meta Catalog           | gtin         
+L-0250-1 | PU-1250 | Audio     | Meta Catalog           | gtin         
+L-0508-0 | TE-1508 | Skincare  | Meta Catalog           | gtin         
+L-0093-0 | VE-1093 | Wearables | Meta Catalog           | gtin         
+L-0093-1 | VE-1093 | Wearables | Meta Catalog           | gtin         
+L-0131-0 | VE-1131 | Skincare  | Meta Catalog           | gtin         
+L-0131-1 | VE-1131 | Skincare  | Meta Catalog           | gtin         
+L-0131-2 | VE-1131 | Skincare  | Meta Catalog           | gtin         
 
 ### 03 — What is invisible or unlinked right now?
 issue             | detail                     
@@ -684,33 +722,75 @@ page         | /c/sneakers                  | Sneakers
 page         | /c/boots                     | Boots   
 
 ### 05 — What will the marketplace reject next? (proactive, before it says no)
-sku     | status | category  | feed                   | missing_field
---------+--------+-----------+------------------------+--------------
-AU-1028 | active | Outdoor   | Google Merchant Center | gtin         
-AU-1152 | active | Kitchen   | Google Merchant Center | gtin         
-AU-1499 | active | Sneakers  | Google Merchant Center | gtin         
-BL-1092 | active | Boots     | Google Merchant Center | gtin         
-BL-1436 | active | Outdoor   | Google Merchant Center | gtin         
-BR-1081 | active | Haircare  | Meta Catalog           | gtin         
-BR-1081 | active | Haircare  | Google Merchant Center | gtin         
-BR-1117 | active | Boots     | Google Merchant Center | gtin         
-BR-1343 | active | Audio     | Meta Catalog           | gtin         
-BR-1343 | active | Audio     | Google Merchant Center | gtin         
-IR-1502 | active | Storage   | Google Merchant Center | gtin         
-KR-1445 | active | Outdoor   | Google Merchant Center | gtin         
-NO-1256 | active | Audio     | Meta Catalog           | gtin         
-NO-1256 | active | Audio     | Google Merchant Center | gtin         
-NO-1293 | active | Skincare  | Meta Catalog           | gtin         
-NO-1293 | active | Skincare  | Google Merchant Center | gtin         
-NO-1297 | active | Haircare  | Meta Catalog           | gtin         
-NO-1297 | active | Haircare  | Google Merchant Center | gtin         
-NO-1346 | active | Wearables | Meta Catalog           | gtin         
-NO-1346 | active | Wearables | Google Merchant Center | gtin         
-NO-1392 | active | Haircare  | Meta Catalog           | gtin         
-NO-1392 | active | Haircare  | Google Merchant Center | gtin         
-OR-1309 | active | Lighting  | Google Merchant Center | gtin         
-OR-1417 | active | Fitness   | Google Merchant Center | gtin         
-PU-1085 | active | Audio     | Meta Catalog           | gtin         
+sku     | status       | category  | feed                   | missing_field
+--------+--------------+-----------+------------------------+--------------
+AU-1028 | active       | Outdoor   | Google Merchant Center | gtin         
+AU-1152 | active       | Kitchen   | Google Merchant Center | gtin         
+AU-1499 | active       | Sneakers  | Google Merchant Center | gtin         
+BL-1092 | active       | Boots     | Google Merchant Center | gtin         
+BL-1436 | active       | Outdoor   | Google Merchant Center | gtin         
+BR-1081 | active       | Haircare  | Meta Catalog           | gtin         
+BR-1081 | active       | Haircare  | Google Merchant Center | gtin         
+BR-1117 | active       | Boots     | Google Merchant Center | gtin         
+BR-1343 | active       | Audio     | Meta Catalog           | gtin         
+BR-1343 | active       | Audio     | Google Merchant Center | gtin         
+IR-1502 | active       | Storage   | Google Merchant Center | gtin         
+KR-1445 | active       | Outdoor   | Google Merchant Center | gtin         
+NO-1256 | active       | Audio     | Meta Catalog           | gtin         
+NO-1256 | active       | Audio     | Google Merchant Center | gtin         
+NO-1293 | active       | Skincare  | Meta Catalog           | gtin         
+NO-1293 | active       | Skincare  | Google Merchant Center | gtin         
+NO-1297 | active       | Haircare  | Meta Catalog           | gtin         
+NO-1297 | active       | Haircare  | Google Merchant Center | gtin         
+NO-1346 | active       | Wearables | Meta Catalog           | gtin         
+NO-1346 | active       | Wearables | Google Merchant Center | gtin         
+NO-1392 | active       | Haircare  | Meta Catalog           | gtin         
+NO-1392 | active       | Haircare  | Google Merchant Center | gtin         
+OR-1309 | active       | Lighting  | Google Merchant Center | gtin         
+OR-1417 | active       | Fitness   | Google Merchant Center | gtin         
+PU-1085 | active       | Audio     | Meta Catalog           | gtin         
+PU-1085 | active       | Audio     | Google Merchant Center | gtin         
+PU-1123 | active       | Audio     | Meta Catalog           | gtin         
+PU-1123 | active       | Audio     | Google Merchant Center | gtin         
+PU-1125 | active       | Haircare  | Meta Catalog           | gtin         
+PU-1125 | active       | Haircare  | Google Merchant Center | gtin         
+PU-1167 | active       | Kitchen   | Google Merchant Center | gtin         
+PU-1186 | active       | Audio     | Meta Catalog           | gtin         
+PU-1186 | active       | Audio     | Google Merchant Center | gtin         
+PU-1250 | active       | Audio     | Meta Catalog           | gtin         
+PU-1250 | active       | Audio     | Google Merchant Center | gtin         
+PU-1368 | active       | Outdoor   | Google Merchant Center | gtin         
+PU-1521 | active       | Boots     | Google Merchant Center | gtin         
+QU-1012 | active       | Fitness   | Google Merchant Center | gtin         
+QU-1223 | active       | Sneakers  | Google Merchant Center | gtin         
+SU-1577 | active       | Sandals   | Google Merchant Center | gtin         
+TE-1255 | active       | Haircare  | Meta Catalog           | gtin         
+TE-1255 | active       | Haircare  | Google Merchant Center | gtin         
+TE-1396 | active       | Storage   | Google Merchant Center | gtin         
+TE-1408 | active       | Wearables | Meta Catalog           | gtin         
+TE-1408 | active       | Wearables | Google Merchant Center | gtin         
+TE-1508 | active       | Skincare  | Meta Catalog           | gtin         
+TE-1508 | active       | Skincare  | Google Merchant Center | gtin         
+TE-1578 | active       | Outdoor   | Google Merchant Center | gtin         
+VE-1093 | active       | Wearables | Meta Catalog           | gtin         
+VE-1093 | active       | Wearables | Google Merchant Center | gtin         
+VE-1131 | active       | Skincare  | Meta Catalog           | gtin         
+VE-1131 | active       | Skincare  | Google Merchant Center | gtin         
+VE-1221 | active       | Sandals   | Google Merchant Center | gtin         
+VE-1229 | active       | Outdoor   | Google Merchant Center | gtin         
+BL-1219 | discontinued | Fitness   | Google Merchant Center | gtin         
+IR-1582 | discontinued | Storage   | Google Merchant Center | gtin         
+NO-1177 | discontinued | Skincare  | Meta Catalog           | gtin         
+NO-1177 | discontinued | Skincare  | Google Merchant Center | gtin         
+NO-1275 | discontinued | Outdoor   | Google Merchant Center | gtin         
+PU-1306 | discontinued | Skincare  | Meta Catalog           | gtin         
+PU-1306 | discontinued | Skincare  | Google Merchant Center | gtin         
+SU-1400 | discontinued | Outdoor   | Google Merchant Center | gtin         
+BR-1170 | pending      | Outdoor   | Google Merchant Center | gtin         
+BR-1580 | pending      | Storage   | Google Merchant Center | gtin         
+NO-1284 | pending      | Fitness   | Google Merchant Center | gtin         
+PU-1070 | pending      | Haircare  | Meta Catalog           | gtin         
+PU-1070 | pending      | Haircare  | Google Merchant Center | gtin         
 
 ### 06 — Which promos are active vs expired as of 2026-12-09?
 promo                      | category | valid_until | status 

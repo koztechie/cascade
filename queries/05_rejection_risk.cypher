@@ -13,5 +13,4 @@ RETURN p.sku AS sku,
        c.name AS category,
        f.name AS feed,
        m.target_field AS missing_field
-ORDER BY p.status, sku
-LIMIT 25;
+ORDER BY p.status, sku;

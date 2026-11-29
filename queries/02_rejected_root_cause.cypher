@@ -15,5 +15,4 @@ RETURN l.id AS listing,
        c.name AS category,
        f.name AS feed,
        m.target_field AS missing_field
-ORDER BY feed, sku
-LIMIT 25;
+ORDER BY feed, sku;

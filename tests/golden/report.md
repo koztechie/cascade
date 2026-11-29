@@ -59,6 +59,48 @@ _Below: the4-hop neighbourhood — context, not breakage. Direct consequences ar
 | OR-1309 | active | Lighting | Google Merchant Center | gtin |
 | OR-1417 | active | Fitness | Google Merchant Center | gtin |
 | PU-1085 | active | Audio | Meta Catalog | gtin |
+| PU-1085 | active | Audio | Google Merchant Center | gtin |
+| PU-1123 | active | Audio | Meta Catalog | gtin |
+| PU-1123 | active | Audio | Google Merchant Center | gtin |
+| PU-1125 | active | Haircare | Meta Catalog | gtin |
+| PU-1125 | active | Haircare | Google Merchant Center | gtin |
+| PU-1167 | active | Kitchen | Google Merchant Center | gtin |
+| PU-1186 | active | Audio | Meta Catalog | gtin |
+| PU-1186 | active | Audio | Google Merchant Center | gtin |
+| PU-1250 | active | Audio | Meta Catalog | gtin |
+| PU-1250 | active | Audio | Google Merchant Center | gtin |
+| PU-1368 | active | Outdoor | Google Merchant Center | gtin |
+| PU-1521 | active | Boots | Google Merchant Center | gtin |
+| QU-1012 | active | Fitness | Google Merchant Center | gtin |
+| QU-1223 | active | Sneakers | Google Merchant Center | gtin |
+| SU-1577 | active | Sandals | Google Merchant Center | gtin |
+| TE-1255 | active | Haircare | Meta Catalog | gtin |
+| TE-1255 | active | Haircare | Google Merchant Center | gtin |
+| TE-1396 | active | Storage | Google Merchant Center | gtin |
+| TE-1408 | active | Wearables | Meta Catalog | gtin |
+| TE-1408 | active | Wearables | Google Merchant Center | gtin |
+| TE-1508 | active | Skincare | Meta Catalog | gtin |
+| TE-1508 | active | Skincare | Google Merchant Center | gtin |
+| TE-1578 | active | Outdoor | Google Merchant Center | gtin |
+| VE-1093 | active | Wearables | Meta Catalog | gtin |
+| VE-1093 | active | Wearables | Google Merchant Center | gtin |
+| VE-1131 | active | Skincare | Meta Catalog | gtin |
+| VE-1131 | active | Skincare | Google Merchant Center | gtin |
+| VE-1221 | active | Sandals | Google Merchant Center | gtin |
+| VE-1229 | active | Outdoor | Google Merchant Center | gtin |
+| BL-1219 | discontinued | Fitness | Google Merchant Center | gtin |
+| IR-1582 | discontinued | Storage | Google Merchant Center | gtin |
+| NO-1177 | discontinued | Skincare | Meta Catalog | gtin |
+| NO-1177 | discontinued | Skincare | Google Merchant Center | gtin |
+| NO-1275 | discontinued | Outdoor | Google Merchant Center | gtin |
+| PU-1306 | discontinued | Skincare | Meta Catalog | gtin |
+| PU-1306 | discontinued | Skincare | Google Merchant Center | gtin |
+| SU-1400 | discontinued | Outdoor | Google Merchant Center | gtin |
+| BR-1170 | pending | Outdoor | Google Merchant Center | gtin |
+| BR-1580 | pending | Storage | Google Merchant Center | gtin |
+| NO-1284 | pending | Fitness | Google Merchant Center | gtin |
+| PU-1070 | pending | Haircare | Meta Catalog | gtin |
+| PU-1070 | pending | Haircare | Google Merchant Center | gtin |
 
 ##5. Promo standing as of2026-12-09 (active vs expired)
 
