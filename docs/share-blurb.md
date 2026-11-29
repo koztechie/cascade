@@ -48,7 +48,6 @@ What breaks if we stop selling one product? Cascade answers with one Cypher ques
 | Твердження | Де перевірено |
 | --- | --- |
 | 1.1 MB · 1,667 nodes · 3,730 relationships | README, `make check-claims` ✓ |
-| ten-table join (10 таблиць) | `sql-contrast.html`: Product · Listing · Marketplace · Feed · Mapping · Category · Rule · Campaign · Page · Segment |
 | eleven gates · `== verify: OK ==` | `scripts/verify.sh` (11 маркерів), прогін 27.11 exit 0 |
 | five read-only MCP tools | `tools/list` живого сервера (`make check-claims`) |
 | Demo 1:30 | YouTube `EuO9WT4_lPc`, `duration=90` |

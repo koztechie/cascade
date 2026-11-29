@@ -76,12 +76,6 @@ has to discover it the hard way.
   as-of date itself is a parameter now (`--param as_of=…` / `AS_OF=…`), and
   only the test callers pin it: determinism lives in the harness, not in a
   crippled query.
-- **No SQL harness.** The relational shape of query `01` is written out in the
-  README — both idioms, syntax-checked against a stub schema — for structure
-  only: no SQL engine ships here, so nothing is executed, timed or
-  result-checked against SQL, and no performance claim is made against it (the
-  206 ms figure is absolute, graph-side). Equivalence running needs a second
-  engine and a loader — with the importer.
 
 ## What would come next
 

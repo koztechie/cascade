@@ -79,10 +79,6 @@ A path proves the link exists, not that the far end breaks: `03`/`05` report obj
 
 Timings from a 2013 AMD A4-4020 — the floor, not the ceiling; scaling measured separately ([limitations](docs/limitations.md)).
 
-## Cypher next to the SQL it replaces
-
-One variable-length pattern here, **ten tables** plus a recursive CTE there — both relational idioms written out in [`docs/sql-contrast.md`](docs/sql-contrast.md), **shown, not executed**; no timing or equivalence claim (see [limitations](docs/limitations.md)).
-
 ## Evidence and engineering proof
 
 Every number here comes from a run, not from typing. `make verify` — eleven gates over query outputs, MCP/CLI parity, baselines, injection safety, determinism — ends `== verify: OK ==`; `make golden` freezes outputs byte for byte; `check-claims` reconciles README against the live server (**1,667 · 3,730 · 600 products · 553** · gate and tool counts) and the engine pin ([`docs/versions.md`](docs/versions.md)); `check-committed` opens the committed store **before** any rebuild; CI asserts a clean tree.
