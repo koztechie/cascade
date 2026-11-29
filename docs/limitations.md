@@ -36,7 +36,13 @@ has to discover it the hard way.
 
 An importer for real catalogs (CSV/API), a change log with temporal queries,
 write-mode MCP for proposing changes, and vector retrieval for
-"find the change ticket, then traverse its blast radius".
+"find the change ticket, then traverse its blast radius". **Prioritisation by
+money, criticality or probability is deliberately not promised**: it needs
+data the store does not hold — revenue per channel, failure history — and a
+score without data would be an invented edge, the one thing this project
+refuses to make. The report answers what touches what, what breaks at the next
+sync and which single fix clears the most; the manager still brings the GMV.
+An explicit numbered runbook on top of the verdict is the cheapest next step.
 
 ## One writer per store (a Relate rule)
 
