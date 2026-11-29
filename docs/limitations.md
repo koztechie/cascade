@@ -64,7 +64,11 @@ give the fix ranking more than one contestant without touching the mechanism.
 Above all, the gap this project cannot argue away: **a real public feed
 through the importer, checked against `docs/scenarios.md`, with scenarios
 authored by someone who did not write these queries** — the difference
-between a mechanism that works and a value that is measured.
+between a mechanism that works and a value that is measured. The viewer
+belongs on the same list: an assessment front-end — pick a change in the
+browser, get the verdict, the reasons, the critical risks and a one-click
+plan export — needs a query engine or an API behind the static file, and the
+no-server rule is exactly why the demo does not have one.
 
 ## One writer per store (a Relate rule)
 
