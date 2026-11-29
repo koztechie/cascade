@@ -149,6 +149,35 @@ broken*. The MCP tool keeps the layers apart in its own label: *direct = real
 breakage; neighbourhood = context, not breakage*. Read query `01` as "what is
 near this change", never as "what this change will break".
 
+## Scaling: measured once, wall and all
+
+The published timings stay what they are — the floor from the submission
+date's machine (AMD A4-4020, the600-product store). To answer "what happens
+at10k or100k", the generator was pointed at a temp output (`CASCADE_OUT`),
+`PRODUCT_COUNT` was bumped transiently, and the same four queries ran
+in-process on the dev machine — one run per cell, order-of-magnitude figures:
+
+| products | nodes | blast radius | orphan | root cause | merge |
+| --- | --- | --- | --- | --- | --- |
+| 600 | 1,667 | 547 ms | 44 ms | 17 ms | 8 ms |
+| 10,000 | 25,179 | **60.5 s** | 133 ms | 72 ms | 2 ms |
+| 100,000 | 250,459 | **>41 min (killed)** | 2.0 s | 1.5 s | 3 ms |
+
+- **The store scales linearly** — nodes per product stay flat (≈2.5).
+- **The fixed-shape queries stay cheap** — orphan, root cause and merge grow
+  gently with the data.
+- **The variable-length walk is the wall.** Result rows grow near-linearly
+  (476 → 5,346), but `MATCH …-[*1..4]-` enumerates **paths, not nodes**: work
+  grows combinatorially with category width. ×16.7 the data cost ×110 the time
+  at 10k; at 100k it did not finish in 41 minutes.
+
+What fixes it is a reachability-first variant — node BFS with a visited set,
+or a bounded expansion — instead of path enumeration: post-contest work, next
+to the importer. The run touched nothing committed (temp output, restored
+constant, clean `git status`), and until that variant exists this table is
+the honest answer: **the demo answers at catalog scale, not at marketplace
+scale, and this section says which is which.**
+
 ## What this demo does not prove
 
 Stated plainly, in the spirit of the honest status pages in this gallery:
