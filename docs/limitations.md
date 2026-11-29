@@ -182,6 +182,28 @@ constant, clean `git status`), and until that variant exists this table is
 the honest answer: **the demo answers at catalog scale, not at marketplace
 scale, and this section says which is which.**
 
+## The persona's journey — what exists and what does not
+
+The audience named in the README is an operations manager; the path to using
+this submission is still developer-shaped. Stage by stage, without hiding
+either side:
+
+| The journey wants | Status today |
+| --- | --- |
+| Load my own catalog | no importer — roadmap |
+| Connect marketplace data | no live integrations — disclosed, not built |
+| Pick any product | viewer + CLI — on the committed store only |
+| Propose a price / status / category change | read-only by design; write-mode MCP is roadmap |
+| See financial consequences | no revenue data in the store — the manager brings the GMV |
+| Get an action plan | the verdict and the report's sections; a numbered runbook is roadmap |
+
+What a non-technical person gets **today** is real but narrow: open
+`viewer.html` with no install at all, and read the verdict sentence from a
+`make report` someone ran for them. The self-serve loop above is not built —
+and every stage of it is a named roadmap item rather than a hidden wish: the
+submission is the mechanism plus two non-dev surfaces; the persona's journey
+is what comes after the importer.
+
 ## What this demo does not prove
 
 Stated plainly, in the spirit of the honest status pages in this gallery:

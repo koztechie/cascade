@@ -73,9 +73,13 @@ certain fields (a missing `gtin` gets a listing rejected); **rules** and
 Change one product and the picture shows what else moves — highlighted, with
 the reason beside each edge.
 
-**Not a developer tool:** the deliverable is a sentence and a picture an
-operations manager can act on — the Cypher underneath is the audit trail, not
-the interface.
+**Not a developer tool to read — a developer-shaped path to reach it, for
+now.** The deliverable is a sentence and a picture an operations manager can
+act on — the Cypher underneath is the audit trail, not the interface.
+Getting there today still runs through the repo (CLI, `make report`, MCP):
+the self-serve loop — import your catalog, pick any product, propose a
+change, see the money, take the plan — is the roadmap in
+`docs/limitations.md`, stage by stage.
 
 **The challenge names three audiences — "agents, apps, or people" — and
 Cascade serves all three from the same graph:** the **agent**, over MCP with
