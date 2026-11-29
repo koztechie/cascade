@@ -76,10 +76,9 @@ the reason beside each edge.
 **Not a developer tool to read — a developer-shaped path to reach it, for
 now.** The deliverable is a sentence and a picture an operations manager can
 act on — the Cypher underneath is the audit trail, not the interface.
-Getting there today still runs through the repo (CLI, `make report`, MCP):
-the self-serve loop — import your catalog, pick any product, propose a
-change, see the money, take the plan — is the roadmap in
-`docs/limitations.md`, stage by stage.
+Getting there today runs through the repo (CLI, `make report`, MCP); the
+self-serve loop is mapped stage by stage in
+[`docs/limitations.md`](docs/limitations.md).
 
 **The challenge names three audiences — "agents, apps, or people" — and
 Cascade serves all three from the same graph:** the **agent**, over MCP with
@@ -93,7 +92,7 @@ statement each:
 1. **What breaks** if we stop selling this product? → `queries/01_blast_radius.cypher`
 2. **Why** is this listing rejected? → `queries/02_rejected_root_cause.cypher`
 3. **What is invisible or unlinked** right now? → `queries/03_orphans.cypher`
-4. **Merge impact: what the merge touches** if we merge category X into Y — every rule, campaign, mapping, segment and page to re-point, listed before you make it (an inventory of decisions, not a state simulation — see limitations) → `queries/04_merge_conflicts.cypher`
+4. **Merge impact: what the merge touches** if we merge category X into Y — every rule, campaign, mapping, segment and page to re-point, listed before you make it (an inventory of decisions, not a state simulation) → `queries/04_merge_conflicts.cypher`
 5. **Which products will be rejected next** (required field missing, found early)? → `queries/05_rejection_risk.cypher`
 6. **Is this promo still in force?** — standing of every promo rule as of an `as_of` date parameter; the scripts pin the submission date so tests stay deterministic → `queries/06_active_vs_expired.cypher`
 7. **What single fix clears the most risk?** — remediation ranked by payoff → `queries/07_remediation.cypher`
@@ -164,6 +163,12 @@ comes back.** Nothing writes, nothing guesses: `read_cypher`, `get_schema`,
 path is a claim with evidence.** The evidence is the route itself — through
 the graph, openable in the viewer, re-runnable by you: proof of the
 connection, while the verdict counts the breakage.
+
+**Blast radius, as this project uses the term:** two layers, kept apart on
+purpose — the **verdict** (what actually stops: this product's listings, page
+and feed contract) and the **reach** (what is merely near, labelled
+*context, not breakage*). The first layer is the answer; the second is why
+you can trust it. The number alone — 476 — is never the claim.
 
 ## What connects to what
 
@@ -399,8 +404,7 @@ means what a green local run means.
 
 ## When not to use Cascade
 
-[`docs/limitations.md`](docs/limitations.md) is the full list, in the same
-spirit as the Relate product's own limitations page. Condensed: the catalog is synthetic,
+[`docs/limitations.md`](docs/limitations.md) is the full list. Condensed: the catalog is synthetic,
 there are no live integrations, the seven queries are the product (anything
 else needs an agent on top), blast radius stops at 4 hops, the graph is
 current-state only, there is no semantic search, and Relate allows one writer
@@ -530,10 +534,9 @@ equivalent joins the `Product`, `Listing`, `Marketplace`, `Feed`, `Mapping`,
 `Category`, `Rule`, `Campaign`, `Page` and `Segment` tables with a recursive CTE
 for the hops — **ten tables**.
 
-Both idioms of the relational side, written out (structure only — **no SQL
-engine ships in this repository**: nothing below is executed, timed or
-result-checked against the graph, and no performance claim is made against
-SQL — see [`docs/limitations.md`](limitations.md)):
+Both idioms of the relational side, written out — **shown, not executed**;
+no timing or equivalence claim lives here (see
+[`docs/limitations.md`](limitations.md)):
 
 ```sql
 -- (1) fixed depth, unrolled: the chain the article names, as joins
