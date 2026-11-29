@@ -134,6 +134,14 @@ asked elsewhere too
 catalog. Cascade points it where the answer costs money: listings, feeds,
 rules, campaigns.
 
+**And to be exact about it:** the pattern is a known dependency graph —
+renaming functions to products does not make a new algorithm, and we never
+claimed one. What the domain decides here is what *counts* as a consequence:
+a broken feed contract, a listing to re-point, a promo past its date — the
+verdict semantics, not the node names. Depth still missing (rule values,
+stacking, lifecycle) is named in `docs/scenarios.md` and
+`docs/limitations.md`.
+
 **The return:** **seven one-statement answers instead of ten joined tables**, a
 **one-line verdict** you can paste into a ticket, and the blast-radius query
 (**476 rows**) runs in **206 ms** on a 2013 laptop — timings, and the machine

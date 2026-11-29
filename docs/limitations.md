@@ -97,7 +97,11 @@ between a mechanism that works and a value that is measured. The viewer
 belongs on the same list: an assessment front-end — pick a change in the
 browser, get the verdict, the reasons, the critical risks and a one-click
 plan export — needs a query engine or an API behind the static file, and the
-no-server rule is exactly why the demo does not have one.
+no-server rule is exactly why the demo does not have one. And the depth the
+domain owes the pattern: rule values and stacking (two margin floors on a
+merged category are a real conflict, not an inventory row), listing lifecycle
+states, and feed-sync cycles — the capabilities a renamed dependency graph
+would not have.
 
 ## One writer per store (a Relate rule)
 
