@@ -186,12 +186,21 @@ in-process on the dev machine — one run per cell, order-of-magnitude figures:
   grows combinatorially with category width. ×16.7 the data cost ×110 the time
   at 10k; at 100k it did not finish in 41 minutes.
 
-What fixes it is a reachability-first variant — node BFS with a visited set,
-or a bounded expansion — instead of path enumeration: post-contest work, next
-to the importer. The run touched nothing committed (temp output, restored
-constant, clean `git status`), and until that variant exists this table is
-the honest answer: **the demo answers at catalog scale, not at marketplace
-scale, and this section says which is which.**
+**The obvious fix was tried, both ways, before writing this.** A frontier BFS
+written in Cypher (`WITH collect` + `IN` filters) came out **slower** — ×4.4 at
+600 and ×3.6 at 10k — because the engine has no semi-join/hash semantics for
+`IN`: every neighbour pays a linear scan of the visited list. The same BFS
+over an exported edge set, in memory, runs **1.13 s against 49.4 s at 10k —
+×43.7 — with identical rows (5,346 = 5,346)**: load 969 ms, search 134 ms.
+What stops the wiring is not laziness but the project's contract: moving
+computation to the host would make part of every answer no longer
+deterministic Cypher against the store. That trade — engine-bound honesty at
+the demo's scale versus host-side speed at scales the demo never sees — is a
+post-contest decision with a measured prototype already proving both halves.
+The run touched nothing committed (temp output, restored constant, clean
+`git status`), and this table remains the honest answer: **the demo answers
+at catalog scale, not at marketplace scale, and this section says which is
+which.**
 
 ## The persona's journey — what exists and what does not
 
