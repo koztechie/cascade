@@ -4,21 +4,23 @@
 
 **Know the blast radius before it breaks: one Cypher question returns a path through the graph — not a score.**
 
-*Embedded and agent-native — **no signup, no server**: one deterministic, inspectable file, every answer **connected context you can cite**.*
+**In 20 seconds:**
 
-**In 20 seconds:** one question — *what breaks if we stop selling this product?* — answered as a path you can re-run, not a score to trust.
+**The problem:** a SKU retired, prices up, two categories merge — and the blast radius lands in feeds, listings, rules, campaigns and pages: today a spreadsheet and tribal knowledge, where nobody finds the seventh consequence until it breaks.
 
-- **The verdict leads:** delisting `PU-1004` takes **2 listings** offline, deadens **1 page**, breaks **1 feed contract**; everything within four hops is labelled *neighbourhood — context, not breakage*.
-- **Run it:** `git clone` + `make verify` → `== verify: OK ==` in **12–17 s**.
-- **Not:** synthetic data, no causality claims — [limitations](docs/limitations.md), [scenarios](docs/scenarios.md).
+**The button:** open [`viewer.html`](viewer.html) — no install, no server; or `git clone` + `make verify` → `== verify: OK ==` in **12–17 s**.
+
+**The wow:** delisting `PU-1004` → **2 listings** offline, **1 page**, **1 feed contract** — everything within four hops labelled *neighbourhood — context, not breakage*.
+
+**Why Relate:** the whole graph is one **1.1 MB** file (**1,667 nodes**, **3,730 relationships**) — no signup, standard Cypher, MCP for agents; the path you re-run is the query, and the file is the database.
+
+**Not:** synthetic data, no causality claims — [limitations](docs/limitations.md), [scenarios](docs/scenarios.md).
 
 [![The offline viewer: one click lights up every real edge](video/viewer.gif)](viewer.html)
 
 **Watch** the [demo](https://youtu.be/EuO9WT4_lPc) · **read** the [write-up](https://dev.to/koztechie/i-stopped-guessing-what-a-product-change-breaks-and-answered-it-with-one-cypher-question-1j5i). The GIF is [`viewer.html`](viewer.html) — offline; **the result stays in `make report`**: the graph explains, it is not the verdict.
 
 ## The case: one discontinued SKU, end to end
-
-**The weekly problem.** A SKU retired, prices up, two categories merge — and the blast radius lands in feeds, listings, rules, campaigns and pages: today a spreadsheet and tribal knowledge, where nobody finds the seventh consequence until it breaks.
 
 **The change: discontinue `PU-1004`.** Seven questions, one Cypher statement each (swap `$sku` / `$from` / `$to`):
 
