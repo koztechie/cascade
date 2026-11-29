@@ -25,7 +25,7 @@ export RELATE_MAX_ROWS := 0
 # golden outputs, whatever version of the official CLI happens to be installed.
 export RELATE_PREFER := embedded
 
-.PHONY: all setup venv data store check-committed verify demo viewer report golden golden-update check-claims clean
+.PHONY: all setup venv data store check-store check-committed verify demo viewer report golden golden-update check-claims clean
 
 all: verify
 
@@ -46,6 +46,7 @@ data:
 
 store: setup data
 	@mkdir -p store
+	@echo "rebuilding $(STORE) — this replaces whatever is in the file (explicit target)"
 	@rm -rf $(STORE)
 	$(RELATE) query --database $(STORE) < data/load.cypher
 	$(PYTHON) scripts/normalize_store.py $(STORE)
@@ -54,6 +55,18 @@ store: setup data
 # Credit-trail's lesson: validate the committed store BEFORE rebuilding it.
 check-committed: setup
 	@RELATE=$(RELATE) bash scripts/check-committed.sh $(STORE)
+
+# Non-destructive consumption (critique, 29.11): report/demo/viewer used to
+# depend on `store`, which deletes and rebuilds store/catalog.rl — a standard
+# report command could replace the user's own data with the synthetic catalog.
+# Reading must not write: these targets only require the file to exist;
+# rebuilding is the explicit `make store` verb (verify/golden keep the rebuild
+# on purpose — regenerability is what they test).
+check-store: setup
+	@test -f $(STORE) || { \
+	  echo "store/catalog.rl is missing."; \
+	  echo "Run 'make store' to build the synthetic catalog."; \
+	  exit 1; }
 
 verify: setup data check-committed store
 	@if RELATE=$(RELATE) PYTHON=$(PYTHON) bash scripts/verify.sh $(STORE); then :; else \
@@ -64,13 +77,13 @@ verify: setup data check-committed store
 	echo "== verify: PASSED ON SECOND PASS — first failure above; triage before trusting green =="; \
 	fi
 
-demo: store
+demo: setup check-store
 	@RELATE=$(RELATE) PYTHON=$(PYTHON) bash scripts/demo.sh $(STORE)
 
-viewer: setup store
+viewer: setup check-store
 	$(PYTHON) scripts/build_viewer.py
 
-report: setup store
+report: setup check-store
 	@RELATE=$(RELATE) PYTHON=$(PYTHON) bash scripts/report.sh $(STORE)
 
 # --- Golden fixtures (P0.1): the parity anchor for every refactor pass. ---

@@ -42,6 +42,10 @@ has to discover it the hard way.
 - The MCP endpoint is read-only in the documented setup.
 - No auth: Relate has no users/roles by design; file permissions are the
   boundary.
+- **No importer.** Own data has to be shaped like the committed schema to sit
+  at `store/catalog.rl`; `report`, `demo` and `viewer` read that file as it
+  is, and `make store` is the one explicit, destructive rebuild of the
+  synthetic catalog.
 
 ## What would come next
 

@@ -573,6 +573,11 @@ then adjust the seven questions in `queries/` — each one a single statement yo
 can copy out on its own. The report is markdown, so your case ends up in a
 ticket, a gist or a fork without reformatting anything.
 
+Nothing but `make store` writes `store/catalog.rl`: `make report`, `make demo`
+and `make viewer` read the file exactly as it is — schema must match the
+queries — while `make store` is the explicit, destructive rebuild of the
+synthetic catalog, and says so before it replaces anything.
+
 The pattern is not mine alone. The official
 [`jexp/relate-ideas`](https://github.com/jexp/relate-ideas) vault collects it as
 **Code Graph** (*"what breaks if I delete this function?"*), **Dependency Radar**
