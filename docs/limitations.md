@@ -137,6 +137,13 @@ Stated plainly, in the spirit of the honest status pages in this gallery:
   refreshes via `make viewer`.
 - **The MCP surface is exercised locally only** — no slow-network or
   multi-client testing.
+- **A green `verify` is not a correctness oracle.** The gates assert row
+  shapes and baseline counts, `make golden` pins the whole report byte for
+  byte, and determinism proves sameness — but every expectation was authored
+  here, next to the queries. Determinism answers "same every time", not
+  "true"; the independent layer — business truth — lives in
+  `docs/scenarios.md` and, eventually, a real feed through an importer, and
+  nothing inside this repository can substitute for it.
 - **No claim is made about Cypher features beyond what the seven queries and
   five MCP tools actually execute** — the verified surface is exactly what
   `make verify` runs, and nothing wider is implied.
