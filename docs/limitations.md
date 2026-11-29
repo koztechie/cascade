@@ -211,6 +211,15 @@ to an out-of-stock page, to a page carrying alternatives, or to a feed that
 auto-removes the SKU is post-change behaviour: that needs the state builder,
 not a count.
 
+The same honesty applies to `02`: it finds **a required field the product
+lacks on a contract in its category**, not "the reason it was rejected".
+Listings carry no rejection-reason property, no feed joins a listing's
+platform, and in this store the correlation is perfect by construction —
+44 of 44 rejected listings lack `gtin`, planted by the generator, not
+discovered. On real data the honest answer is "a contract that would
+reject"; photo, price and policy causes stay in the content class of
+`docs/scenarios.md`.
+
 ## What this demo does not prove
 
 Stated plainly, in the spirit of the honest status pages in this gallery:

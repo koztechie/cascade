@@ -664,7 +664,7 @@ invisible_product | SU-1577
 invisible_product | NO-1595                    
 invisible_product | KR-1597                    
 
-### 04 — What collides if we merge Sneakers into Boots?
+### 04 — What does merging Sneakers into Boots touch?
 object       | detail                       | category
 -------------+------------------------------+---------
 rule         | Sneakers margin floor        | Sneakers

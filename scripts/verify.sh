@@ -64,7 +64,7 @@ if query_out 15 "FAIL 03: query errored" "$RELATE" query --database "$STORE" --r
   echo "$out" | grep -q 'invisible_product' || { echo "FAIL 03: no invisible products"; fail=1; }
 fi
 
-echo "-- 04 merge counterfactual ($FROM -> $TO)"
+echo "-- 04 merge impact inventory ($FROM -> $TO)"
 if query_out 20 "FAIL 04: query errored" "$RELATE" query --database "$STORE" --read-only --param "from=$FROM" --param "to=$TO" --mode table < queries/04_merge_conflicts.cypher; then
   echo "$out" | grep -q 'rule'       || { echo "FAIL 04: no rule conflicts";       fail=1; }
   echo "$out" | grep -q 'campaign'   || { echo "FAIL 04: no campaign conflicts";   fail=1; }

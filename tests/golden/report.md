@@ -68,7 +68,7 @@ _Below: the4-hop neighbourhood — context, not breakage. Direct consequences ar
 | Sneakers winter promo -15% | Sneakers | 2026-12-31 | active |
 | Skincare winter promo -15% | Skincare | 2026-10-31 | expired |
 
-##6. Dry run: merge `Sneakers` into `Boots` — what collides
+##6. Merge impact: what merging `Sneakers` into `Boots` touches
 
 | object | detail | category |
 | --- | --- | --- |

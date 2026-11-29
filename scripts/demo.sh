@@ -29,7 +29,7 @@ echo "### 03 — What is invisible or unlinked right now?"
   < queries/03_orphans.cypher
 
 echo
-echo "### 04 — What collides if we merge $FROM into $TO?"
+echo "### 04 — What does merging $FROM into $TO touch?"
 "$RELATE" query --database "$STORE" --read-only --param "from=$FROM" --param "to=$TO" --mode table \
   < queries/04_merge_conflicts.cypher
 

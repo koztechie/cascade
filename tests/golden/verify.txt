@@ -47,7 +47,7 @@ orphan_page       | /p/no-1276
 orphan_page       | /p/no-1284                 
 orphan_page       | /p/su-1288                 
 orphan_page       | /p/bl-1292                 
--- 04 merge counterfactual (Sneakers -> Boots)
+-- 04 merge impact inventory (Sneakers -> Boots)
 object       | detail                       | category
 -------------+------------------------------+---------
 rule         | Sneakers margin floor        | Sneakers

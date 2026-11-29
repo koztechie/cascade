@@ -1,6 +1,9 @@
 // 02 — Root cause with proof
-// Why is this listing rejected? Trace back from the listing to the exact
-// required field the product is missing, through the feed contract.
+// Why is this listing rejected? Trace back from the listing to a required
+// field the product is missing, through the feed contract — the cause this
+// store plants (all 44 rejected listings lack gtin; the listing carries no
+// rejection-reason property, so real-world photo/price/policy causes are out
+// of scope — docs/scenarios.md).
 // Usage:
 //   relate query --database store/catalog.rl --mode table \
 //     < queries/02_rejected_root_cause.cypher

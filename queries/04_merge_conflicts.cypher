@@ -1,5 +1,5 @@
-// 04 — Counterfactual: merge two categories
-// What collides if we merge $from into $to? Every object that touches either
+// 04 — Merge impact inventory: two categories
+// What does a merge of $from into $to touch? Every object that touches either
 // category is a decision someone has to make after the merge.
 // Usage:
 //   relate query --database store/catalog.rl --param from=Sneakers --param to=Boots \

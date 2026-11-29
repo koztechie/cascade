@@ -63,7 +63,7 @@ echo "##5. Promo standing as of$AS_OF (active vs expired)"
 echo
 "$RELATE" query --database "$STORE" --read-only --mode markdown --param "as_of=\"$AS_OF\"" < queries/06_active_vs_expired.cypher
 echo
-echo "##6. Dry run: merge \`${FROM}\` into \`${TO}\` — what collides"
+echo "##6. Merge impact: what merging \`${FROM}\` into \`${TO}\` touches"
 echo
 "$RELATE" query --database "$STORE" --read-only --param "from=$FROM" --param "to=$TO" --mode markdown < queries/04_merge_conflicts.cypher
 echo
