@@ -144,6 +144,12 @@ Stated plainly, in the spirit of the honest status pages in this gallery:
   "true"; the independent layer — business truth — lives in
   `docs/scenarios.md` and, eventually, a real feed through an importer, and
   nothing inside this repository can substitute for it.
+- **The harness retries once on failure** (`make verify`, mirrored in
+  `golden.sh`) — a bounded heuristic over three real incidents that ten
+  isolated cycles could not reproduce. A non-deterministic failure could pass
+  on attempt two; determinism in this project means byte-identical outputs
+  (gate 11, golden), not a flake-free runner. A second-pass green prints its
+  own banner — triage it before trusting it.
 - **No claim is made about Cypher features beyond what the seven queries and
   five MCP tools actually execute** — the verified surface is exactly what
   `make verify` runs, and nothing wider is implied.
