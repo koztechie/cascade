@@ -24,6 +24,8 @@
 
 ## 1. Devpost — оновлення #2 (НОВЕ; редагування попереднього немає)
 
+> **✅ ОПУБЛІКОВАНО** — Nov 29, 2026, 07:07 AM EST (перевірено на сторінці 29.11: тіло збігається дослівно).
+
 **Title:** `What "the path is the proof" means — a precision`
 
 **Body:**
@@ -35,6 +37,9 @@ One more precision, so the slogan is not read as a causal claim: a path proves t
 ---
 
 ## 2. dev.to — доповнити наявний UPD
+
+> **✅ ОПУБЛІКОВАНО** — основний варіант: речення вставлене в кінець наявного
+> UPD-абзацу перед `Full breakdown:` (перевірено 29.11).
 
 Речення вставити в кінець наявного UPD-абзацу, **перед** `Full breakdown:`:
 

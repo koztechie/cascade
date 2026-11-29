@@ -119,9 +119,12 @@ Rules of the flow:
 - **Nothing hand-edits a generated artifact.** `store/catalog.rl`,
   `data/load.cypher`, `data/demo_params.json`, `viewer.html` are all produced;
   change the generator or the template instead.
-- **The store is asserted by counts, not bytes** (see limitations): a rebuild
-  yields an equivalent file with different bytes; `verify` gate07 is the
-  contract.
+- **The store is asserted by counts, not bytes** (see limitations): gate07 is
+  the graph contract, and byte-stability is a separate property — the engine
+  re-randomizes parquet shard ids on every checkpoint, so
+  `scripts/normalize_store.py` rewrites only those ids after each build: a
+  rebuild equals the committed file, and CI's clean-tree gate proves it after
+  every `make verify`.
 - **Reads can be concurrent; writes cannot** (one writer per store — stop
   `serve` before `make store|demo|report`).
 

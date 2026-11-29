@@ -14,7 +14,7 @@
 
 **Why Relate:** the whole graph is one **1.1 MB** file (**1,667 nodes**, **3,730 relationships**) — no signup, standard Cypher, MCP for agents; the path you re-run is the query, and the file is the database.
 
-**Not:** synthetic data, no causality claims — [limitations](docs/limitations.md), [scenarios](docs/scenarios.md).
+**Limits:** synthetic data, no causality claims — [limitations](docs/limitations.md), [scenarios](docs/scenarios.md).
 
 [![The offline viewer: one click lights up every real edge](video/viewer.gif)](viewer.html)
 
@@ -38,7 +38,7 @@ What breaks if we stop selling · why a listing was rejected · what is invisibl
 
 ```bash
 curl -sSfL https://relatedb.ai/install.sh | bash   # one binary
-git clone <this-repository> && cd cascade
+git clone https://github.com/koztechie/cascade.git && cd cascade
 make verify                                          # == verify: OK ==
 ```
 
