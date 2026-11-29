@@ -31,7 +31,9 @@ has to discover it the hard way.
   validation (invalid GTIN, currency, broken images) and marketplace-rule
   checks are not modeled at all, and the schema carries no feed→marketplace
   edge to verify that a feed matches the listing's marketplace — those belong
-  to the feed platform or to the next schema.
+  to the feed platform or to the next schema. Its visible consequence: the
+  remediation table has exactly one row — the report even titles it *the one
+  fix* — an honest rendering of the data, not a busy leaderboard.
 
 ## Product gaps (honest list)
 
@@ -56,7 +58,9 @@ Likewise, query `04` is a merge **impact inventory**, not a simulation: it
 lists what must be re-pointed after the merge, not what the merged state would
 do. A real counterfactual — build the merged state, diff it against the
 before-picture, compare the values of rules that would then co-apply, compute
-the new prices — needs a state builder, and stays on this list.
+the new prices — needs a state builder, and stays on this list. So does a
+second planted disease — a required `color` on another category — which would
+give the fix ranking more than one contestant without touching the mechanism.
 
 ## One writer per store (a Relate rule)
 
