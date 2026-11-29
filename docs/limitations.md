@@ -33,7 +33,11 @@ has to discover it the hard way.
   edge to verify that a feed matches the listing's marketplace — those belong
   to the feed platform or to the next schema. Its visible consequence: the
   remediation table has exactly one row — the report even titles it *the one
-  fix* — an honest rendering of the data, not a busy leaderboard.
+  fix* — an honest rendering of the data, not a busy leaderboard. And
+  `feed_risks_cleared` counts product × feed-contract violations — the
+  rejection events a fix prevents — not saved sales: ranking sales would need
+  money the store does not hold, which is the named gap. We sort **feed
+  risk, not business risk**.
 
 ## Product gaps (honest list)
 
@@ -233,8 +237,11 @@ Stated plainly, in the spirit of the honest status pages in this gallery:
   by design; nothing here claims multi-agent behaviour.
 - **Security testing is the parameter-injection check and read-only MCP** —
   not a security audit.
-- **The viewer is pre-rendered** from the store, not a live database view; it
-  refreshes via `make viewer`.
+- **The viewer is pre-rendered and projected.** Not a live database view (it
+  refreshes via `make viewer`) and not a dump of the query result:
+  `build_viewer.py` drops most product, listing and marketplace nodes,
+  isolated nodes and other components so the picture stays readable — the
+  store and the queries keep everything.
 - **The MCP surface is exercised locally only** — no slow-network or
   multi-client testing.
 - **A green `verify` is not a correctness oracle.** The gates assert row

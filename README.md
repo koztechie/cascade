@@ -31,9 +31,11 @@ is on [dev.to](https://dev.to/koztechie/i-stopped-guessing-what-a-product-change
 
 **Explore in the browser, nothing to install** — `viewer.html` keeps that
 literal: the graph is **pre-generated and offline**, so opening it needs no
-server, no signup and no build step. It is an **equivalent way in** to the
-graph, not a lesser one — the same edges the CLI and MCP serve, rendered for
-a person — while **the result itself stays in `make report`**: the graph
+server, no signup and no build step. It is a **readable way in** to the
+store: a **projection** that drops most product, listing and marketplace
+nodes, isolated nodes and other components so the picture stays readable
+(`scripts/build_viewer.py`) — the file and the queries keep the full graph —
+while **the result itself stays in `make report`**: the graph
 explains the verdict, it is not the verdict. A **live** WASM-backed viewer
 (the catalog changing under you) is the planned **M3** follow-up.
 
