@@ -132,10 +132,12 @@ def main():
     print("wrote %s (%d nodes, %d edges)" %
           (OUTPUT.name, len(payload["nodes"]), len(payload["edges"])))
 
-    # Pass M1: the queries above opened the store read-write and re-randomized
-    # shard ids; restore the byte-stable form so `git status` stays clean.
-    subprocess.run([sys.executable, str(ROOT / "scripts" / "normalize_store.py"),
-                    DB], check=True)
+    # Pass M1 legacy: queries run --read-only now, so this is a --check:
+    # it cannot write, it only flags a non-canonical store (own data passes).
+    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "normalize_store.py"),
+                        "--check", DB])
+    if r.returncode:
+        print("note: store is not in canonical synthetic form (fine for your own data; 'make store' normalizes the synthetic build)")
 
 
 if __name__ == "__main__":

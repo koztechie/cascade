@@ -96,7 +96,7 @@ golden: setup store
 golden-update: setup store
 	@RELATE=$(RELATE) PYTHON=$(PYTHON) bash scripts/golden.sh update "$(STORE)"
 
-check-claims: setup store
+check-claims: setup check-store
 	@RELATE=$(RELATE) PYTHON=$(PYTHON) bash scripts/check_claims.sh "$(STORE)"
 
 clean:

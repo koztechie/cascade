@@ -74,6 +74,9 @@ echo
 echo "---"
 echo "_End of report. Run \`make demo\` for the interactive version or open \`viewer.html\` for the graph._"
 
-# Pass M1: the queries above opened the store read-write and re-randomized
-# shard ids; restore the byte-stable form (stderr — stdout is the report).
-${PYTHON:-python3} scripts/normalize_store.py "$STORE" >&2
+# Pass M1 legacy: the queries used to open the store read-write and
+# re-randomize shard ids; they run --read-only now, so this is a --check:
+# it cannot write, it only flags a non-canonical store (stderr — stdout
+# is the report; your own data passes straight through).
+${PYTHON:-python3} scripts/normalize_store.py --check "$STORE" >&2 || \
+  echo "note: store is not in canonical synthetic form (fine for your own data; 'make store' normalizes the synthetic build)" >&2

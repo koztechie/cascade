@@ -50,6 +50,13 @@ has to discover it the hard way.
   at `store/catalog.rl`; `report`, `demo` and `viewer` read that file as it
   is, and `make store` is the one explicit, destructive rebuild of the
   synthetic catalog.
+- **`make verify` / `make golden` rebuild the synthetic catalog — on purpose.**
+  They delete `store/catalog.rl` and regenerate it from `data/load.cypher`:
+  regenerability is the test. Your own data belongs behind `make report`,
+  `make demo`, `make viewer` or `make check-claims` — all read-only: the
+  trailing normalize step is a `--check` that cannot write, `check-claims`
+  reads like its name, and CI's working-tree gate fails the build if any
+  generated file drifts from its generator.
 - **The five tools are the MVP surface** — two infrastructural
   (`read_cypher`, `get_schema`) and three domain views over the same
   field-generic predicate. No breakthrough is claimed; what the domain tools
