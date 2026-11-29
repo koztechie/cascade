@@ -46,6 +46,19 @@ has to discover it the hard way.
   at `store/catalog.rl`; `report`, `demo` and `viewer` read that file as it
   is, and `make store` is the one explicit, destructive rebuild of the
   synthetic catalog.
+- **The five tools are the MVP surface** — two infrastructural
+  (`read_cypher`, `get_schema`) and three domain views over the same
+  field-generic predicate. No breakthrough is claimed; what the domain tools
+  add over a raw query is the labelling an agent can cite without
+  overclaiming. Every tool a reviewer asks for by name — `simulate_change`,
+  `compare_states`, `explain_dependency`, `validate_catalog`,
+  `estimate_business_impact` — is already on this list under its honest name:
+  state builder, change log, the proof path that half-exists, the validation
+  scope in `docs/scenarios.md`, and revenue data the store does not hold.
+- **`read_cypher` caps its response at 200 rows after fetching them all** —
+  the cap bounds the answer, not the work, and `row_count` stays exact on
+  purpose (the CLI/MCP parity gate reads it). A bounded two-phase fetch
+  belongs with real stores — i.e., with the importer.
 
 ## What would come next
 
