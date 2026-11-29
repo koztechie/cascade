@@ -103,11 +103,15 @@ marketplace or CRM feeds, no semantic search, and one writer per store.
 A vector store finds text that *looks like* the question; it cannot say **what
 breaks**, because breakage lives in relationships that have to be traversed
 (listing → product → category → feed contract → rule), not in similarity.
-A graph answers with that traversal, and every answer arrives as a **path** —
-so the consequence is proven, not asserted. That is also what separates this
-from asking a model: the agent gets **connected context instead of a guess**,
-and every sentence it says back can be checked against the edge that produced
-it.
+A graph answers with that traversal, and the proof questions return the route —
+a **path** from the change to the consequence, so the claim is checked against
+the edges that carry it, not asserted. The blast radius is the exception that
+needs saying: it returns the bounded neighbourhood with distances, not a
+causal verdict, and the MCP tool labels the layers itself — *direct = real
+breakage; neighbourhood = context, not breakage*. That is also what separates
+this from asking a model: the agent gets **connected context instead of a
+guess**, and every sentence it says back can be checked against the edge that
+produced it.
 
 **Where this is different:** **none of the projects in this hackathon's
 gallery works on catalog/feed operations** (every entry's title and
@@ -171,10 +175,12 @@ The full node and relationship tables live under [How it uses Relate](#how-it-us
   | `TARGETS`, `FILTERS_BY` | which campaigns and segments touch which products |
   | `FEATURES`, `COVERS`, `LINKS_TO` | what the site shows and links |
 
-Where the answer is a consequence, it arrives as a **path** — the route from
-the change to the consequence, so the consequence is proven, not asserted.
-Queries that check existence (`03`, `05`) report the objects themselves; every
-*why*-question answers with a path.
+Where the answer is a route, it arrives as a **path** — the route from the
+change to the consequence, so the consequence is proven, not asserted.
+Queries that check existence (`03`, `05`) report the objects themselves; `02`
+returns its proof path as columns (listing → product → category → mapping →
+feed), while `01` returns the bounded neighbourhood with distances — **context,
+not breakage**, exactly as the MCP tool labels it.
 
 ## Run it in 60 seconds (what a judge can explore)
 

@@ -74,6 +74,20 @@ relationships that actually exist in the store, and the generator builds only
 explicit domain relationships — no inferred "probably affects" links, because
 an invented edge is a misleading warning waiting to happen.
 
+## Reachability is not causality
+
+Query `01` is a bounded, undirected traversal (`-[*1..4]-`): it does not model
+deletion, causality, or the meaning of any edge. Two products in one category
+do not break each other's listings, yet both sit within four hops — and on the
+shipped store that is the majority of the answer. For `PU-1004` the query
+returns **476 rows**: **381 listings**, of which **379 belong to other
+products** and **2** to PU-1004 itself, plus **95 shared objects** — 56 pages,
+15 rules, 15 campaigns, 8 segments, 1 feed. The one-line verdict reads only
+the direct layer: *2 listings offline, 1 page deadened, 1 feed contract
+broken*. The MCP tool keeps the layers apart in its own label: *direct = real
+breakage; neighbourhood = context, not breakage*. Read query `01` as "what is
+near this change", never as "what this change will break".
+
 ## What this demo does not prove
 
 Stated plainly, in the spirit of the honest status pages in this gallery:
