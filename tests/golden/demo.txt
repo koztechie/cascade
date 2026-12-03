@@ -1,6 +1,6 @@
 ## Cascade demo — store: store/catalog.rl
 
-### 01 — What breaks if we stop selling PU-1004?
+### 01 — What is within four hops of PU-1004?
 impact_type | name                                    | hops
 ------------+-----------------------------------------+-----
 Campaign    | Sneakers / Email (SendPulse)            | 2   

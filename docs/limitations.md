@@ -19,8 +19,9 @@ has to discover it the hard way.
 - **Fixed scenarios.** The seven demo queries are the product. Arbitrary
   natural-language questions are not answered without an agent layer on top
   (an MCP endpoint is provided; see below).
-- **Fixed depth.** Blast radius traverses up to 4 hops; deeper impact exists in
-  theory but is cut from scope on purpose (clarity over exhaustiveness).
+- **Fixed depth.** The undirected neighbourhood query traverses up to 4 hops;
+  deeper connections exist in theory but are cut from scope on purpose
+  (clarity over exhaustiveness).
 - **No time travel.** The graph is current-state. Historical change log is not
   modeled.
 - **One planted disease, one generic check.** The store plants exactly one
@@ -146,17 +147,18 @@ an invented edge is a misleading warning waiting to happen.
 
 ## Reachability is not causality
 
-Query `01` is a bounded, undirected traversal (`-[*1..4]-`): it does not model
-deletion, causality, or the meaning of any edge. Two products in one category
-do not break each other's listings, yet both sit within four hops — and on the
-shipped store that is the majority of the answer. For `PU-1004` the query
-returns **476 rows**: **381 listings**, of which **379 belong to other
-products** and **2** to PU-1004 itself, plus **95 shared objects** — 56 pages,
-15 rules, 15 campaigns, 8 segments, 1 feed. The one-line verdict reads only
-the direct layer: *2 listings offline, 1 page deadened, 1 feed contract
-broken*. The MCP tool keeps the layers apart in its own label: *direct = real
-breakage; neighbourhood = context, not breakage*. Read query `01` as "what is
-near this change", never as "what this change will break".
+Query `01` (`01_neighbourhood.cypher`) is a bounded, undirected traversal
+(`-[*1..4]-`): it does not model deletion, causality, or the meaning of any
+edge. Two products in one category do not break each other's listings, yet
+both sit within four hops — and on the shipped store that is the majority of
+the answer. For `PU-1004` the query returns **476 rows**: **381 listings**, of
+which **379 belong to other products** and **2** to PU-1004 itself, plus **95
+shared objects** — 56 pages, 15 rules, 15 campaigns, 8 segments, 1 feed. The
+one-line verdict reads only the direct layer: *2 listings offline, 1 page
+deadened, 1 feed contract broken*. The MCP tool keeps the layers apart in its
+own label: *direct = real breakage; neighbourhood = context, not breakage*.
+Read query `01` as "what is near this change", never as "what this change will
+break".
 
 ## Scaling: measured once, wall and all
 
@@ -166,7 +168,7 @@ at10k or100k", the generator was pointed at a temp output (`CASCADE_OUT`),
 `PRODUCT_COUNT` was bumped transiently, and the same four queries ran
 in-process on the dev machine — one run per cell, order-of-magnitude figures:
 
-| products | nodes | blast radius | orphan | root cause | merge |
+| products | nodes | neighbourhood | orphan | root cause | merge |
 | --- | --- | --- | --- | --- | --- |
 | 600 | 1,667 | 547 ms | 44 ms | 17 ms | 8 ms |
 | 10,000 | 25,179 | **60.5 s** | 133 ms | 72 ms | 2 ms |

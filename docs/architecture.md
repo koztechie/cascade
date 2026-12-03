@@ -54,7 +54,7 @@ DATA GENERATION
     └── data/demo_params.json  demo SKU + merge pair (PU-1004, Sneakers→Boots)
 
 CANONICAL QUERIES — queries/01..07 (the contract)
-├── 01 blast radius          02 rejected root cause   03 invisible inventory
+├── 01 neighbourhood         02 rejected root cause   03 invisible inventory
 ├── 04 merge counterfactual  05 rejection risk        06 active vs expired
 └── 07 remediation
     Consumers: verify.sh, report.sh, demo.sh, MCP tools (via _load_query),

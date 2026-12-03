@@ -26,7 +26,7 @@ Single-file Relate store: `store/catalog.rl` (relative to the repository root).
 
 ## Key patterns
 
-- Blast radius: `(p:Product {sku:$sku})-[*1..4]-(x)` filtered to impact labels.
+- Neighbourhood: `(p:Product {sku:$sku})-[*1..4]-(x)` returns reachable objects; reachability alone is not proof of breakage.
 - A rejection: `(:Listing {status:'rejected'})-[:OFFERS]->(:Product)-[:IN_CATEGORY]->(:Category)<-[:APPLIES_TO]-(:Mapping {required:true})<-[:HAS_MAPPING]-(:Feed)` where the product lacks the mapped property.
 - The fix: run `remediation` — filling `gtin` clears the risk pool, but already-rejected listings still need re-submission (availability ≠ review state).
 

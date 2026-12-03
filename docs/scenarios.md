@@ -18,7 +18,7 @@ queries.
 
 | # | Scenario (feed taxonomy) | What Cascade answers | Evidence | Status |
 | --- | --- | --- | --- | --- |
-| 1 | Product discontinued while its listings stay live | Direct breakage: which listings, page and feed contract go down | report verdict + §2, query `01` direct layer | answered |
+| 1 | Product discontinued while its listings stay live | Direct breakage: which listings, page and feed contract go down; query `01` shows the surrounding four-hop context | report verdict + §2; query `01` neighbourhood (context only) | answered |
 | 2 | Required identifier missing → the feed rejects the listing | Why it was rejected (listing → exact missing field), what fails at the next sync, which single fix clears the most risk | queries `02`, `05`, `07`; report §4, §7 | answered (field presence only) |
 | 3 | Product invisible — no page links to it | Orphan pages and invisible stock instead of silent safety | query `03` | answered |
 | 4 | Two categories merge | Every rule, campaign, mapping, segment and page to re-point | query `04`; report §6 | partial — impact inventory, not a state simulation |

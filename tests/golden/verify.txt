@@ -1,5 +1,5 @@
 == verify: store/catalog.rl (demo sku: PU-1004) ==
--- 01 blast radius
+-- 01 neighbourhood
 impact_type | name                                    | hops
 ------------+-----------------------------------------+-----
 Campaign    | Sneakers / Email (SendPulse)            | 2   

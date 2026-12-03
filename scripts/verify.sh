@@ -46,11 +46,11 @@ query_out() {
 
 echo "== verify: $STORE (demo sku: $SKU) =="
 
-echo "-- 01 blast radius"
-if query_out 15 "FAIL 01: query errored" "$RELATE" query --database "$STORE" --read-only --param "sku=$SKU" --mode table < queries/01_blast_radius.cypher; then
-  echo "$out" | grep -q 'Listing' || { echo "FAIL 01: no Listing impact"; fail=1; }
-  echo "$out" | grep -q 'Rule'    || { echo "FAIL 01: no Rule impact";    fail=1; }
-  echo "$out" | grep -q 'Page'    || { echo "FAIL 01: no Page impact";    fail=1; }
+echo "-- 01 neighbourhood"
+if query_out 15 "FAIL 01: query errored" "$RELATE" query --database "$STORE" --read-only --param "sku=$SKU" --mode table < queries/01_neighbourhood.cypher; then
+  echo "$out" | grep -q 'Listing' || { echo "FAIL 01: no reachable Listing"; fail=1; }
+  echo "$out" | grep -q 'Rule'    || { echo "FAIL 01: no reachable Rule";    fail=1; }
+  echo "$out" | grep -q 'Page'    || { echo "FAIL 01: no reachable Page";    fail=1; }
 fi
 
 echo "-- 02 rejected root cause"
@@ -161,7 +161,7 @@ if query_out 6 "FAIL 09: query errored" "$RELATE" query --database "$STORE" --re
 fi
 
 echo "-- 10 parameter safety (injection-like sku must return nothing)"
-if query_out 3 "FAIL 10: query errored" "$RELATE" query --database "$STORE" --read-only --param "sku=PU-1004'OR'1'='1" --mode table < queries/01_blast_radius.cypher; then
+if query_out 3 "FAIL 10: query errored" "$RELATE" query --database "$STORE" --read-only --param "sku=PU-1004'OR'1'='1" --mode table < queries/01_neighbourhood.cypher; then
   if echo "$out" | grep -q 'Listing'; then
     echo "FAIL 10: injection-like parameter returned data — parameterization broken"
     fail=1

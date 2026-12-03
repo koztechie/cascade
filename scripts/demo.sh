@@ -14,9 +14,9 @@ TO=$(${PYTHON:-python3} -c "import json;print(json.load(open('$PARAMS'))['merge_
 echo "## Cascade demo — store: $STORE"
 
 echo
-echo "### 01 — What breaks if we stop selling $SKU?"
+echo "### 01 — What is within four hops of $SKU?"
 "$RELATE" query --database "$STORE" --read-only --param "sku=$SKU" --mode table \
-  < queries/01_blast_radius.cypher
+  < queries/01_neighbourhood.cypher
 
 echo
 echo "### 02 — Why are listings rejected? (root cause with proof)"

@@ -1,4 +1,4 @@
-// Blast-radius ball for one SKU, grouped by type.
+// Four-hop neighbourhood for one SKU, grouped by type.
 // Consumer: the blast_radius MCP tool (scripts/relate_compat.py).
 // NOTE: the alias `type` is part of the published tool payload — do not
 // rename it to `impact_type` without a migration (docs/architecture.md).

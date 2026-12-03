@@ -24,7 +24,7 @@
 
 **The change: discontinue `PU-1004`.** Seven questions, one Cypher statement each (swap `$sku` / `$from` / `$to`):
 
-What breaks if we stop selling · why a listing was rejected · what is invisible or unlinked · what a merge touches (an inventory, not a simulation) · which products get rejected next · promo standing as of `as_of` (pinned by the scripts) · the one fix that clears the most risk — seven one-statement files in `queries/`, swap `$sku` / `$from` / `$to`.
+Which objects are reachable within four hops · why a listing was rejected · what is invisible or unlinked · what a merge touches (an inventory, not a simulation) · which products get rejected next · promo standing as of `as_of` (pinned by the scripts) · the one fix that clears the most risk — seven one-statement files in `queries/`, swap `$sku` / `$from` / `$to`. The direct “what breaks?” verdict is computed separately by `make report`.
 
 **Two layers.** The **verdict** is what actually stops — two listings, one page, one feed contract. The **reach** is what is merely near — objects within four hops, *context, not breakage* — why you can trust it; the number alone is never the claim.
 
@@ -72,7 +72,7 @@ A path proves the link exists, not that the far end breaks: `03`/`05` report obj
 
 | Query | Rows | Median |
 | --- | --- | --- |
-| 01 blast radius | 476 | 206 ms |
+| 01 neighbourhood | 476 | 206 ms |
 | 02 rejected root cause | 25 | 3.4 ms |
 | 03 invisible inventory | 151 | 9.1 ms |
 | 04 merge impact inventory | 15 | 1.2 ms |
@@ -85,7 +85,7 @@ Every number here comes from a run, not from typing. `make verify` — eleven ga
 
 ## When not to use Cascade
 
-[The full list](docs/limitations.md). Condensed: synthetic catalog, no live integrations, the seven queries are the product, blast radius stops at 4 hops, current-state graph, no semantic search, one writer per store. Two matter most: **no evidence means no rows**, and **absence of impact is not proof of safety** (query `03` prints what's missing).
+[The full list](docs/limitations.md). Condensed: synthetic catalog, no live integrations, the seven queries are the product, the undirected neighbourhood query stops at 4 hops, current-state graph, no semantic search, one writer per store. Two matter most: **no evidence means no rows**, and **absence of impact is not proof of safety** (query `03` prints what's missing).
 
 ## How this maps to the judging criteria
 
