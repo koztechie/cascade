@@ -312,7 +312,7 @@ _Below: the bounded 4-hop neighbourhood — context, not a breakage verdict. Mod
 
 ##4. Modeled next-sync missing-field risk (active/pending products only)
 
-_Synthetic status-based scope; actual feed-sync eligibility and schedules are not modeled._
+_Synthetic status-based scope under demo field contracts; live GTIN eligibility, actual feed-sync eligibility and schedules are not modeled._
 
 | sku | status | category | feed | missing_field |
 | --- | --- | --- | --- | --- |
@@ -405,6 +405,8 @@ _Synthetic status-based scope; actual feed-sync eligibility and schedules are no
 | page | /c/boots | Boots |
 
 ##7. Remediation: the one fix that clears the most modeled matches
+
+_Counts are matches under synthetic required-field mappings, not predicted or prevented marketplace rejections._
 
 | missing_field | products_to_fix | feed_risks_cleared |
 | --- | --- | --- |

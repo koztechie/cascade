@@ -14,14 +14,14 @@
 
 | Площина | Що висить | Наступна дія |
 | --- | --- | --- |
-| Devpost Story | Browser read-only відкрив сторінку; tagline вже актуальний, але Story досі каже “why is this listing rejected” / “which products will be rejected next”, показує 3,730 relationships і застаріле твердження про page impact. Сторінка має 5 updates; останній повторює попередню оцінку `REVIEW` для lifecycle, до появи політик у моделі | Story тихо не редагувати. Після push, якщо live стан не змінився, додати наступний update **#6** із сукупним уточненням route-scoped matches, lifecycle та статусного risk-set; не перепубліковувати Story |
-| Devpost updates | Публічна сторінка показує 5 updates; останній — correction про query 01 та статуси | Перед додаванням ще раз звірити стан. Якщо він не змінився, наступний update — **#6**; попередні updates не редагувати |
-| dev.to | Read-only fetch показує UPD #1–#3; основний текст досі каже “why is this listing rejected”, “which products get rejected next”, містить 3,730 relationships і завищений опис direct impacts. UPD #3 також каже, що lifecycle policy не моделюється | Після push додати повний коригувальний UPD **#4** наприкінці статті; час за Києвом заповнити при публікації |
-| YouTube | `yt-dlp` підтвердив title та description. Опис уже розрізняє контекст і модельні direct impacts, але не описує query `05`/`07` чи їхні числа; відео є snapshot від 27.11 | Для пункту 9 опис не потребує правки; сам відеофайл не перезаливати |
-| GitHub | Локально оновлені query `05`/`07`, status-based scope, тести, README та golden outputs; зміни ще не запушені | Після push read-only перевірити публічні README та комітований стан |
+| Devpost Story | Read-only fetch показує застарілі формулювання “why is this listing rejected” / “which products will be rejected next”, стару кількість зв'язків і page-impact твердження. На сторінці 6 updates; останній усе ще каже, що lifecycle policy не моделюється | Story не редагувати тихо. Після push повторно звірити й за потреби опублікувати нове update **#7** з повним уточненням GTIN, route matches, risk-set і lifecycle |
+| Devpost updates | Публічна сторінка показує 6 записів, включно з початковим “started this project” | Попередні записи не редагувати; нове виправлення буде **#7** |
+| dev.to | Read-only fetch показує UPD #1–#3; основний текст досі називає майбутні відхилення, застарілу кількість зв'язків і lifecycle, якого ще нібито немає | Після push додати коригувальний UPD **#4** наприкінці; час за Києвом заповнити під час публікації |
+| YouTube | `yt-dlp` підтвердив title та description. Опис хибно каже, що lifecycle не моделюється; GTIN і query `05`/`07` не згадує. Ролик — snapshot від 27.11 | Після push замінити лише description за потреби; **сам ролик не перезаливати** |
+| GitHub | README, запити й інструмент remediation містять коректні формулювання про синтетичні правила; push синхронізує README | Після кожного push звіряти публічний README read-only; зовнішні сторінки не редагуються разом із GitHub |
 | X | Відомий допис від 28.11 не згадує прогноз feed-sync | Не потребує змін для цього пункту |
 
-Жодних зовнішніх сторінок чи відео цією роботою не змінювали. Devpost і dev.to перевірено read-only через публічні сторінки; YouTube title/description отримано через `yt-dlp`. Готові тексти нижче — пропозиції для ручного застосування після push; перед змінами звірити живі поля ще раз.
+Жодних зовнішніх сторінок чи відео не змінювали. Devpost і dev.to перевірено read-only через публічні сторінки; YouTube title/description отримано через `yt-dlp`. Готові тексти нижче — пропозиції для ручного застосування після push; перед будь-якою публікацією ще раз звірити живі поля.
 
 ---
 
@@ -77,6 +77,8 @@ The same limit applies to the slogan: the path proves the connection, not the da
 ## 4. Пункт 2 — виправлення числа рядків і наслідків
 
 > **ПІДГОТОВЛЕНО 03.12.2026 · УТОЧНЕНО 04.12.2026 · НЕ ОПУБЛІКОВАНО.**
+> Ця рання чернетка застаріла й замінена сукупними текстами в розділі 5;
+> не використовувати окремо.
 > Dev.to перевірено read-only 04.12; останній успішний fetch Devpost показав виправлений tagline та gallery caption #1, але новий запит повернув HTTP 403. За запитом автора попередні Devpost updates не редагуються;
 > потрібне нове update. dev.to отримує окремий новий UPD, не тиху заміну
 > основного тексту.
@@ -191,45 +193,72 @@ images підготовлені; згідно з поточним обмежен
 
 ---
 
-## 5. Пункт 9 — модельний status-based scope для feed-risk (підготовлено 04.12.2026)
+## 5. Пункти 9–10 — сукупне уточнення feed-risk і синтетичних GTIN-контрактів
 
-> **НЕ ОПУБЛІКОВАНО.** Перевірку виконано read-only 04.12. Devpost показує
-> 5 updates, отже наступний буде #6; dev.to показує UPD #1–#3. Публічні
-> Story/article лишають завищені формулювання про майбутні відхилення.
-> Застосовувати лише після push і повторної звірки живих сторінок.
+> **НЕ ОПУБЛІКОВАНО.** Devpost і dev.to перевірено read-only 04.12.2026.
+> Devpost має 6 updates — наступне буде **#7**; dev.to має UPD #1–#3 —
+> наступне буде **UPD #4**. Публікувати лише після push і повторної звірки.
+> Відео не перезаливати; нижче є повний варіант нового description.
 
-**Devpost — наступний update (#6 за поточним лічильником).**
+### Devpost — нове update #7
 
 **Title:**
 
 ```
-Feed-risk counts now use an explicit synthetic product-status scope
+GTIN is a synthetic contract here—not a marketplace rule
 ```
 
 **Body:**
 
 ```
-I tightened the feed-risk model and its wording. Queries 05 and 07 now exclude products whose synthetic status is `discontinued`, because the generator fully delists them; `active` and `pending` products remain in the modeled set. Of the 47 synthetic products missing `gtin`, 6 are discontinued, leaving 41 products and 59 product/feed contract matches in the query results.
+One clarification about Cascade's feed rules: `Mapping.required`, including the GTIN mappings, is synthetic fixture data—not a statement of live marketplace policy. The generator marks GTIN required for every Google Merchant Center demo category and for Audio, Wearables, Skincare and Haircare in Meta Catalog. The graph has no product/category-specific GTIN eligibility or exemption conditions, so it cannot say whether a real product must have a GTIN.
 
-These are status-based model matches, not a live forecast: the store does not represent an actual feed schedule or per-product sync eligibility, and the counts do not guarantee what a marketplace will reject. The remediation total counts modeled product/feed matches; it does not prove rejections were prevented, and already-rejected listings still need their own resubmission workflow.
+Queries 05 and 07 include active/pending products and exclude discontinued products, which the generator fully delists. In this fixture, 47 products lack `gtin`; 6 are discontinued, leaving 41 products and 59 product/feed matches under those synthetic rules. These are not predictions of future marketplace rejections: actual feed schedules and per-product sync eligibility are not modeled. Query 02 follows each rejected listing's modeled marketplace to its feed route and category mapping; 8 of 44 rejected listings match the synthetic condition. These matches are not rejection diagnoses—the graph has no marketplace rejection diagnostics. Filling a field also does not re-approve an already-rejected listing; it still needs resubmission.
 
-Query 02 also follows the modeled Feed→Marketplace route before matching a rejected listing to a required-field contract. In this synthetic store, 8 of 44 rejected listings match that condition. They remain contract matches, not diagnoses; the graph contains no marketplace rejection diagnostics. The current model also stores page lifecycle policies: PU-1004's retained page is `CONTEXT`, not a predicted shutdown; missing or unsupported policies need `REVIEW`. None of these statuses verifies live marketplace or HTTP behavior.
-
-The current store has 1,667 nodes and 3,735 relationships. Details: https://github.com/koztechie/cascade/blob/main/queries/05_rejection_risk.cypher · https://github.com/koztechie/cascade/blob/main/queries/07_remediation.cypher · https://github.com/koztechie/cascade/blob/main/docs/limitations.md
+Product pages also carry a synthetic lifecycle policy: PU-1004's `retain_after_discontinuation` policy classifies its page as `CONTEXT`; an unpublish policy is `CONFIRMED` only within the model; and a missing or unsupported policy needs `REVIEW`. These are not verified HTTP outcomes. Current queries and model limits: https://github.com/koztechie/cascade/blob/main/queries/02_rejected_root_cause.cypher · https://github.com/koztechie/cascade/blob/main/queries/05_rejection_risk.cypher · https://github.com/koztechie/cascade/blob/main/queries/07_remediation.cypher · https://github.com/koztechie/cascade/blob/main/docs/limitations.md
 ```
 
-**dev.to — append UPD #4** (fill the Kyiv time when publishing):
+### dev.to — append UPD #4
 
 ```
-**UPD #4 — 4 December 2026, __:__ (Kyiv):** I tightened the feed-risk model and its wording. Queries 05 and 07 now exclude products whose synthetic status is `discontinued`, because the generator fully delists them; `active` and `pending` products remain in the modeled set. Of the 47 synthetic products missing `gtin`, 6 are discontinued, leaving 41 products and 59 product/feed contract matches in the query results.
+**UPD #4 — 4 December 2026, __:__ (Kyiv):** A clarification about the feed-field rules: `Mapping.required` (including the GTIN mappings) is synthetic fixture data, not a statement of live marketplace policy. The generator marks GTIN required for every Google Merchant Center demo category and for Audio, Wearables, Skincare and Haircare in Meta Catalog. The graph has no product/category-specific GTIN eligibility or exemption conditions, so it cannot say whether a real product must have a GTIN.
 
-These are status-based model matches, not a live forecast: the store does not represent an actual feed schedule or per-product sync eligibility, and the counts do not guarantee what a marketplace will reject. The remediation total counts modeled product/feed matches; it does not prove rejections were prevented, and already-rejected listings still need their own resubmission workflow.
+Queries `05` and `07` include active/pending products and exclude discontinued products, which the generator fully delists. In this fixture, 47 products lack `gtin`; 6 are discontinued, leaving 41 products and 59 product/feed matches under those synthetic rules. These are not predictions of future marketplace rejections: actual feed schedules and per-product sync eligibility are not modeled. Query `02` follows each rejected listing's modeled marketplace to its feed route and category mapping; 8 of 44 rejected listings match the synthetic condition. These are not rejection diagnoses—the graph has no marketplace rejection diagnostics. Filling a field also does not re-approve an already-rejected listing; it still needs resubmission.
 
-Query 02 also follows the modeled Feed→Marketplace route before matching a rejected listing to a required-field contract. In this synthetic store, 8 of 44 rejected listings match that condition. They remain contract matches, not diagnoses; the graph contains no marketplace rejection diagnostics. The current model also stores page lifecycle policies: PU-1004's retained page is `CONTEXT`, not a predicted shutdown; missing or unsupported policies need `REVIEW`. None of these statuses verifies live marketplace or HTTP behavior.
-
-The current store has 1,667 nodes and 3,735 relationships. Details: https://github.com/koztechie/cascade/blob/main/queries/05_rejection_risk.cypher · https://github.com/koztechie/cascade/blob/main/queries/07_remediation.cypher · https://github.com/koztechie/cascade/blob/main/docs/limitations.md
+Product pages now carry a synthetic lifecycle policy: PU-1004's `retain_after_discontinuation` policy classifies its page as `CONTEXT`; an unpublish policy is `CONFIRMED` only within the model; and a missing or unsupported policy needs `REVIEW`. These are not verified HTTP outcomes. The current store has 1,667 nodes and 3,735 relationships. Details: https://github.com/koztechie/cascade/blob/main/queries/02_rejected_root_cause.cypher · https://github.com/koztechie/cascade/blob/main/queries/05_rejection_risk.cypher · https://github.com/koztechie/cascade/blob/main/queries/07_remediation.cypher · https://github.com/koztechie/cascade/blob/main/docs/limitations.md
 ```
 
-**YouTube / X:** no point-9 correction proposed; neither current description
-nor known post claims a next-sync count. The video is a snapshot and remains
-unchanged.
+### YouTube — запропонований повний replacement description (read-only; не опубліковано)
+
+**Title:** залишити перевірений `Cascade: connected context and modeled direct impacts`.
+
+```
+One Cypher query shows connected context; a separate report identifies modeled direct impacts.
+
+This 90-second video is a snapshot of the 27 November submission. The current repository has 1,667 nodes and 3,735 relationships. Query 01 returns 476 rows for a bounded four-hop neighbourhood—not a count of consequences or verified unique entities. For PU-1004, the current model classifies 2 live listings as `CONFIRMED` under its rule and the linked product page as `CONTEXT` because its synthetic lifecycle policy retains it after discontinuation. These are model classifications, not verified marketplace or HTTP outcomes.
+
+The feed mappings are synthetic demo contracts, not statements of live marketplace policy. The model marks GTIN required in every Google Merchant Center demo category and in four Meta Catalog categories, but has no product/category-specific GTIN eligibility or exemption conditions. Query 02 now follows the modeled feed-to-marketplace route: 8 of 44 rejected listings match a synthetic missing-field contract. This is not a rejection diagnosis; the graph has no marketplace diagnostic data.
+
+Queries 05 and 07 include active/pending products and exclude discontinued products, which the generator fully delists. In the synthetic store, 47 products lack `gtin`; 6 are discontinued, leaving 41 products and 59 product/feed matches. Actual feed schedules and per-product sync eligibility are not modeled, so these are not future rejection forecasts. Existing rejected listings still need resubmission after a fix.
+
+Details: https://github.com/koztechie/cascade/blob/main/queries/02_rejected_root_cause.cypher · https://github.com/koztechie/cascade/blob/main/queries/05_rejection_risk.cypher · https://github.com/koztechie/cascade/blob/main/queries/07_remediation.cypher · https://github.com/koztechie/cascade/blob/main/docs/limitations.md
+
+Built for the Relate by Neo4j Hackathon.
+Repository: https://github.com/koztechie/cascade
+
+Chapters
+0:00 The problem — a weekly change nobody can trace
+0:10 The four-hop neighbourhood — context, not a consequence count
+0:23 A path shows a connection — not proof of damage
+0:40 Ten tables and a recursive CTE, or one variable-length pattern
+0:51 The agent gets connected context; the separate report models direct impacts
+1:08 Entity IDs and typed paths; the attached feed is context, not a violation finding
+1:17 Every number comes from a run, not from typing
+
+Accessibility: English subtitles are burned into the video.
+
+AI disclosure: the narration voice is generated with Kokoro-82M (Apache 2.0), run locally. The music is synthesised by this project's own build script. No third-party media is used.
+```
+
+**X:** no correction proposed; the known post does not describe GTIN
+requirements or next-sync counts. The video file remains unchanged.

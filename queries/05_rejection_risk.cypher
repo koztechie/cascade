@@ -2,7 +2,8 @@
 // The synthetic generator fully delists discontinued products. Keep active
 // and pending products in the model's risk set; actual feed-sync eligibility
 // and schedules are not represented. A contract match is not a verified
-// marketplace outcome.
+// marketplace outcome. Required GTIN mappings are synthetic demo fixtures;
+// marketplace-specific eligibility conditions and exemptions are not modeled.
 // Usage:
 //   relate query --database store/catalog.rl --mode table \
 //     < queries/05_rejection_risk.cypher

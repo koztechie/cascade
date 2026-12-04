@@ -82,12 +82,24 @@ need_in scripts/verify.sh "actual == expected" \
   "verify asserts the exact marketplace/feed contract-match result set"
 need_in scripts/demo.sh "on their marketplace route" \
   "demo labels these as marketplace-scoped model matches"
+need_in scripts/demo.sh "synthetic required-field contract" \
+  "demo labels required-field mappings as synthetic"
+need_in scripts/report.sh "live GTIN eligibility" \
+  "report discloses that live GTIN conditions are not modeled"
+need_in scripts/report.sh "synthetic required-field mappings" \
+  "report labels remediation counts as synthetic contract matches"
 need_in scripts/relate_lib/tools.py '"modeled_matches": rows' \
   "the rejection tool returns model matches rather than causes"
 need_in scripts/relate_lib/tools.py "no marketplace " \
   "the rejection tool discloses its missing marketplace diagnostics"
 need_in README.md "does not establish why any listing was rejected" \
   "README distinguishes modeled matches from marketplace diagnoses"
+need_in README.md "not a statement of live marketplace rules" \
+  "README labels the GTIN requirement as a synthetic fixture"
+need_in docs/limitations.md "no per-product/category GTIN eligibility" \
+  "limitations disclose the missing conditional GTIN model"
+need_not_in scripts/generate_data.py "Google Merchant Center requires gtin everywhere" \
+  "generator does not claim a live universal GTIN requirement"
 need_in docs/scenarios.md "marketplace diagnostics" \
   "scenario matrix explains the evidence needed to diagnose a rejection"
 need_not_in README.md 'missing `gtin` → rejected' \

@@ -19,7 +19,7 @@ echo "### 01 — What is within four hops of $SKU?"
   < queries/01_neighbourhood.cypher
 
 echo
-echo "### 02 — Which rejected listings match a required-field contract on their marketplace route?"
+echo "### 02 — Which rejected listings match a synthetic required-field contract on their marketplace route?"
 "$RELATE" query --database "$STORE" --read-only --mode table \
   < queries/02_rejected_root_cause.cypher
 
@@ -34,7 +34,7 @@ echo "### 04 — What does merging $FROM into $TO touch?"
   < queries/04_merge_conflicts.cypher
 
 echo
-echo "### 05 — Which active/pending products have modeled next-sync missing-field risk?"
+echo "### 05 — Which active/pending products match synthetic field contracts in the modeled risk set?"
 "$RELATE" query --database "$STORE" --read-only --mode table \
   < queries/05_rejection_risk.cypher
 
@@ -45,7 +45,7 @@ echo "### 06 — Which promos are active vs expired as of $AS_OF?"
   --param "as_of=\"$AS_OF\"" < queries/06_active_vs_expired.cypher
 
 echo
-echo "### 07 — Which single fix clears the most modeled product/feed matches?"
+echo "### 07 — Which single fix clears the most matches under synthetic required-field contracts?"
 "$RELATE" query --database "$STORE" --read-only --mode table \
   < queries/07_remediation.cypher
 

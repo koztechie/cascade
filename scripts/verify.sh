@@ -148,6 +148,7 @@ payload = json.loads(response["result"]["content"][0]["text"])
 row = payload["fix"][0]
 assert row["products_to_fix"] == 41
 assert row["feed_risks_cleared"] == 59
+assert "synthetic required-field mappings" in payload["note"].lower()
 assert "actual feed-sync eligibility and schedules are not modeled" in payload["note"].lower()
 PY
   then

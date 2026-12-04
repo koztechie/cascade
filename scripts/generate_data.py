@@ -137,12 +137,12 @@ def build_shared_entities(lines):
 
 
 def build_feed_mappings(lines, all_subs):
-    """Data-quality contract: which feed requires which field per category."""
+    """Create synthetic demo contracts for required fields by feed/category."""
     mapping_fields = ["price", "availability", "color", "size", "mpn", "material"]
     for fname, _platform in FEEDS:
         for sub in all_subs:
-            # Google Merchant Center requires gtin everywhere: the contract
-            # every product in that category must satisfy.
+            # Synthetic GTIN fixtures, not live marketplace policy. Conditional
+            # product/category eligibility and exemptions are not modeled.
             if fname == "Google Merchant Center":
                 source = target = "gtin"
                 required = True

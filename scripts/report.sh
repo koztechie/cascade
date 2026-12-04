@@ -84,7 +84,7 @@ echo
 echo
 echo "##4. Modeled next-sync missing-field risk (active/pending products only)"
 echo
-echo "_Synthetic status-based scope; actual feed-sync eligibility and schedules are not modeled._"
+echo "_Synthetic status-based scope under demo field contracts; live GTIN eligibility, actual feed-sync eligibility and schedules are not modeled._"
 echo
 "$RELATE" query --database "$STORE" --read-only --mode markdown < queries/05_rejection_risk.cypher
 echo
@@ -98,6 +98,8 @@ echo
 "$RELATE" query --database "$STORE" --read-only --param "from=$FROM" --param "to=$TO" --mode markdown < queries/04_merge_conflicts.cypher
 echo
 echo "##7. Remediation: the one fix that clears the most modeled matches"
+echo
+echo "_Counts are matches under synthetic required-field mappings, not predicted or prevented marketplace rejections._"
 echo
 "$RELATE" query --database "$STORE" --read-only --mode markdown < queries/07_remediation.cypher
 echo

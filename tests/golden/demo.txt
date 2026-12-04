@@ -482,7 +482,7 @@ Segment     | Loyalty 90d                             | 4
 Segment     | NovaStep fans                           | 4   
 Segment     | Out-of-stock alerts                     | 4   
 
-### 02 — Which rejected listings match a required-field contract on their marketplace route?
+### 02 — Which rejected listings match a synthetic required-field contract on their marketplace route?
 listing  | sku     | category  | marketplace     | feed                   | missing_field
 ---------+---------+-----------+-----------------+------------------------+--------------
 L-0346-0 | NO-1346 | Wearables | Facebook Shop   | Meta Catalog           | gtin         
@@ -668,7 +668,7 @@ segment      | Churn risk                   | Boots
 page         | /c/sneakers                  | Sneakers
 page         | /c/boots                     | Boots   
 
-### 05 — Which active/pending products have modeled next-sync missing-field risk?
+### 05 — Which active/pending products match synthetic field contracts in the modeled risk set?
 sku     | status  | category  | feed                   | missing_field
 --------+---------+-----------+------------------------+--------------
 AU-1028 | active  | Outdoor   | Google Merchant Center | gtin         
@@ -738,7 +738,7 @@ Audio winter promo -15%    | Audio    | 2026-12-15  | active
 Sneakers winter promo -15% | Sneakers | 2026-12-31  | active 
 Skincare winter promo -15% | Skincare | 2026-10-31  | expired
 
-### 07 — Which single fix clears the most modeled product/feed matches?
+### 07 — Which single fix clears the most matches under synthetic required-field contracts?
 missing_field | products_to_fix | feed_risks_cleared
 --------------+-----------------+-------------------
 gtin          | 41              | 59                

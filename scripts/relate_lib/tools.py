@@ -176,8 +176,9 @@ def tool_remediation(conn, args):
     rows = conn.execute(_load_query("07_remediation.cypher")).fetchall()
     return json.dumps({
         "fix": rows,
-        "note": ("Counts are modeled product/feed contract matches for active "
-                 "and pending products; discontinued products are excluded. "
+        "note": ("Counts are modeled product/feed matches under synthetic "
+                 "required-field mappings for active and pending products; "
+                 "discontinued products are excluded. "
                  "Actual feed-sync eligibility and schedules are not modeled. "
                  "Existing rejected listings still need re-submission."),
     }, ensure_ascii=False, default=str)
@@ -247,10 +248,10 @@ TOOLS = {
     "remediation": {
         "description": (
             "Which single missing field clears the most modeled product/feed "
-            "contract matches among active and pending products. Discontinued "
-            "products are excluded; actual feed-sync eligibility and schedules "
-            "are not modeled. Existing rejected listings still need "
-            "re-submission."),
+            "matches under synthetic required-field mappings among active and "
+            "pending products. Discontinued products are excluded; actual "
+            "feed-sync eligibility and schedules are not modeled. Existing "
+            "rejected listings still need re-submission."),
         "inputSchema": {"type": "object", "properties": {}},
         "fn": tool_remediation,
     },

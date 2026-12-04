@@ -117,7 +117,7 @@ brand_campaigns:    []   brand_segments: []
 | Listings offering PU-1004 | `L-0004-0` Google Shopping (live), `L-0004-1` Rozetka (live) | `(:Listing)-[:OFFERS]->(:Product {sku:'PU-1004'})-[:PUBLISHED_ON]->(:Marketplace)` |
 | Product page linked to PU-1004 | `/p/pu-1004` | `(:Page)-[:FEATURES]->(:Product {sku:'PU-1004'})` |
 | Category page linked to Sneakers | `/c/sneakers` | `(:Page)-[:COVERS]->(:Category)<-[:IN_CATEGORY]-(:Product)` |
-| Feed contract for Sneakers | Google Merchant Center mapping requires `gtin` (`required: true`) | `(:Feed)-[:HAS_MAPPING]->(:Mapping {target_field:'gtin'})-[:APPLIES_TO]->(:Category)` |
+| Synthetic feed contract for Sneakers | The Google Merchant Center demo mapping marks `gtin` required (`required: true`) | `(:Feed)-[:HAS_MAPPING]->(:Mapping {target_field:'gtin'})-[:APPLIES_TO]->(:Category)` |
 
 **Attached commercial machinery (affected, not broken):** rules
 `Sneakers margin floor`, `Sneakers winter promo -15%`; campaigns
@@ -146,6 +146,11 @@ contract; the wider neighbourhood is context, not breakage."*
 > `lifecycle_policy`. `PU-1004` uses `retain_after_discontinuation`, so its page
 > is `CONTEXT` and the report does not claim it stops working. An unpublish
 > policy is modeled separately; missing or unsupported policy remains `REVIEW`.
+>
+> **Feed-contract follow-up, 4 December 2026:** `Mapping.required` (including
+> the GTIN mappings) is synthetic fixture data, not a statement of current
+> Google or Meta policy. The model has no product/category-specific GTIN
+> eligibility or exemption conditions.
 
 ---
 
@@ -259,6 +264,10 @@ actual rejection reason. The store has no diagnostic reason property, and its
 missing `gtin` values are planted test data. To diagnose a real rejection,
 inspect the relevant marketplace's diagnostic record; Cascade does not contain
 or retrieve that evidence.
+
+The `required: true` GTIN values on these mappings are also synthetic fixture
+rules, not live marketplace policy. This graph does not model conditional
+product-level GTIN eligibility or exemptions.
 
 ---
 

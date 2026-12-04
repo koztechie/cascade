@@ -55,7 +55,7 @@ Cascade provides seven related query views, one Cypher statement each: what is c
 - `Product` → `Listing` → `Marketplace` — where it is actually sold
 - `Feed` → `Marketplace` — which synthetic marketplace route that feed serves
 - `Product` → `Category` → `Rule`, `Campaign`, `Segment` — the commercial machinery pointed at it
-- `Category` → `Mapping` → `Feed` — the field contract each feed enforces (e.g. a required `gtin`)
+- `Category` → `Mapping` → `Feed` — synthetic required-field contracts (for example, the demo's `gtin` fixture; live marketplace rules and GTIN eligibility conditions are not modeled)
 - `Page` → `Product` / `Category` — what the site shows and links
 
 The graph makes stored links inspectable; `make report` applies explicit domain rules to summarize modeled direct impacts. Where a link *should* exist and doesn't, the missing edge **is** the answer (orphan pages, invisible stock).

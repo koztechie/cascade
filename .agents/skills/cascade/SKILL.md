@@ -24,7 +24,7 @@ Single-file Relate store: `store/catalog.rl` (relative to the repository root).
 4. A path shows stored connectivity; it does not by itself prove downstream impact.
 5. Modeled direct impacts and the 4-hop neighbourhood are different things: the neighbourhood is context, not breakage.
 6. Interpret `impact_status` within the model: `CONFIRMED` is a model-rule match, `CONDITIONAL` depends on the named condition, `REVIEW` needs validation, `CONTEXT` is not an impact, and `UNKNOWN` is insufficient evidence—not proof of no impact. Product-page outcomes follow `lifecycle_policy`: `unpublish_on_discontinuation` is modeled as `CONFIRMED`, `retain_after_discontinuation` as `CONTEXT`, and a missing or unsupported policy as `REVIEW`; none verifies live HTTP behavior.
-7. For rejected listings, describe results as modeled contract matches only. Do not say a missing field caused an actual rejection without the marketplace's diagnostic record; this graph has none.
+7. Required-field mappings, including `gtin`, are synthetic demo contracts, not live marketplace policy; conditional GTIN eligibility is not modeled. For rejected listings, describe results as modeled contract matches only. Do not say a missing field caused an actual rejection without the marketplace's diagnostic record; this graph has none.
 8. Queries `05` and `07` retain `active`/`pending` products and exclude
    `discontinued` products fully delisted by the generator. Actual feed-sync
    schedules and per-product eligibility are not modeled.

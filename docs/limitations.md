@@ -25,7 +25,12 @@ has to discover it the hard way.
 - **No time travel.** The graph is current-state. Historical change log is not
   modeled.
 - **One planted defect type, not a rejection diagnosis.** The store plants
-  missing `gtin` values; contract-match, early-warning and
+  missing `gtin` values. `Mapping.required` values, including the GTIN rules,
+  are synthetic demo contracts—not claims about live marketplace policy. The
+  generator marks GTIN required for every Google Merchant Center demo category
+  and for Audio, Wearables, Skincare and Haircare in Meta Catalog. The model
+  has no per-product/category GTIN eligibility or exemption conditions.
+  Contract-match, early-warning and
   remediation checks use the field-generic predicate
   (`m.required AND p[m.target_field] IS NULL`). Query `02` now also requires
   the listing's `PUBLISHED_ON` marketplace to be reached by that feed through
