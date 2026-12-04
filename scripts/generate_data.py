@@ -93,6 +93,11 @@ CHANNELS = ["Google Ads", "Meta Ads", "Email (SendPulse)", "Viber"]
 CONFLICT_CATEGORIES = ["Sneakers", "Audio", "Skincare"]
 
 PRODUCT_COUNT = 600
+PAGE_LIFECYCLE_POLICIES = (
+    "unpublish_on_discontinuation",
+    "retain_after_discontinuation",
+    None,
+)
 
 
 # --- build sections (called from build() in EXACTLY this order; the order of
@@ -325,9 +330,11 @@ def build_pages(lines, products, all_subs):
         if i % 4 == 0:
             p["page"] = True
             url = f"/p/{p['sku'].lower()}"
+            policy = PAGE_LIFECYCLE_POLICIES[(i // 4) % len(PAGE_LIFECYCLE_POLICIES)]
+            lifecycle = (f", lifecycle_policy: {q(policy)}" if policy else "")
             lines.append(
                 f"CREATE (pg:Page {{type: 'product', url: {q(url)}, "
-                f"title: {q(p['sku'])}}}) "
+                f"title: {q(p['sku'])}{lifecycle}}}) "
                 f"WITH pg MATCH (pr:Product {{sku: {q(p['sku'])}}}) "
                 f"CREATE (pg)-[:FEATURES]->(pr);"
             )

@@ -92,23 +92,51 @@ def tool_get_schema(conn, args):
 
 
 def tool_blast_radius(conn, args):
-    """Domain tool (CodeContext-style): direct breakage + category machinery +
-    the bounded 4-hop neighbourhood, with an honest label on each layer."""
+    """Domain tool: modeled direct impacts + category machinery + the bounded
+    4-hop neighbourhood, with an honest label on each layer."""
     sku = args.get("sku")
     if not isinstance(sku, str) or not sku.strip():
         raise ToolError("missing 'sku' (e.g. 'PU-1004')")
     direct = conn.execute(_load_query("parts/direct_counts.cypher"),
                           {"sku": sku}).fetchall()
+    evidence = conn.execute(_load_query("parts/direct_evidence.cypher"),
+                            {"sku": sku}).fetchall()
+    direct_evidence = [row for row in evidence
+                       if row["evidence_scope"] == "modeled_direct"]
+    category_evidence = [row for row in evidence
+                         if row["evidence_scope"] == "category_context"]
     category = conn.execute(_load_query("parts/category_machinery.cypher"),
                             {"sku": sku}).fetchall()
     ball = conn.execute(_load_query("parts/impact_ball.cypher"),
                         {"sku": sku}).fetchall()
     payload = {
         "sku": sku,
-        "direct_breakage": direct[0] if direct else {},
+        "modeled_direct_counts": direct[0] if direct else {},
+        "direct_evidence": direct_evidence,
+        "category_evidence": category_evidence,
         "category_machinery": category,
         "neighbourhood_4hops": ball,
-        "label": "direct = real breakage; neighbourhood = context, not breakage",
+        "label": "direct = modeled impacts; neighbourhood = context, not breakage",
+        "impact_status_legend": {
+            "CONFIRMED": ("An explicit model rule matches; this confirms the "
+                          "model classification, not an external outcome."),
+            "CONDITIONAL": ("The classification depends on an explicitly "
+                            "named condition in status_reason."),
+            "REVIEW": ("Relevant evidence exists, but incomplete semantics "
+                       "require human validation."),
+            "CONTEXT": "Related graph evidence; not classified as an impact.",
+            "UNKNOWN": ("Evidence is insufficient to classify; this does not "
+                        "mean there is no impact."),
+        },
+        "evidence_note": ("Direct paths expose stored connectivity and entity "
+                          "identities; they do not by themselves establish "
+                          "causality. Category evidence is attached context, "
+                          "not a modeled contract violation. No matching "
+                          "evidence rows mean no evidence for this query, not "
+                          "zero impact or safety. Product-page outcomes follow "
+                          "the stored lifecycle_policy: unpublish is CONFIRMED "
+                          "within the model, retain is CONTEXT, and a missing "
+                          "or unsupported policy is REVIEW."),
     }
     return json.dumps(payload, ensure_ascii=False, default=str)
 
@@ -128,13 +156,13 @@ def _load_query(filename):
 
 
 def tool_rejection_causes(conn, args):
-    """Why listings are rejected: trace from a rejected listing to the
-    required field it lacks and the feed that demands it. Runs queries/02."""
+    """Return rejected listings with the modeled missing-required-field
+    condition from their category's feed contract. Runs queries/02."""
     rows = conn.execute(_load_query("02_rejected_root_cause.cypher")).fetchall()
     return json.dumps({
         "causes": rows,
-        "note": "proof path for every row: Listing -OFFERS-> Product "
-                "-IN_CATEGORY-> Category <-APPLIES_TO- Mapping <-HAS_MAPPING- Feed",
+        "note": "modeled condition: the product lacks a field required by its "
+                "category's feed mapping",
     }, ensure_ascii=False, default=str)
 
 
@@ -154,8 +182,9 @@ TOOLS = {
         "description": (
             "Run a read-only Cypher query against the Cascade catalog graph. "
             "Returns rows as JSON, capped at 200 rows with a truncation "
-            "marker. Every answer is a path: use variable-length patterns "
-            "like (p:Product {sku:'...'})-[*1..4]-(x) to trace blast radius. "
+            "marker. Variable-length patterns such as "
+            "(p:Product {sku:'...'})-[*1..4]-(x) show stored connectivity; "
+            "reachability alone does not establish downstream impact. "
             "If a query returns no rows, the answer is 'no evidence in the "
             "graph' — say that and do not invent a result."),
         "inputSchema": {
@@ -179,11 +208,16 @@ TOOLS = {
     },
     "blast_radius": {
         "description": (
-            "Domain tool: what breaks if we stop selling a SKU. Returns three "
-            "layers with an honest label — direct breakage (its listings and "
-            "product page), the category machinery attached to it (rules, "
-            "campaigns, segments, feed contracts) and the bounded 4-hop "
-            "neighbourhood (context, not breakage)."),
+            "Domain tool: modeled impacts of discontinuing a SKU. Returns counts "
+            "of live listings and product-page outcomes by lifecycle_policy, "
+            "plus evidence paths with relationship types and entity identities, "
+            "attached category evidence, and the bounded 4-hop neighbourhood "
+            "(context, not breakage). Unpublish is CONFIRMED within the model; "
+            "retain is CONTEXT; a missing or unsupported page policy is REVIEW. "
+            "Category feed contracts are attached context, not modeled "
+            "violations. Each evidence row has a model-scoped impact_status: "
+            "CONFIRMED, CONDITIONAL, REVIEW, CONTEXT or UNKNOWN. Paths show "
+            "stored connectivity, not causality."),
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -196,10 +230,10 @@ TOOLS = {
     },
     "rejection_causes": {
         "description": (
-            "Why listings are rejected: trace from each rejected listing to "
-            "the required field the product lacks and the feed that demands "
-            "it. Rows carry the proof path Listing to Product to Category to "
-            "Mapping to Feed."),
+            "Identify the modeled missing-required-field condition for "
+            "rejected listings. Rows show the required field and category feed "
+            "mapping in the synthetic store; they do not establish a real-world "
+            "rejection reason."),
         "inputSchema": {"type": "object", "properties": {}},
         "fn": tool_rejection_causes,
     },

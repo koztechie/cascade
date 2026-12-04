@@ -20,6 +20,12 @@ need_in() { # file, fixed-string, claim
     fail=1
   fi
 }
+need_not_in() { # file, fixed-string, obsolete claim
+  if grep -qF "$2" "$1" 2>/dev/null; then
+    echo "CLAIM FAIL: '$1' still contains \"$2\"  ($3)"
+    fail=1
+  fi
+}
 need_in_any() { # file, fixed-string-A, fixed-string-B, claim
   if ! grep -qF "$2" "$1" 2>/dev/null && ! grep -qF "$3" "$1" 2>/dev/null; then
     echo "CLAIM FAIL: '$1' contains neither \"$2\" nor \"$3\"  ($4)"
@@ -66,6 +72,88 @@ need_in README.md "1,667"      "node baseline in README"
 need_in README.md "3,730"      "relationship baseline in README"
 need_in README.md "600 products" "product baseline in README"
 need_in README.md "553"        "negative-control baseline in README"
+
+# --- query 01 row count is not a consequence count -------------------------
+need_in README.md "not a verified count of unique nodes or consequences" \
+  "query 01 row-count meaning in README"
+need_in docs/limitations.md "not a verified count of unique nodes or consequences" \
+  "query 01 row-count meaning in limitations"
+need_in docs/devpost-description.md "not a verified count of unique entities or consequences" \
+  "query 01 row-count meaning in Devpost copy"
+need_in docs/devto-article.md "neither a verified count of unique entities nor a consequence count" \
+  "query 01 row-count meaning in dev.to copy"
+need_in docs/share-blurb.md "not a consequence count" \
+  "query 01 row-count meaning in share copy"
+need_in scale.html "476 query rows" "query 01 count label in scale card"
+need_in thumbnail.html "476" "query 01 count in thumbnail"
+need_in scripts/report.sh "Modeled direct impacts:" \
+  "report labels the direct result as modeled"
+need_in queries/parts/direct_evidence.cypher "path_relationships" \
+  "direct evidence query returns typed relationship endpoints"
+need_in queries/parts/direct_evidence.cypher "entity_id_kind" \
+  "direct evidence query labels stored and composite identities"
+need_in queries/parts/direct_evidence.cypher "'category_context' AS evidence_scope" \
+  "attached feed evidence is labeled category context"
+need_in scripts/report.sh "queries/parts/direct_evidence.cypher" \
+  "report consumes direct evidence query"
+need_in scripts/relate_lib/tools.py '"direct_evidence": direct_evidence' \
+  "blast_radius returns direct evidence records"
+need_in scripts/relate_lib/tools.py '"category_evidence": category_evidence' \
+  "blast_radius separates category context evidence"
+need_in scripts/relate_lib/tools.py '"modeled_direct_counts": direct[0]' \
+  "blast_radius labels factual summary counts without calling them breakage"
+need_in queries/parts/direct_counts.cypher 'AS live_listings' \
+  "direct counts identify live listings"
+need_in queries/parts/direct_counts.cypher 'AS linked_product_pages' \
+  "direct counts include linked pages"
+need_in scripts/generate_data.py "PAGE_LIFECYCLE_POLICIES" \
+  "synthetic product pages have explicit lifecycle policy cases"
+need_in queries/parts/direct_counts.cypher "AS pages_to_unpublish" \
+  "direct counts separate pages scheduled for unpublishing"
+need_in queries/parts/direct_counts.cypher "AS pages_retained" \
+  "direct counts separate pages retained by policy"
+need_in queries/parts/direct_counts.cypher "AS pages_for_review" \
+  "direct counts keep missing or unsupported policies reviewable"
+need_in queries/parts/direct_evidence.cypher "unpublish_on_discontinuation" \
+  "direct evidence evaluates the page lifecycle policy"
+need_in queries/parts/direct_evidence.cypher "retain_after_discontinuation" \
+  "direct evidence distinguishes retained pages"
+need_in scripts/verify.sh "SU-1008 missing REVIEW" \
+  "verify covers a page with no lifecycle policy"
+need_in scripts/verify.sh "KR-1000 unpublish_on_discontinuation CONFIRMED" \
+  "verify covers an unpublish lifecycle policy"
+for f in README.md docs/limitations.md docs/devpost-description.md \
+         docs/share-blurb.md docs/scenarios.md \
+         scripts/report.sh tests/golden/report.md; do
+  need_not_in "$f" "breaks 1 feed contract" \
+    "an attached category contract is not modeled as broken"
+  need_not_in "$f" "lifecycle policy is not modeled" \
+    "page outcome follows its stored lifecycle policy"
+done
+need_in docs/devto-article.md \
+  "stored lifecycle policy retains it after discontinuation" \
+  "current dev.to copy reflects the retained product-page outcome"
+need_in docs/devto-article.md "UPD #4" \
+  "dev.to correction draft follows the published UPD #3"
+need_in .agents/skills/cascade/SKILL.md \
+  "A path shows stored connectivity; it does not by itself prove downstream impact." \
+  "Cascade skill distinguishes connectivity from impacts"
+for f in README.md docs/devpost-description.md docs/devto-article.md \
+         docs/agent-session.md docs/share-blurb.md scene1.html close.html \
+         scale.html thumbnail.html video/build_video.py video/render_assets.py \
+         docs/devto-cover.html docs/devpost-submission-form.md CHECKLIST.md \
+         docs/competitor-analysis.md .agents/skills/cascade/SKILL.md \
+         scripts/relate_lib/tools.py queries/02_rejected_root_cause.cypher; do
+  if grep -Eiq '(475|476)[[:space:]]+consequences|every row[^.]*consequence|seventh consequence|counted, not estimated|consequence is proven, not asserted|returns a path through the graph|one Cypher question returns a path|one path as proof|every answer[^.]*path as proof|answer arrives as a path' "$f"; then
+    echo "CLAIM FAIL: '$f' presents neighbourhood rows as consequences"
+    fail=1
+  fi
+done
+if grep -Eiq 'direct = real breakage|every answer is a path|proof path for every row|Rows carry the proof path' \
+    .agents/skills/cascade/SKILL.md scripts/relate_lib/tools.py; then
+  echo "CLAIM FAIL: Cascade tool copy overstates paths or direct-impact certainty"
+  fail=1
+fi
 
 # --- version policy (M4): Makefile pin == docs/versions.md == the venv ------
 PIN=$(sed -n 's/^RELATE_DB_VERSION *:= *//p' Makefile | tr -d ' ')

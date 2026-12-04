@@ -1082,7 +1082,7 @@ clone/info для передачі аудитору.
 |---|---|---|---|
 |X| **MCP тягне SQL із файлів `queries/` — єдине джерело правди** (один .cypher на CLI+MCP+браузер) | Yokoten + Morrow + ToldOnce (три незалежні) | ✅ **впроваджено**: `rejection_causes` і `remediation` тепер виконують `queries/02` і `queries/07` напряму; дрейф між MCP і файлами стає неможливим |
 |Y| «Пропозиція + підтвердження людиною: нічого не вважається покритим здогадом» | Casefold | ✅ вже (candidates-for-review, раунд4) |
-|Z| «Кожен claim агента мусить цитувати граф» | Casefold | ✅ вже (path-as-proof + транскрипт) |
+|Z| «Кожен claim агента мусить цитувати граф» | Casefold | ✅ вже (зв'язки можна перевірити; вплив окремо позначений як модельований) |
 |W| Незалежна реалізація як оракул (28×2 перевірки) | Casefold | ❌ поза обсягом (R1); наш паритет поверхонь — найближче, що маємо |
 |V| Тай-брейкер-вектор за графовими шляхами | Yokoten | ❌ вектор зрізаний (R6) — наша детермінізм-версія сильніша |
 
@@ -1271,7 +1271,7 @@ feedback-циклу**.
 |B| Секція «What this demo does not prove» (наш Honest status) | Patient Zero | ✅ limitations.md |
 |C| Детальніші AI-кредити + «no AI at runtime» у README | Patchroom + Casefold + Patient Zero | ✅ README |
 |D| Impact receipt | Data Impact | ✅ вже (`make report`, раунд1–2) |
-|E| «Кожен вердикт — шлях, не скор» | Patient Zero | ✅ вже (path-as-proof) |
+|E| Окремий звіт для оцінки прямого впливу | Patient Zero | ✅ уже: report labels modeled direct impacts |
 |F| Бенчмарк, що сам повідомляє провали | Patient Zero | ✅ вже (verify + задокументовані транзієнти) |
 |G| `blast_radius` як ім'я інструмента | Patient Zero (4-й раз!), WorkGraph, AuditGraph, CodeContext | ✅ вже (раунд3) |
 |H| «Інспековане трасування кожної відповіді» | SafeMeds | ✅ вже (шляхи + транскрипт) |
@@ -1306,7 +1306,7 @@ brand)` → **SEND / HOLD / BLOCK з причиною простими слов�
 ### Сильні сторони
 1. **Атомарність рішення і причини:** *«The decision and its reason come from
    the same query, so an agent can never say «blocked» without saying why»* —
-   наш path-as-proof у їх форматі.
+   у нас модельована умова відмови та її потрібне поле повертаються разом.
 2. **Один вислів, що не може «розійтись між агентами»** — gate = один
    Cypher-запит із трьома CALL-підзапитами (наш file-backed-принцип на рівні
    одного запиту).
@@ -1321,8 +1321,9 @@ brand)` → **SEND / HOLD / BLOCK з причиною простими слов�
   виміряна;8 тестів — мало.
 
 ### Звірка з нами
-- ✅ Наш **path-as-proof** і **file-backed єдине джерело** (раунд5) — їхні
-  принципи вже виконані у нас ✓; наші коди виходу вже семантичні
+- ✅ Наші запити роблять збережені зв'язки інспектованими, а report окремо
+  позначає модельовані прямі впливи; **file-backed єдине джерело** (раунд5)
+  лишається спільним принципом. Наші коди виходу вже семантичні
   (0/2/6) ✓. ❌ Нового коду не потрібно.
 
 ##32. Warung Terhubung — НАЙБЛИЖЧИЙ доменний сусід (склад їжі)
@@ -1473,7 +1474,7 @@ replay-пакет із портативним порівнянням і7 тес�
 |B| «Непідтверджене лишається без висновку» | DeltaX + Data Impact | ✅ вже (absence≠safety, раунд6) — тепер подвійно підтверджено |
 |C| Генератор+магазин для інспекції суддею | Warung | ✅ вже (наш архітектурний дзеркальний патерн) |
 |D| Секція Limitations у пітчі + ціна першого рендера | Warung | ✅ вже (What this demo does not prove, раунд6) |
-|E| Рішення+причина з одного запиту | Warm Path | ✅ вже (path-as-proof) |
+|E| Рішення+причина з одного запиту | Warm Path | ✅ уже: modeled condition and reason are returned together |
 |F| Єдине джерело запиту (no drift) | Warm Path + Yokoten | ✅ вже (file-backed MCP, раунд5) |
 |G| Локальний синтетичний голос для озвучки відео | DeltaX (Kokoro) + Patchroom (Piper) | ✅ валідація нашого ElevenLabs-рішення (крок18) |
 |H| «Дозволене ≠ дозвіл через залежності» | CereX | ✅ вже (наш dependency-ланцюжок) |
@@ -1786,8 +1787,9 @@ notice DOI + **чи вийшов цитуючий після оголошенн�
   оцінковий набір16 списків (мало, але чесно).
 
 ### Звірка з нами
-- ✅ Наш «path as proof» = їх «result is a path» ✓; наш agent-session =
-  їх mcp-transcript ✓ (патерн підтверджено); наша шкала статусів
+- ✅ Їхній «result is a path» у нас відповідає інспекованим зв'язкам, а не
+  доказу впливу; наш agent-session = їх mcp-transcript ✓ (патерн підтверджено);
+  наша шкала статусів
   (live/pending/rejected, active/expired) + absence≠safety покривають їх
   дисципліну «Not visible ≠ Clear» ✓.
 - ⏸ **Їх оцінка «модель проти графа» — аспірація після відео** (timebox:
@@ -1920,7 +1922,7 @@ sign-off; показує кожен шлях-доказ поруч зі схож
 |C| Один движок — два шляхи (паритет) | Chokepoint + Relating + ToldOnce | ✅ вже (verify05) — три підтвердження |
 |D| Read-only + bounded + no secrets | Relating + TraceWeaver | ✅ вже — три підтвердження |
 |E| Записаний MCP-транскрипт як артефакт | Retraction Reach | ✅ вже (agent-session.md) |
-|F| «Результат — шлях; один файл відкрити співавтору» | Retraction Reach | ✅ вже (path-as-proof + single file) |
+|F| «Результат — шлях; один файл відкрити співавтору» | Retraction Reach | ✅ зв'язки інспектовані; модельований вплив подається окремо + single file |
 |G| Відмова лоадера на невідомому (loud failure) | Offboarding | ✅ вже (fail-loud verify) — четверте підтвердження absence≠safety |
 |H| Пояснювана евристика «яке правило використано» | Offboarding | ✅ вже (remediation показує лічильники) |
 |I| «Модель проти графа» оцінка | Retraction Reach | ⏸ аспірація після відео (R1 — не відволікати критичний шлях) |
@@ -2281,7 +2283,7 @@ var-length waits-for + reduce-суми відновлення + EXISTS для п
   незалежних підтверджень кожна):
   | Лінія | Підтвердники |
   |---|---|
-  | Path-as-proof (шлях як доказ) | Warm Path, Retraction, Offboarding, Memory-pr, Yokoten, Recall Drill, Blind Flange, FloorProof, Slowest Link (**9+**) |
+  | Graph paths as connectivity evidence (not impact proof) | Warm Path, Retraction, Offboarding, Memory-pr, Yokoten, Recall Drill, Blind Flange, FloorProof, Slowest Link (**9+**) |
   | Absence ≠ safety / fail-loud / «не знаю — це відповідь» | Data Impact, Recall Drill, DeltaX, Offboarding, Witness, Blind Flange, Memory-pr (**7**) |
   | Один движок — кілька поверхонь (паритет) | ToldOnce, MyHealthCoach, Chokepoint, Pedigree, Slowest Link (**5**) |
   | Read-only + bounded + без секретів | TraceWeaver, Relating, Chokepoint (**3+**) |

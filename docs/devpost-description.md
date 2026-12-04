@@ -1,6 +1,6 @@
 # Devpost "About the project" — готовий текст для чернетки #1314206
 
-**Призначення:** текст між маркерами `ПОЧАТОК` / `КІНЕЦЬ` вставляється в поле `* About the project` (сторінка 2 форми, markdown). Поле зараз **порожнє**.
+**Призначення:** текст між маркерами `ПОЧАТОК` / `КІНЕЦЬ` — пропозиція для поля `* About the project` (сторінка 2 форми, markdown). Read-only fetch 04.12.2026 успішно повернув повну Story та gallery: tagline і caption #1 уже актуальні; абзац про кількісну користь і caption #6 залишилися загальними та не пояснюють lifecycle-політику. Останній update #3 ще каже, що політика не змодельована. Перед ручним редагуванням перевір сторінку ще раз і змінюй лише застарілі частини.
 
 - Редагування: `https://devpost.com/submit-to/32024-relate-by-neo4j-hackathon/manage/submissions/1314206-cascade/project-overview`
 - У агента **немає сесії Devpost** (перевірено: redirect на `secure.devpost.com/users/login`),
@@ -34,21 +34,21 @@ Path to the persistent store in this repo.
 
 # Cascade
 
-**Know the blast radius before it breaks: one Cypher question returns a path through the graph — not a score.**
+**One Cypher query shows connected context; a separate report identifies modeled direct impacts.**
 
 ## Use case
 
-E-commerce teams change something every week: a SKU is discontinued, a brand is renamed, prices rise 10%, two categories merge. The blast radius of that one change is scattered across product feeds, marketplace listings, price rules, campaigns, landing pages and CRM segments — today it lives in spreadsheets and tribal knowledge, and nobody finds the seventh consequence until it breaks.
+E-commerce changes can involve product feeds, marketplace listings, price rules, campaigns, landing pages and CRM segments. The relevant context is scattered across spreadsheets and tribal knowledge, so teams have to piece it together by hand.
 
-**Who this is for:** the e-commerce **operations manager** who owns the weekly change spreadsheet — SKU retired, price moved, categories merged — together with marketplace/feed managers and the AI agents that assist them. You learn the seventh consequence **before it breaks**, not on Friday in production.
+**Who this is for:** the e-commerce **operations manager** who owns the weekly change spreadsheet — SKU retired, price moved, categories merged — together with marketplace/feed managers and the AI agents that assist them. The graph makes connected context inspectable; `make report` separately identifies modeled direct impacts.
 
 **The challenge asks for connected data that helps "agents, apps, or people" — Cascade answers with all three from one graph:** the **agent** over MCP (five read-only tools), the **app** as `viewer.html` and a one-line `make report`, and the **person** above — an operations manager who never has to write Cypher.
 
-Cascade answers seven of those questions, one Cypher statement each: what breaks if we stop selling this product · why is this listing rejected · what is invisible or unlinked right now · what collides if we merge two categories (a dry run) · which products will be rejected next · is this promo still in force · what single fix clears the most risk. **No Cypher required to read the answer** — the queries are how it is checked, not what you are asked to write.
+Cascade provides seven related query views, one Cypher statement each: what is connected to a product · why is this listing rejected · what is invisible or unlinked right now · what collides if we merge two categories (an inventory, not a simulation) · which products will be rejected next · is this promo still in force · what single fix clears the most risk. `make report` separately computes the modeled direct-impact verdict. **No Cypher required to read the answer** — the queries are how it is checked, not what you are asked to write.
 
-**Why it is useful, in numbers:** one discontinued product expands into **476 consequences** across a **600-product** catalog, and both the path and the **one-line verdict** come back from a single statement — the weekly change conversation that lives in a spreadsheet becomes something a person reads in a minute and an agent can re-run on demand.
+**Why it is useful, in numbers:** for one discontinued product, query `01` returns **476 rows** from the bounded four-hop neighbourhood in a **600-product** catalog. That is a query-result count, not a verified count of unique entities or consequences. For `PU-1004`, `make report` classifies **2 live listings** as offline under the model rule (`CONFIRMED`, not verified marketplace outcomes) and classifies the linked product page as `CONTEXT` because its synthetic stored lifecycle policy retains it after discontinuation. Pages with an unpublish policy are classified separately; missing or unsupported policies need `REVIEW`. The attached feed mapping is `CONTEXT`, not a proven contract violation. `CONDITIONAL` and `UNKNOWN` are defined but not invented for this example.
 
-**Why a graph:** a vector store finds text that *looks like* the question; it cannot say **what breaks**, because breakage lives in relationships that have to be traversed (listing → product → category → feed contract → rule), not in similarity. So every answer arrives as a **path** — the consequence is proven, not asserted. In SQL the same question is **ten tables** and a recursive CTE; here it is one pattern.
+**Why a graph:** a vector store finds text that *looks like* the question; it cannot show which objects are connected, because those relationships have to be traversed (listing → product → category → feed contract → rule), not found by similarity. A path shows that a connection exists; it does not prove the far end will break. The separate `make report` verdict evaluates the modeled direct impacts. In SQL the same question is **ten tables** and a recursive CTE; here the neighbourhood query is one pattern.
 
 ## What connects to what
 
@@ -57,7 +57,7 @@ Cascade answers seven of those questions, one Cypher statement each: what breaks
 - `Category` → `Mapping` → `Feed` — the field contract each feed enforces (e.g. a required `gtin`)
 - `Page` → `Product` / `Category` — what the site shows and links
 
-Change one node and the graph shows what else moves — with the reason beside each edge. Where a link *should* exist and doesn't, the missing edge **is** the answer (orphan pages, invisible stock).
+The graph makes stored links inspectable; `make report` applies explicit domain rules to summarize modeled direct impacts. Where a link *should* exist and doesn't, the missing edge **is** the answer (orphan pages, invisible stock).
 
 ## How it uses Relate
 
@@ -86,7 +86,7 @@ Every figure above comes from a run, and each one can be traced to the thing tha
 | Five read-only MCP tools, by name | `check-claims` asks the live server for `tools/list` |
 | 1,667 nodes · 3,730 relationships · 600 products · 553 clean | `verify` gate `07` (self-grading), reconciled against the README |
 | Outputs cannot drift during a refactor | `make golden` compares demo, report and verify output byte for byte |
-| One-line verdict | the `**Verdict:**` line `make report` writes |
+| Modeled direct-impact summary | the `**Modeled direct impacts:**` line from `make report` |
 
 The store is **synthetic** (seed 42, generator in this repository, deliberate defects planted and asserted), because a public dataset of e-commerce *operations* does not exist and publishing a real catalog is not an option.
 That is a deliberate choice, not a shortcut: **no production, regulated or employer data appears anywhere** — not in the store, not in the screenshots, not in this submission — and nothing here derives from anyone else's proprietary information.
@@ -111,7 +111,7 @@ Expected output ends with `== verify: OK ==` (about **12–17 s** on a 2013 floo
 **From zero to an answer, in this order:**
 
 1. Open [`viewer.html`](https://github.com/koztechie/cascade/blob/main/viewer.html) —
-   the demo blast radius, already built: offline, no server, **no query written**. That is the first insight.
+   the connected neighbourhood, already built: offline, no server, **no query written**. `make report` gives the separate modeled direct-impact verdict.
 2. `make verify` — eleven gates, ending `== verify: OK ==`.
 3. `make report` — a paste-into-a-ticket markdown report that opens with a
    **one-line verdict**, again with no Cypher.
@@ -146,8 +146,8 @@ The dataset is synthetic: realistic structure, deliberate defects, no real busin
       (`Use case` → `How it uses Relate` з `- Mode:` / `- Why this mode:` / `- What the graph models:` → `Setup and run` → `Where the data lives`).
 - [ ] Є окрема секція **`What connects to what`** (чекліст подачі).
 - [ ] Є **заява §4**: Product capabilities · third-party tools · AI tools.
-- [ ] **Пітч однаковий** із README і описом репо (107 символів; поле
-      *Elevator pitch* на сторінці 1 оновити на цей самий, воно досі містить старий 112-символьний — див. `devpost-submission-form.md`).
+- [ ] **Пітч однаковий** із README і описом репо (94 символи; поле
+      *Elevator pitch* на сторінці 1 має збігатися з цим пітчем — див. `devpost-submission-form.md`; останній успішний публічний fetch уже показав правильний tagline).
 - [ ] **Жодних імен суддівської панелі** — за рішенням **V1** імена не
       зберігаються в репозиторії; шаблон пошуку тримати **поза** ним (у приватних нотатках), а не в цьому файлі.
 - [ ] Числа збігаються з README: 1,667 · 3,730 · 600 · 553 · 1.1 MB · 12–17 s ·

@@ -5,11 +5,11 @@ Eight scenes, 90.000 s total, hard cuts (a punchier rhythm than crossfades),
 an original score whose accents land on the reveals, and burned subtitles.
 
   1 question  10s   hook — first frame must be the question (step 27)
-  2 scale     13s   600 / 1,667 / 3,730 -> 475 consequences -> 1 file
-  3 viewer    17s   the path, revealed by a real click
+  2 scale     13s   600 / 1,667 / 3,730 -> 476 query rows -> 1 file
+  3 viewer    17s   the connected neighbourhood, revealed by a real click
   4 sql       11s   ten tables vs one pattern
   5 agent     17s   live MCP exchange, read-only claim
-  6 verdict   9s    the one line from make report
+  6 verdict   9s    modeled summary plus direct evidence paths
   7 verify    5s    == verify: OK ==
   8 close     8s    pitch + repository + friction claims
 
@@ -19,6 +19,7 @@ Run:      python3 video/build_video.py
 import json
 import math
 import pathlib
+import shutil
 import subprocess
 import sys
 import wave
@@ -95,9 +96,9 @@ T_AGENT = ('<div class="title"><b>Read-only and bounded — a deliberate choice.
            'For an analytics tool, refusing every write is a stronger guarantee than '
            'promising not to clobber: <b>it cannot delete anyone\'s graph, '
            'including yours.</b></div>')
-T_VERDICT = ('<div class="title"><b>One line you can paste into a ticket.</b> '
-             'make report writes the verdict first — every table under it is a '
-             'live Cypher result.</div>')
+T_VERDICT = ('<div class="title"><b>Each evidence record has a model status, ID and typed path.</b> '
+              'PU-1004’s page is CONTEXT: its policy retains it. The attached feed is also '
+              'CONTEXT; no violation is assessed.</div>')
 T_VERIFY = ('<div class="title"><b>Eleven gates, then a green line.</b> '
             'make verify grades itself: queries, MCP surface, baselines, '
             'injection, determinism.</div>')
@@ -128,14 +129,29 @@ def stage_plans():
     out["agent"] = ([(a1, 3), (a2, 3), (a3, 4), (a4, 4), (a5, 3)], T_AGENT)
 
     rep = (A / "report.out").read_text(errors="replace").splitlines()
-    ri = next(i for i, l in enumerate(rep) if l.startswith("**Verdict:**"))
+    ri = next(i for i, l in enumerate(rep)
+              if l.startswith("**Modeled direct impacts:**"))
+    evidence_at = rep.index("```json")
+    evidence_end = rep.index("```", evidence_at + 1)
+    evidence = json.loads("\n".join(rep[evidence_at + 1:evidence_end]))
+    direct = [row for row in evidence
+              if row["evidence_scope"] == "modeled_direct"]
+    if not direct:
+        raise ValueError("report has no modeled direct evidence paths")
+    evidence_lines = ["MODELED DIRECT EVIDENCE — STORED PATHS"]
+    for row in direct:
+        evidence_lines.append(
+            f'{row["evidence_type"]} · {row["impact_status"]} · ID {row["entity_id"]}')
+        evidence_lines.append(f'  {row["path"]}')
+    evidence_html = "\n".join(
+        f'<span class="dim">{esc(line)}</span>'
+        for line in evidence_lines)
     cmd = '<span class="ps">$</span> <span class="cmd">make report</span>\n'
-    gen = "".join(f'<span class="dim">{esc(l)}</span>\n' for l in rep[:6])
-    ver = (f'<span class="verdict"><span class="ok">{esc(rep[ri])}</span></span>\n'
-           + "".join(f'<span class="dim">{esc(l)}</span>\n'
-                     for l in rep[ri + 1:ri + 4]))
-    out["verdict"] = ([(cmd, 2), (cmd + gen, 3),
-                       (cmd + gen + '<span class="dim">…</span>\n' + ver, 4)],
+    intro = "".join(f'<span class="dim">{esc(line)}</span>\n'
+                    for line in rep[:ri])
+    summary = f'<span class="verdict"><span class="ok">{esc(rep[ri])}</span></span>\n'
+    out["verdict"] = ([(cmd, 1.5), (cmd + intro + summary, 3.5),
+                       (cmd + intro + summary + "\n" + evidence_html, 4)],
                       T_VERDICT)
 
     vo = (A / "verify.out").read_text(errors="replace").splitlines()
@@ -157,7 +173,7 @@ def stage_plans():
     frags = ['<span class="brand">Cascade</span>',
              '<span class="brand">Cascade</span>\n  <p class="q">We are discontinuing <b>PU-1004</b> — what breaks?</p>',
              '<span class="brand">Cascade</span>\n  <p class="q">We are discontinuing <b>PU-1004</b> — what breaks?</p>\n  <hr class="rule">',
-             '<span class="brand">Cascade</span>\n  <p class="q">We are discontinuing <b>PU-1004</b> — what breaks?</p>\n  <hr class="rule">\n  <p class="p">Know the blast radius before it breaks: one Cypher question returns a path through the graph — not a score.</p>']
+             '<span class="brand">Cascade</span>\n  <p class="q">We are discontinuing <b>PU-1004</b> — what breaks?</p>\n  <hr class="rule">\n  <p class="p">One Cypher query shows connected context; a separate report identifies modeled direct impacts.</p>']
     out["question"] = ([(head + f + tail, 2.5) for f in frags], None)
     return out
 
@@ -303,15 +319,15 @@ def build_score(path, seconds=90.0, sr=44100):
 
 SUBS = """1
 00:00:00,400 --> 00:00:09,500
-Every week an e-commerce team changes something — and nobody finds the seventh consequence until it breaks.
+An e-commerce change may involve feeds, listings, rules, campaigns and pages. Teams piece the context together by hand.
 
 2
 00:00:10,400 --> 00:00:22,500
-The blast radius of a single change — counted, not estimated.
+The bounded four-hop neighbourhood is context, not a consequence count.
 
 3
 00:00:23,400 --> 00:00:39,500
-Every answer arrives as a path — so the consequence is proven, not asserted.
+A path shows a connection — not proof that the far end will break.
 
 4
 00:00:40,400 --> 00:00:50,500
@@ -319,11 +335,11 @@ Ten tables and a recursive CTE — or one variable-length pattern.
 
 5
 00:00:51,400 --> 00:01:07,500
-The agent gets connected context instead of a guess, and every sentence it says back can be checked against the edge that produced it.
+The agent gets connected context instead of a guess; the separate report applies explicit rules to label modeled direct impacts.
 
 6
 00:01:08,000 --> 00:01:16,500
-No Cypher required — the graph in business words.
+PU-1004's page policy says retain after discontinuation; its status is CONTEXT. The attached feed is also CONTEXT.
 
 7
 00:01:17,400 --> 00:01:21,500
@@ -335,6 +351,15 @@ def main():
     print("1) stage pages …")
     plan = stage_plans()
     staged = render_stages(plan)
+    verdict_frame = W / "verdict-3.png"
+    report_figure = REPO / "docs" / "fig-verdict.png"
+    shutil.copyfile(verdict_frame, report_figure)
+    subprocess.run(
+        ["ffmpeg", "-y", "-v", "error", "-i", str(report_figure),
+         "-vf", "scale=1800:1200:force_original_aspect_ratio=decrease,"
+                "pad=1800:1200:(ow-iw)/2:(oh-ih)/2:color=0x0e1116",
+         "-frames:v", "1", str(REPO / "video" / "devpost-verdict.png")],
+        check=True)
 
     print("2) encode scenes …")
     clips = []

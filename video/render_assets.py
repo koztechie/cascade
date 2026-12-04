@@ -61,8 +61,8 @@ with sync_playwright() as pw:
         ('<span class="brand">Cascade</span>'
          '<p class="q">We are discontinuing <b>PU-1004</b> — what breaks?</p>'
          '<hr class="rule">'
-         '<p class="p">Know the blast radius before it breaks: one Cypher '
-         'question returns a path through the graph — not a score.</p>', "stage4"),
+         '<p class="p">One Cypher query shows connected context; a separate '
+         'report identifies modeled direct impacts.</p>', "stage4"),
     ]
     src = (REPO / "scene1.html").read_text(encoding="utf-8")
     head = src.split("<main>", 1)[0] + "<main>"

@@ -106,8 +106,9 @@ plan export — needs a query engine or an API behind the static file, and the
 no-server rule is exactly why the demo does not have one. And the depth the
 domain owes the pattern: rule values and stacking (two margin floors on a
 merged category are a real conflict, not an inventory row), listing lifecycle
-states, and feed-sync cycles — the capabilities a renamed dependency graph
-would not have.
+states, live page HTTP/redirect behavior beyond the stored synthetic policy,
+and feed-sync cycles — the capabilities a renamed dependency graph would not
+have.
 
 ## One writer per store (a Relate rule)
 
@@ -140,10 +141,11 @@ into an approval.
 An empty blast radius means **the graph saw no connection** — not that a change
 is safe. That is why query `03` exists: to show what the graph is missing
 (orphan pages, invisible stock) instead of letting silence pass for reassurance.
-Relatedly, **Cascade never invents edges**: it reports consequences only along
-relationships that actually exist in the store, and the generator builds only
-explicit domain relationships — no inferred "probably affects" links, because
-an invented edge is a misleading warning waiting to happen.
+Relatedly, **Cascade never invents edges**: neighbourhood queries show stored
+relationships; `make report` labels direct impacts only under its explicit
+domain rules and graph state. The generator builds explicit domain
+relationships — no inferred "probably affects" links, because an invented
+edge is a misleading warning waiting to happen.
 
 ## Reachability is not causality
 
@@ -151,14 +153,55 @@ Query `01` (`01_neighbourhood.cypher`) is a bounded, undirected traversal
 (`-[*1..4]-`): it does not model deletion, causality, or the meaning of any
 edge. Two products in one category do not break each other's listings, yet
 both sit within four hops — and on the shipped store that is the majority of
-the answer. For `PU-1004` the query returns **476 rows**: **381 listings**, of
-which **379 belong to other products** and **2** to PU-1004 itself, plus **95
-shared objects** — 56 pages, 15 rules, 15 campaigns, 8 segments, 1 feed. The
-one-line verdict reads only the direct layer: *2 listings offline, 1 page
-deadened, 1 feed contract broken*. The MCP tool keeps the layers apart in its
-own label: *direct = real breakage; neighbourhood = context, not breakage*.
-Read query `01` as "what is near this change", never as "what this change will
-break".
+the neighbourhood.
+
+Query `01` returns **476 rows**. Each row groups an impact type, a selected
+display value (`name`, `url` or `id`) and the minimum matching hop count.
+This is a query-row count, not a verified count of unique nodes or consequences:
+different nodes may share the displayed values, and the query does not return
+the matched paths or consistently expose stable node IDs. The modeled
+direct-impact verdict is computed separately from explicit domain rules and
+graph state: *2 live listings classified as offline; the linked product page
+is retained under its stored lifecycle policy*. For `PU-1004`, the product
+page's `lifecycle_policy` is `retain_after_discontinuation`, so its evidence is
+`CONTEXT`, not a claim that the page goes offline. One feed is attached to the
+category, but the model does not determine whether delisting violates its
+contract. The MCP tool keeps the layers apart in its own label: *direct =
+modeled impacts; neighbourhood = context, not breakage*. Read query `01` as
+"what is near this change", never as "what this change will break".
+
+`make report` and `blast_radius` return evidence records with separate scopes:
+modeled direct evidence (live listings and the linked product page) and
+category context (the attached feed mapping). Each record includes a matched
+node sequence, relationship types, endpoint identities, a readable path and
+an `impact_status` with a reason:
+
+| Status | Assignment rule |
+| --- | --- |
+| `CONFIRMED` | An explicit model rule matches the stored evidence. This confirms only the model classification, not an external outcome. |
+| `CONDITIONAL` | Classification depends on a named condition, which must be stated in `status_reason`; it is not a likelihood score. |
+| `REVIEW` | Relevant evidence exists, but missing or ambiguous semantics require human validation before asserting an outcome. |
+| `CONTEXT` | The record is connected and relevant but is not classified as an impact. |
+| `UNKNOWN` | Evidence is insufficient to classify; this is not proof of no impact. |
+
+For `PU-1004`, live listing records are `CONFIRMED` under the model's direct
+rule, the linked product page is `CONTEXT` because its stored
+`retain_after_discontinuation` policy keeps it available in the model, and the
+attached feed mapping is `CONTEXT` because contract violations are not
+assessed. A page with `unpublish_on_discontinuation` is `CONFIRMED` under the
+model rule; an absent or unsupported policy is `REVIEW`. These policy values
+are synthetic fixture inputs, not observations of a live site's HTTP behavior.
+`CONDITIONAL` and `UNKNOWN` are defined but not assigned to these records: the
+current evidence query does not invent a condition or emit placeholder rows
+when there is no match. No matching row still means only "no evidence in the
+graph"; it does not establish safety or zero impact.
+
+Listing IDs are stored properties; product SKUs and page URLs are natural
+keys. `Mapping` has no stored `id`, so its record uses a structured composite
+key from its feed, category and mapping properties. These paths show the graph
+inputs behind the model; they do not prove downstream effects or a contract
+violation. Query `01` remains a neighbourhood query and does not return these
+report evidence records.
 
 ## Scaling: measured once, wall and all
 
@@ -220,12 +263,16 @@ and every stage of it is a named roadmap item rather than a hidden wish: the
 submission is the mechanism plus two non-dev surfaces; the persona's journey
 is what comes after the importer.
 
-The same rule governs the **direct layer**: `direct_counts` counts only
-**live** listings (pending and rejected were never selling) and the product's
-own page — measured: zero shared pages in this store. What a delisting does
-to an out-of-stock page, to a page carrying alternatives, or to a feed that
-auto-removes the SKU is post-change behaviour: that needs the state builder,
-not a count.
+The same rule governs the **direct layer**: `direct_counts` counts **live**
+listings (pending and rejected were never selling) and separates linked product
+pages by their stored lifecycle policy. `unpublish_on_discontinuation` predicts
+unpublishing under the model; `retain_after_discontinuation` predicts the page
+remains available; an absent or unsupported policy needs review. For
+`PU-1004`, the policy is `retain_after_discontinuation`, so the report does not
+claim that the page stops working. These are modeled policy outcomes, not
+verified HTTP responses or redirects. What a delisting does to an out-of-stock
+page, a page carrying alternatives, or a feed that auto-removes the SKU is
+post-change behavior: that needs the state builder, not a count.
 
 The same honesty applies to `02`: it finds **a required field the product
 lacks on a contract in its category**, not "the reason it was rejected".

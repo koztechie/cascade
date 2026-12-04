@@ -42,8 +42,9 @@ Listing 381 · Page 56 · Rule 15 · Campaign 15 · Segment 8 · Feed 1
 
 > Honest note: the first draft of this query counted *paths*, not distinct
 > nodes, which inflated the numbers. The agent corrected itself to
-> `count(DISTINCT x)` before answering. The381 listings are **neighbours**
-> (sibling SKUs in the category) — they are context, not breakage.
+> `count(DISTINCT x)` before answering. The 381 reachable listing nodes include
+> two direct offers of PU-1004; the remaining listings are neighbouring
+> context. `make report` separately models the two direct listings as offline.
 
 **Agent → `read_cypher` #2 — direct listings (own query):**
 
@@ -109,26 +110,42 @@ brand_campaigns:    []   brand_segments: []
 
 ### Answer (agent)
 
-**Breaks directly:**
+**Agent's connected-context analysis (paths show links, not proof of breakage):**
 
-| What | Concrete | Path as proof |
+| Connected data | Concrete | Relationship path (connectivity evidence only) |
 | --- | --- | --- |
-| 2 listings | `L-0004-0` Google Shopping (live), `L-0004-1` Rozetka (live) | `(:Listing)-[:OFFERS]->(:Product {sku:'PU-1004'})-[:PUBLISHED_ON]->(:Marketplace)` |
-| Product page | `/p/pu-1004` becomes dead | `(:Page)-[:FEATURES]->(:Product {sku:'PU-1004'})` |
-| Category page | `/c/sneakers` loses a position | `(:Page)-[:COVERS]->(:Category)<-[:IN_CATEGORY]-(:Product)` |
-| Feed contract | Google Merchant Center requires `gtin` (`required: true`) on Sneakers; delisting creates a feed-vs-catalog mismatch | `(:Feed)-[:HAS_MAPPING]->(:Mapping {target_field:'gtin'})-[:APPLIES_TO]->(:Category)` |
+| Listings offering PU-1004 | `L-0004-0` Google Shopping (live), `L-0004-1` Rozetka (live) | `(:Listing)-[:OFFERS]->(:Product {sku:'PU-1004'})-[:PUBLISHED_ON]->(:Marketplace)` |
+| Product page linked to PU-1004 | `/p/pu-1004` | `(:Page)-[:FEATURES]->(:Product {sku:'PU-1004'})` |
+| Category page linked to Sneakers | `/c/sneakers` | `(:Page)-[:COVERS]->(:Category)<-[:IN_CATEGORY]-(:Product)` |
+| Feed contract for Sneakers | Google Merchant Center mapping requires `gtin` (`required: true`) | `(:Feed)-[:HAS_MAPPING]->(:Mapping {target_field:'gtin'})-[:APPLIES_TO]->(:Category)` |
 
 **Attached commercial machinery (affected, not broken):** rules
 `Sneakers margin floor`, `Sneakers winter promo -15%`; campaigns
 `Sneakers / Viber`, `Sneakers / Email (SendPulse)`; segments
 `Sneakers viewers 30d`, `Win-back 180d`.
 
-**Neighbourhood (context only, not breakage):** the 4-hop ball holds 381
-listings, 56 pages, 15 rules, 15 campaigns, 8 segments, 1 feed — sibling SKUs
-that removing PU-1004 does **not** touch.
+**Neighbourhood (context, not uniformly breakage):** the separate distinct-node
+query found 381 listing nodes, 56 pages, 15 rules, 15 campaigns, 8 segments and
+1 feed. The two listings offering PU-1004 are direct modeled impacts; the other
+reachable objects are context, not evidence of breakage.
 
-**One-line version (video):** *"Two listings, one dead page, one feed contract
-and six commercial objects — every claim proven by a path in the graph."*
+**Original one-line version (superseded by the corrections below):** *"The
+report models two listings offline, one deadened page and one broken feed
+contract; the wider neighbourhood is context, not breakage."*
+
+> **Correction, 4 December 2026:** This recorded summary overstated both the
+> page and feed evidence. The two live listings are `CONFIRMED` only under the
+> model rule, not externally verified outcomes. The linked product page is
+> `REVIEW` because its lifecycle policy is not modeled. The category feed
+> mapping is `CONTEXT`; whether delisting violates its contract is not assessed.
+> The report and `blast_radius` return scoped evidence with typed paths and
+> entity identities; those paths show stored connectivity, not downstream
+> effects.
+>
+> **Lifecycle follow-up, 4 December 2026:** Product pages now carry a synthetic
+> `lifecycle_policy`. `PU-1004` uses `retain_after_discontinuation`, so its page
+> is `CONTEXT` and the report does not claim it stops working. An unpublish
+> policy is modeled separately; missing or unsupported policy remains `REVIEW`.
 
 ---
 
@@ -176,7 +193,7 @@ RETURN [n IN nodes(path) | labels(n)[0]] AS node_sequence,
 **Cause: missing `gtin`.** The product lacks a `gtin` that its category's feed
 contract marks as **required**.
 
-**Path as proof (example `L-0012-0`, Amazon):**
+**Relationship and contract evidence (example `L-0012-0`, Amazon):**
 
 ```text
 (:Listing 'L-0012-0')
@@ -195,8 +212,8 @@ understands the graph and one that returns the first row.
 
 ## Why this matters
 
-- Every answer is a **path**, not an assertion: judges (and users) can replay
-  each claim with one Cypher statement.
+- A path establishes that stored objects are connected; the separate report
+  applies modeled rules to label direct impacts.
 - The agent **reads the schema before writing** — labels and relationship types
   come from `get_schema`, not from guesses.
 - Everything runs **read-only** through `relate serve --mcp stdio … --read-only`;

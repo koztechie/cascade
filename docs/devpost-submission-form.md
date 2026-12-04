@@ -15,18 +15,18 @@ slug `1314206-cascade`. **Публічна сторінка:** https://devpost.c
 | Поле | Обов'язкове | Стан / план |
 | --- | --- | --- |
 | `* Project name` | так | ✅ **Cascade** (заповнено 21.11) |
-| `* Elevator pitch` (textarea) | так | ⚠️ **ОНОВИТИ ПЕРЕД ПОДАЧЕЮ:** у полі досі **старий** текст (112 символів, заповнено 21.11). Замінити на єдиний пітч із B2.2 — **107 символів** (ліміт форми насправді **200**, не 140 — лічильник 27.11 показував «112 used / 88 left»), той самий, що в README і в описі репо: *«Know the blast radius before it breaks: one Cypher question returns a path through the graph — not a score.»* |
-| `Edit thumbnail` (file) | ні | ⬜ План: GIF/PNG із вьюера (крок 30) |
+| `* Elevator pitch` (textarea) | так | ✅ Останній успішний read-only fetch публічної сторінки вже показав виправлений 94-символьний пітч: *“One Cypher query shows connected context; a separate report identifies modeled direct impacts.”* Нова перевірка форми зараз заблокована HTTP 403; не замінювати поле, якщо воно досі збігається. |
+| `Edit thumbnail` (file) | ні | ⚠️ Локальна заміна підготовлена в `video/thumbnail-devpost.png`; на Devpost не завантажувалась. |
 
 ## Сторінка 2 — Project details (Project Story)
 
 | Поле | Обов'язкове | План наповнення |
 | --- | --- | --- |
-| `* About the project` (textarea, markdown, placeholder `## Inspiration...`) | так | 🟣 **ТЕКСТ ГОТОВ** — [`docs/devpost-description.md`](devpost-description.md) (B2.7, 23.11): 5 заголовків шаблону в порядку + окрема секція `What connects to what` + заява §4 (Product capabilities / third-party / AI tools). **✅ 27.11 дописано заяву про ШІ-голос** (Kokoro-82M, Apache-2.0, локально на CPU) — плейсхолдер «якщо у відео ElevenLabs» закрито, §4 тепер повний. Готовий файл для вставлення: `/mnt/data/devpost-gallery/about-the-project.md` (абзаци склеєні в один рядок — без випадкових переносів; перестворити: `python3 /mnt/data/devpost-gallery/make-paste.py`, скрипт сам перевіряє, що текст і рендери не змінилися). **Вставити вручну** — сесії в агента немає |
+| `* About the project` (textarea, markdown, placeholder `## Inspiration...`) | так | ⚠️ **ВИПРАВЛЕНИЙ ЛОКАЛЬНИЙ ТЕКСТ ПІДГОТОВЛЕНО, НЕ ВНЕСЕНО:** [`docs/devpost-description.md`](devpost-description.md), paste-ready копія `/mnt/data/devpost-gallery/about-the-project.md`; потрібне ручне оновлення. |
 | `* Built with` (теги, select2) | так | ⬜ `relate`, `python`, `cytoscape`, `graph database`, `mcp` (крок 40) |
 | `"Try it out" links` (URL) | ні | ⬜ `https://github.com/koztechie/cascade` (крок 40) |
-| `Image gallery` (file, drag&drop) | ні | 🟣 **8 скріншотів ГОТОВІ 27.11** — `/mnt/data/devpost-gallery/01-question … 08-close.png`, усі **1920×1280 (3:2)**, смуги кольору фону `#0e1116`, 214–576 КБ (<5 МБ). Кадри знято з фінального відео (з озвучкою) на тайм-кодах 5/17/32/46/64/74/80.5/87 с. **Каптиони до кожного — готові:** `/mnt/data/devpost-gallery/captions.txt` (англійською, лише про те, що видно на кадрі; звірено з відео; **усі ≤140 символів** — найдовший 139). Завантажити вручну. **✅ GIF додано 27.11 → у галереї 9 елементів** (`video/viewer.gif`, **позиція 9**, після `08-close`; 720×406 · 60 кадрів · `loop=0` · 1 712 995 Б = 1.71 МБ < 5 МБ; підпис 88 символів; звірено з оригіналом на Cloudfront — MAE кадрів 0.00) |
-| `* Video demo link` (YouTube/Vimeo URL) | так | ⬜ `https://youtu.be/EuO9WT4_lPc` — **але спочатку переконатись, що на YouTube версія З ОЗВУЧКОЮ** (коміт `ef56024`), і перемкнути visibility на **Public** |
+| `Image gallery` (file, drag&drop) | ні | ⚠️ Заміни для screenshots **1, 2, 3, 6, 8** та їхніх captions підготовлені локально в `video/` і `/mnt/data/devpost-gallery/captions.txt`; не завантажувались. Інші елементи галереї та GIF не змінювались. |
+| `* Video demo link` (YouTube/Vimeo URL) | так | ✅ Публічне посилання `https://youtu.be/EuO9WT4_lPc` вже подано; залишити його без змін. Виправлений MP4 зберігається локально і не завантажується. |
 
 ## Сторінка 2а — Custom submission requirements (режим Relate)
 
@@ -37,7 +37,7 @@ slug `1314206-cascade`. **Публічна сторінка:** https://devpost.c
 | --- | --- | --- |
 | `* Public GitHub repo URL` | `https://github.com/koztechie/cascade` | ✅ **PUBLIC**, не архівовано, топіки `relate`, `relate-neo4j-hackathon`; HTTP 200 без авторизації (перевірено 27.11 через `gh repo view` + `curl`). Корінь репо, не підпапка — як просить hint |
 | `* Which Relate mode does your project use?` (select) | **`Single file`** | ✅ README рядок 119: *«**Mode:** single file (`store/catalog.rl`)»* — дослівно |
-| `* Path to the persistent store in your repo` | `store/catalog.rl` | ✅ файл у репо, **1 069 056 Б = 1.1 MB** (як у README), sha256 `01bc0816…` = закомічений стан |
+| `* Path to the persistent store in your repo` | `store/catalog.rl` | ✅ файл у репо, **1 073 152 Б = 1.1 MB** (як у README), sha256 `b1c31335…` = стан підготовленої версії |
 | `* Why did you choose this mode?` (textarea, 1–2 речення) | **див. текст нижче** | ✅ слова взято з секції README *«How it uses Relate» → «Why this mode»*, як і вимагає hint |
 | `* I confirm my repo is public and Relate is running in my code…` (чекбокс) | ✅ **ставити** | Твердження істинні: репо публічне ✓, Relate виконується в коді (`bin/relate`, `relate query`, `relate serve --mcp stdio`) ✓. Prompt-only entries не застосовуються |
 
@@ -67,7 +67,7 @@ directory 24 + in memory 6 = **94 = кількість проєктів у га�
 | Елемент | Обов'язковий | Примітка |
 | --- | --- | --- |
 | Чекбокс `* I, and all of my team members, have read and agree to be bound by the Official Rules...` | так | Ставиться безпосередньо перед Submit |
-| Кнопка **`Submit project`** | — | **Натиснути лише 9.12** (крок 50). Після Submit — перевірити статус (крок 51) |
+| Кнопка **`Submit project`** | — | ✅ Подачу надіслано 27.11 і статус підтверджено. Нове локальне виправлення не змінює зовнішню подачу. |
 
 ## Стан полів на момент Submit (звірено 27.11 із публічної сторінки)
 

@@ -4,20 +4,20 @@
 
 ---
 
-## 1. Теглайн (107 символів — ліміт заголовка 140)
+## 1. Теглайн (94 символи — ліміт заголовка 140)
 
 ```
-Know the blast radius before it breaks: one Cypher question returns a path through the graph — not a score.
+One Cypher query shows connected context; a separate report identifies modeled direct impacts.
 ```
 
-Той самий рядок, що в `README.md`, в описі репозиторію і в полі *Elevator pitch* на Devpost. **Не змінювати** — суддя скрізь має бачити одне й те саме.
+Той самий рядок, що в `README.md` і полі *Elevator pitch* на Devpost. Якщо змінюється, синхронізувати ці локальні копії; зовнішні сторінки оновлювати вручну.
 
 ---
 
 ## 2. Готовий абзац для поширення (~80 слів)
 
 ```
-What breaks if we stop selling one product? Cascade answers with one Cypher question instead of a ten-table join — and the answer arrives as a path through the graph (listing → product → category → feed contract), so the consequence is proven, not asserted. It runs on Relate as a single 1.1 MB file: 1,667 nodes, 3,730 relationships, no server, no signup. Inside: an offline browser viewer, eleven self-grading gates (make verify) and five read-only MCP tools for agents. Demo, 1:30 → https://youtu.be/EuO9WT4_lPc · Code → https://github.com/koztechie/cascade
+What is connected to a discontinued product? Query 01 shows the bounded neighbourhood; `make report` separately identifies modeled direct impacts. A path shows a connection, not a verdict. Cascade runs on Relate as one 1.1 MB file: 1,667 nodes, 3,730 relationships, no server, no signup. It includes an offline browser viewer, eleven self-grading gates (`make verify`) and five read-only MCP tools for agents. Demo, 1:30 → https://youtu.be/EuO9WT4_lPc · Code → https://github.com/koztechie/cascade
 ```
 
 ---
@@ -25,7 +25,7 @@ What breaks if we stop selling one product? Cascade answers with one Cypher ques
 ## 3. Короткий варіант (для соцмереж, ≤280 символів)
 
 ```
-"What breaks if we stop selling this?" — one Cypher question, one path as proof. Cascade runs on Relate as a single 1.1 MB file: no server, no signup, offline viewer + 5 read-only MCP tools. 1:30 demo → https://youtu.be/EuO9WT4_lPc
+"What is connected to this product?" — one Cypher query shows graph context; a separate report identifies modeled direct impacts. Cascade runs on Relate as one 1.1 MB file: no server, no signup, offline viewer + 5 read-only MCP tools. 1:30 demo → https://youtu.be/EuO9WT4_lPc
 ```
 
 ---
@@ -62,24 +62,24 @@ What breaks if we stop selling one product? Cascade answers with one Cypher ques
 суддів, без натяку на схвалення Neo4j, посилання на подачу живе
 (публічна з 27.11, голосування до 16.12).
 
-**Варіант A — один твіт (278/280):**
+**Варіант A — один твіт (222/280 за правилом 23 символи на URL):**
 
 ```
-"What breaks if we stop selling this?" — one Cypher question, one path as proof. Cascade runs on Relate as a single 1.1 MB file: no server, no signup, offline viewer + 5 read-only MCP tools. 1:30 demo → https://youtu.be/EuO9WT4_lPc · Public voting to Dec 16 → https://devpost.com/software/cascade-kys6m8
+Connected context for a discontinued product; modeled direct impacts in a separate report. Cascade: 1.1 MB, no server/signup. Demo → https://youtu.be/EuO9WT4_lPc · Code → https://github.com/koztechie/cascade · Vote → https://devpost.com/software/cascade-kys6m8
 ```
 
 **Варіант B — тред із трьох (кожен у межах 280):**
 
 ```
-1/ What breaks if we stop selling one product? A spreadsheet says "ask around". I built Cascade to answer it properly: one Cypher question, and the answer arrives as a path through the graph — proven, not asserted. Public voting runs to Dec 16 → https://devpost.com/software/cascade-kys6m8
+1/ What is connected to a product we stop selling? A spreadsheet says "ask around". Cascade shows the bounded graph neighbourhood; a separate report identifies modeled direct impacts. Public voting runs to Dec 16 → https://devpost.com/software/cascade-kys6m8
 ```
 
 ```
-2/ What you get: 476 consequences of one discontinued product in ~0.2 s, as rows you can re-run. One 1.1 MB file — no server, no signup. Eleven self-grading gates (== verify: OK ==) and five read-only MCP tools for agents. 1:30 demo → https://youtu.be/EuO9WT4_lPc
+2/ Query 01 returns 476 4-hop neighbourhood rows — context, not a consequence count. For PU-1004, `make report` classifies 2 live listings as offline within the model, classifies the linked page as `CONTEXT` because its stored policy retains it, and shows the attached feed mapping as context—not a proven violation. Missing or unsupported page policies need review. One 1.1 MB file; no server or signup. 1:30 demo → https://youtu.be/EuO9WT4_lPc
 ```
 
 ```
-3/ Single-person entry for the Relate by Neo4j Hackathon: know the blast radius before it breaks. Full write-up → https://dev.to/koztechie/i-stopped-guessing-what-a-product-change-breaks-and-answered-it-with-one-cypher-question-1j5i · Code → https://github.com/koztechie/cascade
+3/ Solo Relate hackathon entry: graph context plus a separate report of modeled direct impacts. Write-up → https://dev.to/koztechie/i-stopped-guessing-what-a-product-change-breaks-and-answered-it-with-one-cypher-question-1j5i · Code → https://github.com/koztechie/cascade
 ```
 
 **Зображення (одне до поста):** `docs/devto-cover.png` (**1000×420**, той самий

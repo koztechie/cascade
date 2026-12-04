@@ -40,7 +40,8 @@ CORE RUNTIME
 │                               → render; serve path: mcp_loop → TOOLS:
 │       ├── read_cypher         generic read (200-row cap, honesty note)
 │       ├── get_schema          labels / properties / patterns
-│       ├── blast_radius(sku)   direct + category + 4-hop ball (file-backed)
+│       ├── blast_radius(sku)   direct counts + scoped evidence paths +
+│       │                       category context + 4-hop ball (file-backed)
 │       ├── rejection_causes    file-backed → queries/02
 │       └── remediation         file-backed → queries/07 — five tools total,
 │                               read-only by design (pass R7 removed the
@@ -71,9 +72,8 @@ VERIFICATION STACK (in execution order)
                              tests/golden/ (same retry policy as make verify)
 
 PRESENTATION
-├── scripts/report.sh        markdown report + one-line verdict (queries
-│                            from queries/parts/ via stdin; verdict is a
-│                            ${PYTHON:-python3} formatter — see conventions)
+├── scripts/report.sh        markdown report + one-line verdict + direct
+│                            evidence paths (queries from queries/parts/)
 ├── scripts/demo.sh          all seven queries, fixed parameters
 ├── scripts/build_viewer.py  queries the store → viewer.html
 │   ├── templates/viewer.template.html
@@ -146,8 +146,12 @@ Rules of the flow:
 - `./bin/relate query|serve|version` and the supported flag subset
   (`--database`, `--param`, `--mode`, `--read-only`, `serve --mcp stdio`).
 - MCP: server name `cascade`; the five tool names and their input schemas;
-  JSON result shapes (`row_count`, `rows`, tool payload keys); exit codes
-  `0 / 2 / 6`; the200-row cap.
+  JSON result shapes (`row_count`, `rows`, and tool payload keys). In
+  `blast_radius`, `direct_breakage` is replaced by the factual
+  `modeled_direct_counts` fields; `direct_evidence`, `category_evidence`,
+  `impact_status_legend` and `evidence_note` carry scoped explanations.
+  Product-page outcomes include the stored `lifecycle_policy`. Exit codes
+  `0 / 2 / 6`; the 200-row cap.
 - Filenames `queries/01..07`, `store/catalog.rl`, `data/*`, `viewer.html`,
   `.mcp.json`, `opencode.json`, `.agents/skills/cascade/SKILL.md`.
 - README section anchors (external links may point at them).

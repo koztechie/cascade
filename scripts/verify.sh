@@ -83,47 +83,171 @@ if ! mcp_out=$(printf '%s\n' \
     | "$RELATE" serve --mcp stdio --database "$STORE" --read-only); then
   echo "FAIL 05: MCP server exited non-zero"; fail=1
 else
-  echo "$mcp_out" | grep -q '"name": "read_cypher"' || { echo "FAIL 05: read_cypher missing"; fail=1; }
-  echo "$mcp_out" | grep -q '"name": "get_schema"'  || { echo "FAIL 05: get_schema missing"; fail=1; }
-  echo "$mcp_out" | grep -q 'row_count'             || { echo "FAIL 05: query through MCP failed"; fail=1; }
-  echo "$mcp_out" | grep -q '"isError": true'       || { echo "FAIL 05: write not refused"; fail=1; }
-  echo "$mcp_out" | grep -q '"name": "blast_radius"' || { echo "FAIL 05: blast_radius missing from catalog"; fail=1; }
-  echo "$mcp_out" | grep -q '"name": "rejection_causes"' || { echo "FAIL 05: rejection_causes missing from catalog"; fail=1; }
-  echo "$mcp_out" | grep -q '"name": "remediation"' || { echo "FAIL 05: remediation missing from catalog"; fail=1; }
-  echo "$mcp_out" | grep -q 'listings'              || { echo "FAIL 05: blast_radius call failed"; fail=1; }
-  echo "$mcp_out" | grep -q 'missing_field'         || { echo "FAIL 05: rejection_causes call failed"; fail=1; }
-  echo "$mcp_out" | grep -q 'feed_risks_cleared'    || { echo "FAIL 05: remediation call failed"; fail=1; }
+  grep -Fq '"name": "read_cypher"' <<< "$mcp_out" || { echo "FAIL 05: read_cypher missing"; fail=1; }
+  grep -Fq '"name": "get_schema"' <<< "$mcp_out" || { echo "FAIL 05: get_schema missing"; fail=1; }
+  grep -Fq 'row_count' <<< "$mcp_out" || { echo "FAIL 05: query through MCP failed"; fail=1; }
+  grep -Fq '"isError": true' <<< "$mcp_out" || { echo "FAIL 05: write not refused"; fail=1; }
+  grep -Fq '"name": "blast_radius"' <<< "$mcp_out" || { echo "FAIL 05: blast_radius missing from catalog"; fail=1; }
+  grep -Fq '"name": "rejection_causes"' <<< "$mcp_out" || { echo "FAIL 05: rejection_causes missing from catalog"; fail=1; }
+  grep -Fq '"name": "remediation"' <<< "$mcp_out" || { echo "FAIL 05: remediation missing from catalog"; fail=1; }
+  grep -Fq 'listings' <<< "$mcp_out" || { echo "FAIL 05: blast_radius call failed"; fail=1; }
+  grep -Fq 'missing_field' <<< "$mcp_out" || { echo "FAIL 05: rejection_causes call failed"; fail=1; }
+  grep -Fq 'feed_risks_cleared' <<< "$mcp_out" || { echo "FAIL 05: remediation call failed"; fail=1; }
   # blast_radius numeric parity (P0.5): the SAME expected values must come
   # from the CLI path and from the MCP tool, so moving SQL (pass R3) cannot
-  # silently change them. Update these six numbers together with the baseline
-  # in gate 07 when the data changes intentionally.
+  # silently change them. Update these values together with the baseline in
+  # gate 07 when the data changes intentionally.
   # Pattern styles are empirically verified against the real wire format:
   #   MCP stdout double-encodes the tool payload  -> grep -F 'key\": value'
   #   CLI --mode json is plain JSON, spacing may
   #   differ on the official binary               -> grep -E '"key": *value'
-  cli_direct=$("$RELATE" query --database "$STORE" --read-only --mode json <<'CYPHER'
-MATCH (p:Product {sku: 'PU-1004'})
-OPTIONAL MATCH (l:Listing)-[:OFFERS]->(p)
-OPTIONAL MATCH (pg:Page)-[:FEATURES]->(p)
-RETURN count(DISTINCT l) AS listings, count(DISTINCT pg) AS pages
-CYPHER
+  cli_direct=$("$RELATE" query --database "$STORE" --read-only \
+    --param "sku=$SKU" --mode json < queries/parts/direct_counts.cypher)
+  echo "$cli_direct" | grep -Eq '"live_listings": *2' || { echo "FAIL 05: CLI live listings != 2"; fail=1; }
+  echo "$cli_direct" | grep -Eq '"linked_product_pages": *1' || { echo "FAIL 05: CLI linked pages != 1"; fail=1; }
+  echo "$cli_direct" | grep -Eq '"pages_to_unpublish": *0' || { echo "FAIL 05: CLI page-unpublish count != 0"; fail=1; }
+  echo "$cli_direct" | grep -Eq '"pages_retained": *1' || { echo "FAIL 05: CLI retained-page count != 1"; fail=1; }
+  echo "$cli_direct" | grep -Eq '"pages_for_review": *0' || { echo "FAIL 05: CLI page-review count != 0"; fail=1; }
+  evidence_json=$("$RELATE" query --database "$STORE" --read-only \
+    --param "sku=$SKU" --mode json < queries/parts/direct_evidence.cypher)
+  if ! DIRECT_EVIDENCE_JSON="$evidence_json" ${PYTHON:-python3} - <<'PY'
+import json
+import os
+from collections import Counter
+
+rows = json.loads(os.environ["DIRECT_EVIDENCE_JSON"])
+assert Counter((row["evidence_scope"], row["evidence_type"]) for row in rows) == {
+    ("modeled_direct", "listing"): 2,
+    ("modeled_direct", "product_page"): 1,
+    ("category_context", "attached_feed_contract"): 1,
+}
+by_type = {}
+for row in rows:
+    by_type.setdefault(row["evidence_type"], []).append(row)
+assert {row["entity_id"] for row in by_type["listing"]} == {
+    "L-0004-0", "L-0004-1"
+}
+assert {row["impact_status"] for row in by_type["listing"]} == {"CONFIRMED"}
+assert all("model rule" in row["status_reason"] for row in by_type["listing"])
+assert by_type["product_page"][0]["entity_id"] == "/p/pu-1004"
+assert by_type["product_page"][0]["lifecycle_policy"] == "retain_after_discontinuation"
+assert by_type["product_page"][0]["impact_status"] == "CONTEXT"
+assert "retains this page" in by_type["product_page"][0]["status_reason"]
+assert by_type["attached_feed_contract"][0]["entity_id_kind"] == "composite_key"
+assert by_type["attached_feed_contract"][0]["impact_status"] == "CONTEXT"
+assert "violations are not assessed" in by_type["attached_feed_contract"][0]["status_reason"]
+contract_id = by_type["attached_feed_contract"][0]["entity_id"]
+assert contract_id["feed"] == {
+    "name": "Google Merchant Center", "platform": "Google Shopping"
+}
+assert contract_id["category"] == {"name": "Sneakers", "level": "sub"}
+assert contract_id["source_field"] == contract_id["target_field"] == "gtin"
+assert not any(row["evidence_scope"] == "modeled_direct"
+               for row in by_type["attached_feed_contract"])
+assert [edge["type"] for edge in by_type["listing"][0]["path_relationships"]] == ["OFFERS"]
+assert [edge["type"] for edge in by_type["product_page"][0]["path_relationships"]] == ["FEATURES"]
+assert [edge["type"] for edge in by_type["attached_feed_contract"][0]["path_relationships"]] == [
+    "IN_CATEGORY", "APPLIES_TO", "HAS_MAPPING"
+]
+assert all(row["path"] and row["path_nodes"] and row["path_relationships"] for row in rows)
+assert all("lifecycle_policy" in row for row in rows)
+assert all(row["impact_status"] in {
+    "CONFIRMED", "CONDITIONAL", "REVIEW", "CONTEXT", "UNKNOWN"
+} for row in rows)
+PY
+  then
+    echo "FAIL 05: direct/category evidence has unexpected status or lacks its expected path, type or identity"
+    fail=1
+  fi
+  for test_case in \
+    "KR-1000 unpublish_on_discontinuation CONFIRMED" \
+    "SU-1008 missing REVIEW"; do
+    read -r test_sku expected_policy expected_status <<< "$test_case"
+    counts_json=$("$RELATE" query --database "$STORE" --read-only \
+      --param "sku=$test_sku" --mode json < queries/parts/direct_counts.cypher)
+    page_json=$("$RELATE" query --database "$STORE" --read-only \
+      --param "sku=$test_sku" --mode json < queries/parts/direct_evidence.cypher)
+    if ! PAGE_EVIDENCE_JSON="$page_json" \
+      PAGE_COUNTS_JSON="$counts_json" \
+      EXPECTED_POLICY="$expected_policy" EXPECTED_STATUS="$expected_status" \
+      ${PYTHON:-python3} - <<'PY'
+import json
+import os
+
+counts = json.loads(os.environ["PAGE_COUNTS_JSON"])[0]
+rows = json.loads(os.environ["PAGE_EVIDENCE_JSON"])
+page = next(row for row in rows if row["evidence_type"] == "product_page")
+expected_policy = os.environ["EXPECTED_POLICY"]
+expected_policy = None if expected_policy == "missing" else expected_policy
+assert page["lifecycle_policy"] == expected_policy
+assert page["impact_status"] == os.environ["EXPECTED_STATUS"]
+expected_counts = (
+    (1, 0, 0) if expected_policy == "unpublish_on_discontinuation"
+    else (0, 1, 0) if expected_policy == "retain_after_discontinuation"
+    else (0, 0, 1)
 )
-  echo "$cli_direct" | grep -Eq '"listings": *2' || { echo "FAIL 05: CLI direct listings != 2"; fail=1; }
-  echo "$cli_direct" | grep -Eq '"pages": *1'    || { echo "FAIL 05: CLI direct pages != 1"; fail=1; }
-  echo "$mcp_out" | grep -Fq 'listings\": 2'     || { echo "FAIL 05: blast_radius listings != 2"; fail=1; }
-  echo "$mcp_out" | grep -Fq 'pages\": 1'        || { echo "FAIL 05: blast_radius pages != 1"; fail=1; }
-  echo "$mcp_out" | grep -Fq 'category\": \"Sneakers' || { echo "FAIL 05: blast_radius category != Sneakers"; fail=1; }
-  echo "$mcp_out" | grep -Fq 'rules\": 2'        || { echo "FAIL 05: blast_radius rules != 2"; fail=1; }
-  echo "$mcp_out" | grep -Fq 'campaigns\": 2'    || { echo "FAIL 05: blast_radius campaigns != 2"; fail=1; }
-  echo "$mcp_out" | grep -Fq 'segments\": 2'     || { echo "FAIL 05: blast_radius segments != 2"; fail=1; }
-  echo "$mcp_out" | grep -Fq 'feeds\": 1'        || { echo "FAIL 05: blast_radius feeds != 1"; fail=1; }
-  echo "$mcp_out" | grep -Fq 'direct = real breakage' || { echo "FAIL 05: blast_radius honesty label missing"; fail=1; }
+assert (
+    counts["pages_to_unpublish"],
+    counts["pages_retained"],
+    counts["pages_for_review"],
+) == expected_counts
+PY
+    then
+      echo "FAIL 05: lifecycle policy mapping is wrong for $test_sku"
+      fail=1
+    fi
+  done
+  grep -Fq 'direct_evidence' <<< "$mcp_out" || { echo "FAIL 05: blast_radius evidence missing"; fail=1; }
+  grep -Fq 'category_evidence' <<< "$mcp_out" || { echo "FAIL 05: category evidence missing"; fail=1; }
+  grep -Fq 'path_relationships' <<< "$mcp_out" || { echo "FAIL 05: blast_radius typed paths missing"; fail=1; }
+  if ! MCP_OUT="$mcp_out" ${PYTHON:-python3} - <<'PY'
+import json
+import os
+from collections import Counter
+
+messages = [json.loads(line) for line in os.environ["MCP_OUT"].splitlines()
+            if line.strip()]
+response = next(message for message in messages if message.get("id") == 5)
+payload = json.loads(response["result"]["content"][0]["text"])
+statuses = {"CONFIRMED", "CONDITIONAL", "REVIEW", "CONTEXT", "UNKNOWN"}
+assert payload["modeled_direct_counts"] == {
+    "live_listings": 2,
+    "linked_product_pages": 1,
+    "pages_to_unpublish": 0,
+    "pages_retained": 1,
+    "pages_for_review": 0,
+}
+assert set(payload["impact_status_legend"]) == statuses
+evidence = payload["direct_evidence"] + payload["category_evidence"]
+assert Counter(row["impact_status"] for row in evidence) == {
+    "CONFIRMED": 2, "CONTEXT": 2
+}
+assert all(row["status_reason"] for row in evidence)
+PY
+  then
+    echo "FAIL 05: MCP status legend or evidence statuses are incorrect"
+    fail=1
+  fi
+  grep -Fq 'L-0004-0' <<< "$mcp_out" || { echo "FAIL 05: blast_radius listing identity missing"; fail=1; }
+  grep -Fq '/p/pu-1004' <<< "$mcp_out" || { echo "FAIL 05: blast_radius page identity missing"; fail=1; }
+  grep -Fq 'type\": \"OFFERS' <<< "$mcp_out" || { echo "FAIL 05: blast_radius OFFERS type missing"; fail=1; }
+  grep -Fq 'type\": \"FEATURES' <<< "$mcp_out" || { echo "FAIL 05: blast_radius FEATURES type missing"; fail=1; }
+  grep -Fq 'modeled_direct_counts' <<< "$mcp_out" || { echo "FAIL 05: modeled direct counts missing"; fail=1; }
+  grep -Fq 'live_listings\": 2' <<< "$mcp_out" || { echo "FAIL 05: MCP live listings != 2"; fail=1; }
+  grep -Fq 'linked_product_pages\": 1' <<< "$mcp_out" || { echo "FAIL 05: MCP linked pages != 1"; fail=1; }
+  grep -Fq 'category\": \"Sneakers' <<< "$mcp_out" || { echo "FAIL 05: blast_radius category != Sneakers"; fail=1; }
+  grep -Fq 'rules\": 2' <<< "$mcp_out" || { echo "FAIL 05: blast_radius rules != 2"; fail=1; }
+  grep -Fq 'campaigns\": 2' <<< "$mcp_out" || { echo "FAIL 05: blast_radius campaigns != 2"; fail=1; }
+  grep -Fq 'segments\": 2' <<< "$mcp_out" || { echo "FAIL 05: blast_radius segments != 2"; fail=1; }
+  grep -Fq 'feeds\": 1' <<< "$mcp_out" || { echo "FAIL 05: blast_radius feeds != 1"; fail=1; }
+  grep -Fq 'lifecycle_policy' <<< "$mcp_out" || { echo "FAIL 05: blast_radius lifecycle policy missing"; fail=1; }
+  grep -Fq 'direct = modeled impacts' <<< "$mcp_out" || { echo "FAIL 05: blast_radius honesty label missing"; fail=1; }
   cli_count=$("$RELATE" query --database "$STORE" --read-only --mode table <<'CYPHER'
 MATCH (n:Product) RETURN count(n) AS products
 CYPHER
 )
   echo "$cli_count" | grep -q '600' || { echo "FAIL 05: CLI product count not 600"; fail=1; }
-  echo "$mcp_out" | grep -q '600'  || { echo "FAIL 05: MCP product count not 600 (CLI/MCP parity broken)"; fail=1; }
+  grep -Fq '600' <<< "$mcp_out" || { echo "FAIL 05: MCP product count not 600 (CLI/MCP parity broken)"; fail=1; }
   echo "MCP handshake, reads, blast_radius tool, write refusal and CLI/MCP parity checked"
 fi
 

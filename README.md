@@ -2,21 +2,21 @@
 
 [![CI](https://github.com/koztechie/cascade/actions/workflows/ci.yml/badge.svg)](https://github.com/koztechie/cascade/actions/workflows/ci.yml)
 
-**Know the blast radius before it breaks: one Cypher question returns a path through the graph — not a score.**
+**One Cypher query shows connected context; a separate report identifies modeled direct impacts.**
 
 **In 20 seconds:**
 
-**The problem:** a SKU retired, prices up, two categories merge — and the blast radius lands in feeds, listings, rules, campaigns and pages: today a spreadsheet and tribal knowledge, where nobody finds the seventh consequence until it breaks.
+**The problem:** an e-commerce change can involve feeds, listings, rules, campaigns and pages. The relevant context is scattered across spreadsheets and tribal knowledge, so teams have to piece it together by hand.
 
 **The button:** open [`viewer.html`](viewer.html) — no install, no server; or `git clone` + `make verify` → `== verify: OK ==` in **12–17 s**.
 
-**The wow:** delisting `PU-1004` → **2 listings** offline, **1 page**, **1 feed contract** — everything within four hops labelled *neighbourhood — context, not breakage*.
+**The report:** for `PU-1004`, the model classifies **2 live listings** as offline and classifies its linked product page as `CONTEXT`: the synthetic stored lifecycle policy retains it after discontinuation. The attached category feed is also context, not a proven contract violation. Each evidence record carries a model-scoped status, path, relationship types and entity identities; paths show stored connectivity, not downstream effects. `CONFIRMED` means the model rule matched—not external proof; `CONDITIONAL` depends on a named condition; `REVIEW` needs validation; `CONTEXT` is not an impact; `UNKNOWN` means insufficient evidence, not safety. The four-hop neighbourhood remains *context, not breakage*.
 
-**Why Relate:** the whole graph is one **1.1 MB** file (**1,667 nodes**, **3,730 relationships**) — no signup, standard Cypher, MCP for agents; the path you re-run is the query, and the file is the database.
+**Why Relate:** the whole graph is one **1.1 MB** file (**1,667 nodes**, **3,730 relationships**) — no signup, standard Cypher, MCP for agents; queries make stored relationships inspectable, and `make report` separately computes modeled direct impacts.
 
 **Limits:** synthetic data, no causality claims — [limitations](docs/limitations.md), [scenarios](docs/scenarios.md).
 
-[![The offline viewer: one click lights up every real edge](video/viewer.gif)](viewer.html)
+[![The offline viewer: one click highlights connected nodes and stored relationships](video/viewer.gif)](viewer.html)
 
 **Watch** the [demo](https://youtu.be/EuO9WT4_lPc) · **read** the [write-up](https://dev.to/koztechie/i-stopped-guessing-what-a-product-change-breaks-and-answered-it-with-one-cypher-question-1j5i). The GIF is [`viewer.html`](viewer.html) — offline; **the result stays in `make report`**: the graph explains, it is not the verdict.
 
@@ -26,13 +26,15 @@
 
 Which objects are reachable within four hops · why a listing was rejected · what is invisible or unlinked · what a merge touches (an inventory, not a simulation) · which products get rejected next · promo standing as of `as_of` (pinned by the scripts) · the one fix that clears the most risk — seven one-statement files in `queries/`, swap `$sku` / `$from` / `$to`. The direct “what breaks?” verdict is computed separately by `make report`.
 
-**Two layers.** The **verdict** is what actually stops — two listings, one page, one feed contract. The **reach** is what is merely near — objects within four hops, *context, not breakage* — why you can trust it; the number alone is never the claim.
+**Two layers.** `make report` gives the modeled direct-impact verdict; query `01` shows connected context within four hops. The row count is not an impact count.
+
+For this example, query `01` returns **476 rows**. That is the query's result-row count, not a verified count of unique nodes or consequences.
 
 **The walk-through, no Cypher:** open [`viewer.html`](viewer.html) → paste `make report`'s verdict into the ticket (markdown) → the tables show *why* → section 4: the **47 products** failing the **next feed sync** → section 7: backfill `gtin`, clearing **67 feed risks**.
 
 **In business words:** a **product** in a **category**, with **listings** on marketplaces; each **feed** demands fields (missing `gtin` → rejected); **rules/campaigns** point at categories; **pages** link products. Three audiences, one store: **agent** (five read-only MCP tools), **app** (`viewer.html` + `make report`), **person** (reads the sentence).
 
-**Honest edges:** findings are candidates for review, not verdicts; an empty blast radius is not proof of safety (query `03` prints what the graph is missing); the pattern is a known dependency graph — the domain adds what *counts* as a consequence, and missing depth (rule values, lifecycle, import) is named in [limitations](docs/limitations.md) and the [scenario matrix](docs/scenarios.md); none of the gallery's 96 entries works on catalog/feed operations (28 Nov 2026).
+**Honest edges:** findings are candidates for review, not verdicts; an empty blast radius is not proof of safety (query `03` prints what the graph is missing); the pattern is a known dependency graph — the domain adds what *counts* as a consequence, and missing depth (rule values, live page HTTP behavior, import) is named in [limitations](docs/limitations.md) and the [scenario matrix](docs/scenarios.md); none of the gallery's 96 entries works on catalog/feed operations (28 Nov 2026).
 
 ## Run it in 60 seconds
 
@@ -48,7 +50,7 @@ make verify                                          # == verify: OK ==
 
 The agent promise ships as committed files: [`.mcp.json`](.mcp.json), [`opencode.json`](opencode.json), [`.agents/skills/cascade/SKILL.md`](.agents/skills/cascade/SKILL.md) — **works with what you already use**: no new IDE, no new account.
 
-The MCP surface is **five read-only tools** over stdio via `./bin/relate`: `read_cypher`, `get_schema`, plus **`blast_radius(sku)`** (direct breakage + category machinery + the bounded 4-hop neighbourhood, each layer labelled), **`rejection_causes`** (rejected listings, with the proof path), **`remediation`** (the one fix, ranked by payoff):
+The MCP surface is **five read-only tools** over stdio via `./bin/relate`: `read_cypher`, `get_schema`, plus **`blast_radius(sku)`** (modeled direct impacts with matched evidence paths + separately labeled category context + the bounded 4-hop neighbourhood), **`rejection_causes`** (the synthetic store's modeled missing-required-field condition), **`remediation`** (the one fix, ranked by payoff):
 
 `./bin/relate serve --mcp stdio --database store/catalog.rl --read-only`
 
@@ -90,7 +92,7 @@ Every number here comes from a run, not from typing. `make verify` — eleven ga
 ## How this maps to the judging criteria
 
 - **Creativity** — an e-commerce *operations* change-impact graph: none of the gallery's 96 entries works on catalog/feed operations.
-- **Relate and connected context** — single-file store, seven Cypher checks, five read-only MCP tools, every answer a traversal with the path as proof.
+- **Relate and connected context** — single-file store, seven Cypher checks, five read-only MCP tools; neighbourhood queries show stored connections, while `make report` separately computes the modeled direct-impact verdict.
 - **Functionality and completeness** — eleven gates from a fresh clone; report, demo, viewer and the store work with no extra setup.
 - **Usefulness** — the weekly spreadsheet conversation moved into a graph; the verdict pastes into a ticket.
 - **Documentation and reproducibility** — this README; `docs/` (agent transcript, form inventory, competitor analysis, limitations); seed-42 generator; synthetic-data disclosure.
