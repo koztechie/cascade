@@ -9,7 +9,9 @@ queries 05/07; its 47-product/67-match risk totals are historical. Current
 `make verify` asserts 41 active/pending products and 59 modeled
 product/feed-mapping contract violations a backfill would clear under the
 synthetic rules; it does not simulate a sync or predict or prevent rejections.
-The historical output below retains the former `feed_risks_cleared` label.
+The historical output below retains former labels: `feed_risks_cleared` and
+`merge counterfactual`. Query 04 is now named a merge impact inventory; it
+does not simulate a merged state.
 Method: a fresh `git clone` of the committed state into a neutral path
 (0 dirty files afterwards), then the three gates a judge can run, plus the
 step-46 number audit. Local paths below are normalised to `.`.

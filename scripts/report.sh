@@ -93,9 +93,9 @@ echo "##5. Promo standing as of$AS_OF (active vs expired)"
 echo
 "$RELATE" query --database "$STORE" --read-only --mode markdown --param "as_of=\"$AS_OF\"" < queries/06_active_vs_expired.cypher
 echo
-echo "##6. Merge impact: what merging \`${FROM}\` into \`${TO}\` touches"
+echo "##6. Merge impact inventory (not a simulation): what merging \`${FROM}\` into \`${TO}\` touches"
 echo
-"$RELATE" query --database "$STORE" --read-only --param "from=$FROM" --param "to=$TO" --mode markdown < queries/04_merge_conflicts.cypher
+"$RELATE" query --database "$STORE" --read-only --param "from=$FROM" --param "to=$TO" --mode markdown < queries/04_merge_impact_inventory.cypher
 echo
 echo "##7. Remediation: modeled contract violations a field backfill would clear"
 echo

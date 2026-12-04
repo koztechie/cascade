@@ -193,13 +193,15 @@ images підготовлені; згідно з поточним обмежен
 
 ---
 
-## 5. Пункти 9–11 — синтетичні контракти й точний сенс remediation
+## 5. Пункти 9–12 — уточнення меж синтетичної моделі
 
-> **НЕ ОПУБЛІКОВАНО.** Публічні сторінки звірено read-only 04.12.2026.
-> Devpost має 6 updates (наступне **#7**); dev.to має UPD #1–#3 (наступне
-> **UPD #4**). YouTube description перевірено через `yt-dlp`. Опублікувати
-> можна вручну після push і повторної read-only звірки; жодна зовнішня
-> сторінка в цій роботі не редагується.
+> **НЕ ОПУБЛІКОВАНО.** Read-only перевірка 04.12.2026: dev.to API підтверджує
+> UPD #1–#3, а основний текст досі питає «what collides if we merge two
+> categories»; уточнення додано до чернетки UPD #4 нижче. Devpost під час
+> останньої перевірки повернув 403 (попередня доступна перевірка показувала
+> 6 updates); локальна копія опису вже каже «inventory, not a simulation».
+> YouTube description і доступні англійські автосубтитри не згадують merge.
+> Зовнішні сторінки та відео не редагувалися.
 
 ### Devpost — нове update #7
 
@@ -224,13 +226,15 @@ Product pages carry a synthetic lifecycle policy: PU-1004's `retain_after_discon
 ### dev.to — append UPD #4
 
 ```
-**UPD #4 — 4 December 2026, __:__ (Kyiv):** A clarification about Cascade's feed rules and remediation count: `Mapping.required` (including the GTIN mappings) is synthetic fixture data, not a statement of live marketplace policy. The generator marks GTIN required for every Google Merchant Center demo category and for Audio, Wearables, Skincare and Haircare in Meta Catalog. The graph has no product/category-specific GTIN eligibility or exemption conditions, so it cannot say whether a real product must have a GTIN.
+**UPD #4 — 4 December 2026, __:__ (Kyiv):** A clarification about Cascade's synthetic feed rules, remediation count and category-merge query: `Mapping.required` (including the GTIN mappings) is synthetic fixture data, not a statement of live marketplace policy. The generator marks GTIN required for every Google Merchant Center demo category and for Audio, Wearables, Skincare and Haircare in Meta Catalog. The graph has no product/category-specific GTIN eligibility or exemption conditions, so it cannot say whether a real product must have a GTIN.
 
 Queries `05` and `07` include active/pending products and exclude discontinued products, which the generator fully delists. In this fixture, 47 products lack `gtin`; 6 are discontinued, leaving 41 products in the modeled set. Query `07` counts 59 current product × feed-mapping matches with a missing required field. A backfill would clear these modeled contract violations under the synthetic rules; the query does not apply a fix, simulate a sync, or predict or prevent marketplace rejections. Actual feed schedules and per-product sync eligibility are not modeled.
 
 Query `02` follows each rejected listing's modeled marketplace to its feed route and category mapping; 8 of 44 rejected listings match the synthetic condition. These are not rejection diagnoses—the graph has no marketplace rejection diagnostics. Filling a field also does not re-approve an already-rejected listing; it still needs resubmission.
 
-Product pages carry a synthetic lifecycle policy: PU-1004's `retain_after_discontinuation` policy classifies its page as `CONTEXT`; an unpublish policy is `CONFIRMED` only within the model; and a missing or unsupported policy needs `REVIEW`. These are not verified HTTP outcomes. The current store has 1,667 nodes and 3,735 relationships. Details: https://github.com/koztechie/cascade/blob/main/queries/02_rejected_root_cause.cypher · https://github.com/koztechie/cascade/blob/main/queries/05_rejection_risk.cypher · https://github.com/koztechie/cascade/blob/main/queries/07_remediation.cypher · https://github.com/koztechie/cascade/blob/main/docs/limitations.md
+Product pages carry a synthetic lifecycle policy: PU-1004's `retain_after_discontinuation` policy classifies its page as `CONTEXT`; an unpublish policy is `CONFIRMED` only within the model; and a missing or unsupported policy needs `REVIEW`. These are not verified HTTP outcomes.
+
+Query `04` is a merge impact inventory, not a simulation. For `Sneakers` → `Boots`, it lists stored links to either category (rules, campaigns, feed mappings, segments and pages). It does not apply the merge, identify rule conflicts in the merged state, or calculate changed prices. The current store has 1,667 nodes and 3,735 relationships. Details: https://github.com/koztechie/cascade/blob/main/queries/02_rejected_root_cause.cypher · https://github.com/koztechie/cascade/blob/main/queries/04_merge_impact_inventory.cypher · https://github.com/koztechie/cascade/blob/main/queries/05_rejection_risk.cypher · https://github.com/koztechie/cascade/blob/main/queries/07_remediation.cypher · https://github.com/koztechie/cascade/blob/main/docs/limitations.md
 ```
 
 ### YouTube — повна заміна description (read-only; не опубліковано)

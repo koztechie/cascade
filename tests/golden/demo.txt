@@ -649,7 +649,7 @@ invisible_product | SU-1577
 invisible_product | NO-1595                    
 invisible_product | KR-1597                    
 
-### 04 — What does merging Sneakers into Boots touch?
+### 04 — Merge impact inventory: what merging Sneakers into Boots touches (not a simulation)
 object       | detail                       | category
 -------------+------------------------------+---------
 rule         | Sneakers margin floor        | Sneakers

@@ -1,9 +1,9 @@
-// 04 — Merge impact inventory: two categories
-// What does a merge of $from into $to touch? Every object that touches either
-// category is a decision someone has to make after the merge.
+// 04 — Merge impact inventory: objects linked to two categories
+// Lists selected stored links to either category; it does not apply a merge
+// or simulate what the merged state would do.
 // Usage:
 //   relate query --database store/catalog.rl --param from=Sneakers --param to=Boots \
-//     --mode table < queries/04_merge_conflicts.cypher
+//     --mode table < queries/04_merge_impact_inventory.cypher
 MATCH (r:Rule)-[:APPLIES_TO]->(x:Category)
 WHERE x.name IN [$from, $to]
 RETURN 'rule' AS object, r.name AS detail, x.name AS category

@@ -29,9 +29,9 @@ echo "### 03 — What is invisible or unlinked right now?"
   < queries/03_orphans.cypher
 
 echo
-echo "### 04 — What does merging $FROM into $TO touch?"
+echo "### 04 — Merge impact inventory: what merging $FROM into $TO touches (not a simulation)"
 "$RELATE" query --database "$STORE" --read-only --param "from=$FROM" --param "to=$TO" --mode table \
-  < queries/04_merge_conflicts.cypher
+  < queries/04_merge_impact_inventory.cypher
 
 echo
 echo "### 05 — Which active/pending products match synthetic field contracts in the modeled risk set?"

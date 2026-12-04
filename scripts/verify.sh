@@ -103,10 +103,10 @@ if query_out 15 "FAIL 03: query errored" "$RELATE" query --database "$STORE" --r
 fi
 
 echo "-- 04 merge impact inventory ($FROM -> $TO)"
-if query_out 20 "FAIL 04: query errored" "$RELATE" query --database "$STORE" --read-only --param "from=$FROM" --param "to=$TO" --mode table < queries/04_merge_conflicts.cypher; then
-  echo "$out" | grep -q 'rule'       || { echo "FAIL 04: no rule conflicts";       fail=1; }
-  echo "$out" | grep -q 'campaign'   || { echo "FAIL 04: no campaign conflicts";   fail=1; }
-  echo "$out" | grep -q 'feed_mapping' || { echo "FAIL 04: no mapping conflicts";  fail=1; }
+if query_out 20 "FAIL 04: query errored" "$RELATE" query --database "$STORE" --read-only --param "from=$FROM" --param "to=$TO" --mode table < queries/04_merge_impact_inventory.cypher; then
+  echo "$out" | grep -q 'rule'         || { echo "FAIL 04: no rule inventory rows";       fail=1; }
+  echo "$out" | grep -q 'campaign'     || { echo "FAIL 04: no campaign inventory rows";   fail=1; }
+  echo "$out" | grep -q 'feed_mapping' || { echo "FAIL 04: no mapping inventory rows";    fail=1; }
 fi
 
 echo "-- 05 MCP surface (read-only agent access)"
