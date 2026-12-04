@@ -208,7 +208,10 @@ are synthetic fixture inputs, not observations of a live site's HTTP behavior.
 `CONDITIONAL` and `UNKNOWN` are defined but not assigned to these records: the
 current evidence query does not invent a condition or emit placeholder rows
 when there is no match. No matching row still means only "no evidence in the
-graph"; it does not establish safety or zero impact.
+graph"; it does not establish safety or zero impact. The `blast_radius` tool
+separately returns `NOT_FOUND` when its direct-count query finds no product
+with the exact requested SKU; for `FOUND` SKUs, missing evidence rows remain
+"no evidence", not `NOT_FOUND`.
 
 Listing IDs are stored properties; product SKUs and page URLs are natural
 keys. `Mapping` has no stored `id`, so its record uses a structured composite

@@ -63,6 +63,14 @@ for t in read_cypher get_schema blast_radius rejection_causes remediation; do
   need_in .agents/skills/cascade/SKILL.md "$t" "tool '$t' listed in SKILL"
   need_in scripts/verify.sh "\"name\": \"$t\"" "tool '$t' asserted in verify.sh"
 done
+need_in scripts/relate_lib/tools.py '"status": "NOT_FOUND"' \
+  "blast_radius returns a distinct missing-SKU status"
+need_in scripts/verify.sh "SKU-NOT-FOUND-TEST" \
+  "verify exercises the missing-SKU response"
+need_in README.md "NOT_FOUND" \
+  "README documents the missing-SKU status"
+need_in .agents/skills/cascade/SKILL.md "NOT_FOUND" \
+  "Cascade skill documents the missing-SKU status"
 
 # --- baseline constants: verify's expectations must be what the docs claim --
 for c in 1667 3735 600 553; do

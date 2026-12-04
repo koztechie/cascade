@@ -50,7 +50,9 @@ make verify                                          # == verify: OK ==
 
 The agent promise ships as committed files: [`.mcp.json`](.mcp.json), [`opencode.json`](opencode.json), [`.agents/skills/cascade/SKILL.md`](.agents/skills/cascade/SKILL.md) — **works with what you already use**: no new IDE, no new account.
 
-The MCP surface is **five read-only tools** over stdio via `./bin/relate`: `read_cypher`, `get_schema`, plus **`blast_radius(sku)`** (modeled direct impacts with matched evidence paths + separately labeled category context + the bounded 4-hop neighbourhood), **`rejection_causes`** (a legacy tool name; it returns modeled contract matches, not marketplace diagnoses), **`remediation`** (ranks modeled contract violations a field backfill would clear; it does not claim to predict or prevent marketplace rejections):
+The MCP surface is **five read-only tools** over stdio via `./bin/relate`: `read_cypher`, `get_schema`, plus **`blast_radius(sku)`** (modeled direct impacts with evidence paths, separately labeled category context and the bounded 4-hop neighbourhood), **`rejection_causes`** (a legacy tool name; it returns modeled contract matches, not marketplace diagnoses), **`remediation`** (ranks modeled contract violations a field backfill would clear; it does not claim to predict or prevent marketplace rejections).
+
+`blast_radius` returns top-level status `FOUND` or `NOT_FOUND` for the exact SKU. For `FOUND` SKUs, missing evidence means only “no evidence,” not that the SKU is missing.
 
 `./bin/relate serve --mcp stdio --database store/catalog.rl --read-only`
 

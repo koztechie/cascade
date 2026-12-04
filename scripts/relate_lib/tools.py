@@ -93,12 +93,19 @@ def tool_get_schema(conn, args):
 
 def tool_blast_radius(conn, args):
     """Domain tool: modeled direct impacts + category machinery + the bounded
-    4-hop neighbourhood, with an honest label on each layer."""
+    4-hop neighbourhood, with an honest label on each layer. Lookup status
+    distinguishes a missing SKU from a found SKU with no matching evidence."""
     sku = args.get("sku")
     if not isinstance(sku, str) or not sku.strip():
         raise ToolError("missing 'sku' (e.g. 'PU-1004')")
     direct = conn.execute(_load_query("parts/direct_counts.cypher"),
                           {"sku": sku}).fetchall()
+    if not direct:
+        return json.dumps({
+            "status": "NOT_FOUND",
+            "sku": sku,
+            "message": "No Product matches this SKU in the current store.",
+        }, ensure_ascii=False)
     evidence = conn.execute(_load_query("parts/direct_evidence.cypher"),
                             {"sku": sku}).fetchall()
     direct_evidence = [row for row in evidence
@@ -110,8 +117,9 @@ def tool_blast_radius(conn, args):
     ball = conn.execute(_load_query("parts/impact_ball.cypher"),
                         {"sku": sku}).fetchall()
     payload = {
+        "status": "FOUND",
         "sku": sku,
-        "modeled_direct_counts": direct[0] if direct else {},
+        "modeled_direct_counts": direct[0],
         "direct_evidence": direct_evidence,
         "category_evidence": category_evidence,
         "category_machinery": category,
@@ -131,12 +139,12 @@ def tool_blast_radius(conn, args):
         "evidence_note": ("Direct paths expose stored connectivity and entity "
                           "identities; they do not by themselves establish "
                           "causality. Category evidence is attached context, "
-                          "not a modeled contract violation. No matching "
-                          "evidence rows mean no evidence for this query, not "
-                          "zero impact or safety. Product-page outcomes follow "
-                          "the stored lifecycle_policy: unpublish is CONFIRMED "
-                          "within the model, retain is CONTEXT, and a missing "
-                          "or unsupported policy is REVIEW."),
+                          "not a modeled contract violation. For a FOUND SKU, "
+                          "no matching evidence rows mean no evidence for this "
+                          "query, not zero impact or safety. Product-page "
+                          "outcomes follow the stored lifecycle_policy: "
+                          "unpublish is CONFIRMED within the model, retain is "
+                          "CONTEXT, and a missing or unsupported policy is REVIEW."),
     }
     return json.dumps(payload, ensure_ascii=False, default=str)
 
@@ -220,8 +228,11 @@ TOOLS = {
     },
     "blast_radius": {
         "description": (
-            "Domain tool: modeled impacts of discontinuing a SKU. Returns counts "
-            "of live listings and product-page outcomes by lifecycle_policy, "
+            "Domain tool: modeled impacts of discontinuing a SKU. Its top-level "
+            "status is FOUND for an exact Product SKU or NOT_FOUND if none "
+            "exists; FOUND with no evidence is not NOT_FOUND. A found SKU "
+            "returns counts of live listings and product-page outcomes by "
+            "lifecycle_policy, "
             "plus evidence paths with relationship types and entity identities, "
             "attached category evidence, and the bounded 4-hop neighbourhood "
             "(context, not breakage). Unpublish is CONFIRMED within the model; "

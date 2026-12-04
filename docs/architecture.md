@@ -40,8 +40,8 @@ CORE RUNTIME
 │                               → render; serve path: mcp_loop → TOOLS:
 │       ├── read_cypher         generic read (200-row cap, honesty note)
 │       ├── get_schema          labels / properties / patterns
-│       ├── blast_radius(sku)   direct counts + scoped evidence paths +
-│       │                       category context + 4-hop ball (file-backed)
+│       ├── blast_radius(sku)   FOUND/NOT_FOUND + direct counts + scoped
+│       │                       evidence paths + category context + 4-hop ball
 │       ├── rejection_causes    file-backed → queries/02
 │       └── remediation         file-backed → queries/07 — five tools total,
 │                               read-only by design (pass R7 removed the

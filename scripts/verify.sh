@@ -118,6 +118,7 @@ if ! mcp_out=$(printf '%s\n' \
     '{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"blast_radius","arguments":{"sku":"PU-1004"}}}' \
     '{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"rejection_causes","arguments":{}}}' \
     '{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"remediation","arguments":{}}}' \
+    '{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"blast_radius","arguments":{"sku":"SKU-NOT-FOUND-TEST"}}}' \
     | "$RELATE" serve --mcp stdio --database "$STORE" --read-only); then
   echo "FAIL 05: MCP server exited non-zero"; fail=1
 else
@@ -275,6 +276,7 @@ messages = [json.loads(line) for line in os.environ["MCP_OUT"].splitlines()
 response = next(message for message in messages if message.get("id") == 5)
 payload = json.loads(response["result"]["content"][0]["text"])
 statuses = {"CONFIRMED", "CONDITIONAL", "REVIEW", "CONTEXT", "UNKNOWN"}
+assert payload["status"] == "FOUND"
 assert payload["modeled_direct_counts"] == {
     "live_listings": 2,
     "linked_product_pages": 1,
@@ -288,9 +290,16 @@ assert Counter(row["impact_status"] for row in evidence) == {
     "CONFIRMED": 2, "CONTEXT": 2
 }
 assert all(row["status_reason"] for row in evidence)
+missing_response = next(message for message in messages if message.get("id") == 8)
+missing = json.loads(missing_response["result"]["content"][0]["text"])
+assert missing == {
+    "status": "NOT_FOUND",
+    "sku": "SKU-NOT-FOUND-TEST",
+    "message": "No Product matches this SKU in the current store.",
+}
 PY
   then
-    echo "FAIL 05: MCP status legend or evidence statuses are incorrect"
+    echo "FAIL 05: MCP lookup or impact statuses are incorrect"
     fail=1
   fi
   grep -Fq 'L-0004-0' <<< "$mcp_out" || { echo "FAIL 05: blast_radius listing identity missing"; fail=1; }

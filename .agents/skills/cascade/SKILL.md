@@ -9,7 +9,7 @@ Single-file Relate store: `store/catalog.rl` (relative to the repository root).
 
 ## Tools (read-only MCP, server: `./bin/relate serve --mcp stdio --database store/catalog.rl --read-only`)
 
-1. `blast_radius(sku)` — modeled direct impacts + category machinery + bounded 4-hop neighbourhood, each layer labelled honestly.
+1. `blast_radius(sku)` — top-level `FOUND`/`NOT_FOUND` SKU lookup status, then modeled direct impacts + category machinery + bounded 4-hop neighbourhood, each layer labelled honestly.
 2. `rejection_causes` — legacy tool name; returns modeled missing-required-field contract matches, not diagnosed rejection causes.
 3. `remediation` — ranks modeled required-field contract violations that a
    backfill would clear in the synthetic status-based set. It changes no data
@@ -22,6 +22,7 @@ Single-file Relate store: `store/catalog.rl` (relative to the repository root).
 1. Call `get_schema` before writing any Cypher; never guess labels or relationship types.
 2. Prefer the domain tools over raw `read_cypher`.
 3. **If a query returns no rows, the answer is "no evidence in the graph" — never invent a result.** Absence of impact is not proof of safety.
+   For `blast_radius`, top-level `status: NOT_FOUND` means no exact `Product.sku` match; `status: FOUND` with no evidence means only that this query found no matching evidence.
 4. A path shows stored connectivity; it does not by itself prove downstream impact.
 5. Modeled direct impacts and the 4-hop neighbourhood are different things: the neighbourhood is context, not breakage.
 6. Interpret `impact_status` within the model: `CONFIRMED` is a model-rule match, `CONDITIONAL` depends on the named condition, `REVIEW` needs validation, `CONTEXT` is not an impact, and `UNKNOWN` is insufficient evidence—not proof of no impact. Product-page outcomes follow `lifecycle_policy`: `unpublish_on_discontinuation` is modeled as `CONFIRMED`, `retain_after_discontinuation` as `CONTEXT`, and a missing or unsupported policy as `REVIEW`; none verifies live HTTP behavior.
