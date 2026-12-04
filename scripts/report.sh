@@ -19,31 +19,70 @@ echo "_Impact status is scoped to the current model: CONFIRMED means an explicit
 echo
 SUMMARY_JSON=$("$RELATE" query --database "$STORE" --read-only --param "sku=$SKU" --mode json < queries/parts/direct_counts.cypher)
 CATEGORY_JSON=$("$RELATE" query --database "$STORE" --read-only --param "sku=$SKU" --mode json < queries/parts/category_machinery.cypher)
-printf '%s\n%s' "$SUMMARY_JSON" "$CATEGORY_JSON" | SKU="$SKU" ${PYTHON:-python3} -c "
-import json, os, sys
-def parse(raw):
+SUMMARY_JSON="$SUMMARY_JSON" CATEGORY_JSON="$CATEGORY_JSON" SKU="$SKU" ${PYTHON:-python3} - <<'PY'
+import json
+import os
+import sys
+
+
+def fail(source, reason):
+    print("report.sh: invalid %s result: %s" % (source, reason),
+          file=sys.stderr)
+    raise SystemExit(1)
+
+
+def parse_rows(raw, source):
     try:
-        d = json.loads(raw)
-    except Exception:
-        d = []
-    if isinstance(d, dict):
-        for k in ('rows', 'data', 'records', 'results'):
-            if k in d:
-                d = d[k]
+        rows = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        fail(source, "malformed JSON at line %d column %d: %s" %
+             (exc.lineno, exc.colno, exc.msg))
+    if isinstance(rows, dict):
+        for key in ("rows", "data", "records", "results"):
+            if key in rows:
+                rows = rows[key]
                 break
-    if not isinstance(d, list) or not d or not isinstance(d[0], dict):
-        return {}
-    return d[0]
-lines = [l for l in sys.stdin.read().splitlines() if l.strip()]
-a = parse(lines[0]) if len(lines) > 0 else {}
-b = parse(lines[1]) if len(lines) > 1 else {}
-listings, feeds = a.get('live_listings', 0), b.get('feeds', 0)
+    if not isinstance(rows, list) or any(not isinstance(row, dict)
+                                         for row in rows):
+        fail(source, "expected a JSON array of row objects")
+    return rows
+
+
+summary_rows = parse_rows(os.environ["SUMMARY_JSON"], "direct_counts")
+if len(summary_rows) != 1:
+    fail("direct_counts", "expected one row for the requested SKU; got %d" %
+         len(summary_rows))
+summary = summary_rows[0]
+category_rows = parse_rows(os.environ["CATEGORY_JSON"], "category_machinery")
+
+
+def count(row, key, source):
+    value = row.get(key)
+    if type(value) is not int or value < 0:
+        fail(source, "expected a non-negative integer in field %r" % key)
+    return value
+
+
+required_summary_counts = (
+    "live_listings",
+    "linked_product_pages",
+    "pages_to_unpublish",
+    "pages_retained",
+    "pages_for_review",
+)
+summary_counts = {
+    key: count(summary, key, "direct_counts")
+    for key in required_summary_counts
+}
+listings = summary_counts["live_listings"]
+feeds = count(category_rows[0], "feeds", "category_machinery") \
+    if category_rows else 0
 noun = lambda count, singular, plural: singular if count == 1 else plural
 feed_verb = 'is' if feeds == 1 else 'are'
 page_outcomes = []
-to_unpublish = a.get('pages_to_unpublish', 0)
-retained = a.get('pages_retained', 0)
-for_review = a.get('pages_for_review', 0)
+to_unpublish = summary_counts["pages_to_unpublish"]
+retained = summary_counts["pages_retained"]
+for_review = summary_counts["pages_for_review"]
 if to_unpublish:
     page_outcomes.append('%d linked product %s — CONFIRMED by stored policy (unpublish)' % (
         to_unpublish, noun(to_unpublish, 'page', 'pages')))
@@ -54,10 +93,10 @@ if for_review:
     page_outcomes.append('%d linked product %s — REVIEW (policy missing or unsupported)' % (
         for_review, noun(for_review, 'page', 'pages')))
 page_summary = '; '.join(page_outcomes) if page_outcomes else 'no linked product pages'
-print('**Modeled direct impacts:** for \`%s\`, the current model classifies %d live %s as offline; %s. Category context: %d %s %s attached; contract violations are not assessed. The four-hop neighbourhood is context, not a breakage verdict.' % (
+print('**Modeled direct impacts:** for `%s`, the current model classifies %d live %s as offline; %s. Category context: %d %s %s attached; contract violations are not assessed. The four-hop neighbourhood is context, not a breakage verdict.' % (
     os.environ['SKU'], listings, noun(listings, 'listing', 'listings'),
     page_summary, feeds, noun(feeds, 'feed', 'feeds'), feed_verb))
-"
+PY
 echo
 echo "## Modeled impact paths and category context (stored connectivity)"
 echo

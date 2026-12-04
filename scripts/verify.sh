@@ -404,7 +404,7 @@ if query_out 3 "FAIL 10: query errored" "$RELATE" query --database "$STORE" --re
   fi
 fi
 
-echo "-- 11 generator determinism (byte-identical under PYTHONHASHSEED=1)"
+echo "-- 11 generator determinism and strict report JSON handling"
 DET=/tmp/cascade-det-$$.cypher
 if ! CASCADE_OUT="$DET" PYTHONHASHSEED=1 ${PYTHON:-python3} scripts/generate_data.py >/dev/null 2>&1; then
   echo "FAIL 11: generator errored under PYTHONHASHSEED=1"; fail=1
@@ -417,6 +417,36 @@ else
   fi
 fi
 rm -f "$DET"
+report_test_dir=$(mktemp -d "${TMPDIR:-/tmp}/cascade-report-json.XXXXXX")
+report_test_stub="$report_test_dir/relate"
+cat > "$report_test_stub" <<'SH'
+#!/usr/bin/env bash
+set -euo pipefail
+query=$(cat)
+if grep -Fq 'AS live_listings' <<< "$query"; then
+  printf '{malformed JSON\n'
+else
+  printf '%s\n' "$query" | "$REAL_RELATE" "$@"
+fi
+SH
+chmod +x "$report_test_stub"
+if REAL_RELATE="$RELATE" RELATE="$report_test_stub" \
+    bash scripts/report.sh "$STORE" \
+    > "$report_test_dir/stdout" 2> "$report_test_dir/stderr"; then
+  echo "FAIL 11: report accepted malformed direct-count JSON"
+  fail=1
+elif ! grep -Fq 'report.sh: invalid direct_counts result: malformed JSON' \
+    "$report_test_dir/stderr"; then
+  echo "FAIL 11: report did not explain the malformed JSON failure"
+  fail=1
+elif grep -Fq '**Modeled direct impacts:**' "$report_test_dir/stdout"; then
+  echo "FAIL 11: report emitted an impact verdict after malformed JSON"
+  fail=1
+else
+  echo "   OK: malformed JSON fails before an impact verdict is printed"
+fi
+rm -f "$report_test_stub" "$report_test_dir/stdout" "$report_test_dir/stderr"
+rmdir "$report_test_dir"
 
 # Pass M1: every gate above opened the store read-write, and a read-write
 # checkpoint re-randomizes the parquet shard ids. Restore the byte-stable

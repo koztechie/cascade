@@ -93,6 +93,7 @@ gtin          | 41              | 59
 -- 10 parameter safety (injection-like sku must return nothing)
 (ok)
    OK: injection-like parameter returned no rows
--- 11 generator determinism (byte-identical under PYTHONHASHSEED=1)
+-- 11 generator determinism and strict report JSON handling
    OK: byte-identical under a different hash seed
+   OK: malformed JSON fails before an impact verdict is printed
 == verify: OK ==
