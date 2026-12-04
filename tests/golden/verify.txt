@@ -15,22 +15,17 @@ Campaign    | IronTrail / brand awareness             | 4
 Campaign    | Kitchen / Viber                         | 4   
 Campaign    | PureGlow / brand awareness              | 4   
 Campaign    | Sandals / Email (SendPulse)             | 4   
--- 02 rejected root cause
-listing  | sku     | category  | feed                   | missing_field
----------+---------+-----------+------------------------+--------------
-L-0028-1 | AU-1028 | Outdoor   | Google Merchant Center | gtin         
-L-0152-0 | AU-1152 | Kitchen   | Google Merchant Center | gtin         
-L-0152-1 | AU-1152 | Kitchen   | Google Merchant Center | gtin         
-L-0499-0 | AU-1499 | Sneakers  | Google Merchant Center | gtin         
-L-0499-1 | AU-1499 | Sneakers  | Google Merchant Center | gtin         
-L-0499-2 | AU-1499 | Sneakers  | Google Merchant Center | gtin         
-L-0081-0 | BR-1081 | Haircare  | Google Merchant Center | gtin         
-L-0117-0 | BR-1117 | Boots     | Google Merchant Center | gtin         
-L-0117-1 | BR-1117 | Boots     | Google Merchant Center | gtin         
-L-0170-0 | BR-1170 | Outdoor   | Google Merchant Center | gtin         
-L-0343-0 | BR-1343 | Audio     | Google Merchant Center | gtin         
-L-0502-0 | IR-1502 | Storage   | Google Merchant Center | gtin         
-L-0502-1 | IR-1502 | Storage   | Google Merchant Center | gtin         
+-- 02 marketplace-scoped missing-field matches
+listing  | sku     | category  | marketplace     | feed                   | missing_field
+---------+---------+-----------+-----------------+------------------------+--------------
+L-0346-0 | NO-1346 | Wearables | Facebook Shop   | Meta Catalog           | gtin         
+L-0085-0 | PU-1085 | Audio     | Facebook Shop   | Meta Catalog           | gtin         
+L-0250-0 | PU-1250 | Audio     | Facebook Shop   | Meta Catalog           | gtin         
+L-0093-1 | VE-1093 | Wearables | Facebook Shop   | Meta Catalog           | gtin         
+L-0499-0 | AU-1499 | Sneakers  | Google Shopping | Google Merchant Center | gtin         
+L-0081-0 | BR-1081 | Haircare  | Google Shopping | Google Merchant Center | gtin         
+L-0256-0 | NO-1256 | Audio     | Google Shopping | Google Merchant Center | gtin         
+L-0417-1 | OR-1417 | Fitness   | Google Shopping | Google Merchant Center | gtin         
 -- 03 invisible inventory
 issue             | detail                     
 ------------------+----------------------------

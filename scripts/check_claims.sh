@@ -65,13 +65,35 @@ for t in read_cypher get_schema blast_radius rejection_causes remediation; do
 done
 
 # --- baseline constants: verify's expectations must be what the docs claim --
-for c in 1667 3730 600 553; do
+for c in 1667 3735 600 553; do
   need_in scripts/verify.sh "$c" "baseline $c asserted by verify"
 done
 need_in README.md "1,667"      "node baseline in README"
-need_in README.md "3,730"      "relationship baseline in README"
+need_in README.md "3,735"      "relationship baseline in README"
 need_in README.md "600 products" "product baseline in README"
 need_in README.md "553"        "negative-control baseline in README"
+need_in scripts/generate_data.py "PUBLISHES_TO" \
+  "the synthetic graph links each feed to its marketplace"
+need_in docs/architecture.md "1791 statements" \
+  "architecture notes the current generated data statement count"
+need_in queries/02_rejected_root_cause.cypher "PUBLISHES_TO" \
+  "contract-match query follows the feed-to-marketplace edge"
+need_in scripts/verify.sh "actual == expected" \
+  "verify asserts the exact marketplace/feed contract-match result set"
+need_in scripts/demo.sh "on their marketplace route" \
+  "demo labels these as marketplace-scoped model matches"
+need_in scripts/relate_lib/tools.py '"modeled_matches": rows' \
+  "the rejection tool returns model matches rather than causes"
+need_in scripts/relate_lib/tools.py "no marketplace " \
+  "the rejection tool discloses its missing marketplace diagnostics"
+need_in README.md "does not establish why any listing was rejected" \
+  "README distinguishes modeled matches from marketplace diagnoses"
+need_in docs/scenarios.md "marketplace diagnostics" \
+  "scenario matrix explains the evidence needed to diagnose a rejection"
+need_not_in README.md 'missing `gtin` → rejected' \
+  "README no longer presents a missing field as a proven rejection cause"
+need_in scale.html "3,735</b> relationships" \
+  "current relationship count in the scale card"
 
 # --- query 01 row count is not a consequence count -------------------------
 need_in README.md "not a verified count of unique nodes or consequences" \

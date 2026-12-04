@@ -19,7 +19,7 @@ queries.
 | # | Scenario (feed taxonomy) | What Cascade answers | Evidence | Status |
 | --- | --- | --- | --- | --- |
 | 1 | Product discontinued while its listings stay live | Which live listings the model classifies as offline (`CONFIRMED` within the model), and whether the linked page is unpublished, retained, or needs policy review; the attached feed mapping remains `CONTEXT`, not a modeled violation. Query `01` shows the surrounding four-hop context | report summary + status-bearing typed evidence; attached feed context; query `01` neighbourhood | answered from the stored page policy; external HTTP state is not modeled |
-| 2 | Required identifier missing → the feed rejects the listing | Why it was rejected (listing → exact missing field), what fails at the next sync, which single fix clears the most risk | queries `02`, `05`, `07`; report §4, §7 | answered (field presence only) |
+| 2 | Rejected listing also lacks a required identifier in its modeled feed route | Whether it matches that marketplace-routed contract; which field is absent; which fix clears the most modeled field risk | queries `02`, `05`, `07`; report §4, §7 | synthetic contract match only; the actual rejection reason requires marketplace diagnostics |
 | 3 | Product invisible — no page links to it | Orphan pages and invisible stock instead of silent safety | query `03` | answered |
 | 4 | Two categories merge | Every rule, campaign, mapping, segment and page to re-point | query `04`; report §6 | partial — impact inventory, not a state simulation |
 | 5 | Promo still advertised after its expiry date | Active vs expired against a fixed reference date | query `06`; report §5 | answered |
@@ -35,9 +35,13 @@ queries.
 
 ## The line this draws
 
-- **Answered (structural class):** what is connected, what breaks at the next
-  sync, what must be re-pointed, what is invisible — failures that live in
-  relationships.
+- **Answered (structural/model class):** what is connected, what the synthetic
+  contract predicts at the next sync, what must be re-pointed, what is
+  invisible — findings grounded in stored relationships and explicit rules.
+- **Not a rejection diagnosis:** a rejected status plus a missing required field
+  is a model match, not proof that the field caused the marketplace rejection.
+  The actual reason requires the marketplace's own diagnostics, which this
+  synthetic graph does not store.
 - **Not modeled (content class):** prices, currency, images, format validity,
   HTTP state, history, policy — failures that live in values and time. They
   belong to the feed platform; a graph that guessed them would be inventing

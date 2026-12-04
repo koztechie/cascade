@@ -19,6 +19,8 @@ Campaign    | Sandals / Email (SendPulse)             | 4
 Campaign    | Skincare / Meta Ads                     | 4   
 Campaign    | SunField / brand awareness              | 4   
 Feed        | Google Merchant Center                  | 3   
+Feed        | Price Creator                           | 3   
+Feed        | Rozetka Feed                            | 3   
 Listing     | https://google-shopping.example/pu-1004 | 1   
 Listing     | https://rozetka.example/pu-1004         | 1   
 Listing     | https://amazon.example/am-1312          | 3   
@@ -480,72 +482,17 @@ Segment     | Loyalty 90d                             | 4
 Segment     | NovaStep fans                           | 4   
 Segment     | Out-of-stock alerts                     | 4   
 
-### 02 — Why are listings rejected? (root cause with proof)
-listing  | sku     | category  | feed                   | missing_field
----------+---------+-----------+------------------------+--------------
-L-0028-1 | AU-1028 | Outdoor   | Google Merchant Center | gtin         
-L-0152-0 | AU-1152 | Kitchen   | Google Merchant Center | gtin         
-L-0152-1 | AU-1152 | Kitchen   | Google Merchant Center | gtin         
-L-0499-0 | AU-1499 | Sneakers  | Google Merchant Center | gtin         
-L-0499-1 | AU-1499 | Sneakers  | Google Merchant Center | gtin         
-L-0499-2 | AU-1499 | Sneakers  | Google Merchant Center | gtin         
-L-0081-0 | BR-1081 | Haircare  | Google Merchant Center | gtin         
-L-0117-0 | BR-1117 | Boots     | Google Merchant Center | gtin         
-L-0117-1 | BR-1117 | Boots     | Google Merchant Center | gtin         
-L-0170-0 | BR-1170 | Outdoor   | Google Merchant Center | gtin         
-L-0343-0 | BR-1343 | Audio     | Google Merchant Center | gtin         
-L-0502-0 | IR-1502 | Storage   | Google Merchant Center | gtin         
-L-0502-1 | IR-1502 | Storage   | Google Merchant Center | gtin         
-L-0445-0 | KR-1445 | Outdoor   | Google Merchant Center | gtin         
-L-0445-1 | KR-1445 | Outdoor   | Google Merchant Center | gtin         
-L-0256-0 | NO-1256 | Audio     | Google Merchant Center | gtin         
-L-0293-0 | NO-1293 | Skincare  | Google Merchant Center | gtin         
-L-0297-0 | NO-1297 | Haircare  | Google Merchant Center | gtin         
-L-0297-1 | NO-1297 | Haircare  | Google Merchant Center | gtin         
-L-0346-0 | NO-1346 | Wearables | Google Merchant Center | gtin         
-L-0346-1 | NO-1346 | Wearables | Google Merchant Center | gtin         
-L-0309-0 | OR-1309 | Lighting  | Google Merchant Center | gtin         
-L-0417-0 | OR-1417 | Fitness   | Google Merchant Center | gtin         
-L-0417-1 | OR-1417 | Fitness   | Google Merchant Center | gtin         
-L-0417-2 | OR-1417 | Fitness   | Google Merchant Center | gtin         
-L-0085-0 | PU-1085 | Audio     | Google Merchant Center | gtin         
-L-0085-1 | PU-1085 | Audio     | Google Merchant Center | gtin         
-L-0123-0 | PU-1123 | Audio     | Google Merchant Center | gtin         
-L-0167-0 | PU-1167 | Kitchen   | Google Merchant Center | gtin         
-L-0250-0 | PU-1250 | Audio     | Google Merchant Center | gtin         
-L-0250-1 | PU-1250 | Audio     | Google Merchant Center | gtin         
-L-0521-0 | PU-1521 | Boots     | Google Merchant Center | gtin         
-L-0012-0 | QU-1012 | Fitness   | Google Merchant Center | gtin         
-L-0396-0 | TE-1396 | Storage   | Google Merchant Center | gtin         
-L-0508-0 | TE-1508 | Skincare  | Google Merchant Center | gtin         
-L-0578-0 | TE-1578 | Outdoor   | Google Merchant Center | gtin         
-L-0093-0 | VE-1093 | Wearables | Google Merchant Center | gtin         
-L-0093-1 | VE-1093 | Wearables | Google Merchant Center | gtin         
-L-0131-0 | VE-1131 | Skincare  | Google Merchant Center | gtin         
-L-0131-1 | VE-1131 | Skincare  | Google Merchant Center | gtin         
-L-0131-2 | VE-1131 | Skincare  | Google Merchant Center | gtin         
-L-0221-0 | VE-1221 | Sandals   | Google Merchant Center | gtin         
-L-0221-1 | VE-1221 | Sandals   | Google Merchant Center | gtin         
-L-0229-0 | VE-1229 | Outdoor   | Google Merchant Center | gtin         
-L-0081-0 | BR-1081 | Haircare  | Meta Catalog           | gtin         
-L-0343-0 | BR-1343 | Audio     | Meta Catalog           | gtin         
-L-0256-0 | NO-1256 | Audio     | Meta Catalog           | gtin         
-L-0293-0 | NO-1293 | Skincare  | Meta Catalog           | gtin         
-L-0297-0 | NO-1297 | Haircare  | Meta Catalog           | gtin         
-L-0297-1 | NO-1297 | Haircare  | Meta Catalog           | gtin         
-L-0346-0 | NO-1346 | Wearables | Meta Catalog           | gtin         
-L-0346-1 | NO-1346 | Wearables | Meta Catalog           | gtin         
-L-0085-0 | PU-1085 | Audio     | Meta Catalog           | gtin         
-L-0085-1 | PU-1085 | Audio     | Meta Catalog           | gtin         
-L-0123-0 | PU-1123 | Audio     | Meta Catalog           | gtin         
-L-0250-0 | PU-1250 | Audio     | Meta Catalog           | gtin         
-L-0250-1 | PU-1250 | Audio     | Meta Catalog           | gtin         
-L-0508-0 | TE-1508 | Skincare  | Meta Catalog           | gtin         
-L-0093-0 | VE-1093 | Wearables | Meta Catalog           | gtin         
-L-0093-1 | VE-1093 | Wearables | Meta Catalog           | gtin         
-L-0131-0 | VE-1131 | Skincare  | Meta Catalog           | gtin         
-L-0131-1 | VE-1131 | Skincare  | Meta Catalog           | gtin         
-L-0131-2 | VE-1131 | Skincare  | Meta Catalog           | gtin         
+### 02 — Which rejected listings match a required-field contract on their marketplace route?
+listing  | sku     | category  | marketplace     | feed                   | missing_field
+---------+---------+-----------+-----------------+------------------------+--------------
+L-0346-0 | NO-1346 | Wearables | Facebook Shop   | Meta Catalog           | gtin         
+L-0085-0 | PU-1085 | Audio     | Facebook Shop   | Meta Catalog           | gtin         
+L-0250-0 | PU-1250 | Audio     | Facebook Shop   | Meta Catalog           | gtin         
+L-0093-1 | VE-1093 | Wearables | Facebook Shop   | Meta Catalog           | gtin         
+L-0499-0 | AU-1499 | Sneakers  | Google Shopping | Google Merchant Center | gtin         
+L-0081-0 | BR-1081 | Haircare  | Google Shopping | Google Merchant Center | gtin         
+L-0256-0 | NO-1256 | Audio     | Google Shopping | Google Merchant Center | gtin         
+L-0417-1 | OR-1417 | Fitness   | Google Shopping | Google Merchant Center | gtin         
 
 ### 03 — What is invisible or unlinked right now?
 issue             | detail                     

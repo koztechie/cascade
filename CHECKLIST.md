@@ -17,7 +17,7 @@ December 2026**, with evidence-status review **4 December 2026**.
 
 - [x] Public GitHub repository, stays public through judging (16 Dec) and winner announcement (17 Dec) — `gh repo view`: **PUBLIC**, not archived; the obligation runs to 17 Dec (plan step 63)
 - [x] GitHub topic `relate` added (required); also `relate-neo4j-hackathon` (recommended) — both present on the repository
-- [x] Persistent Relate store committed (`store/catalog.rl`, single-file mode) — tracked, 1,073,152 bytes, sha256 `b1c31335…`, byte-identical after every `make` target
+- [x] Persistent Relate store committed (`store/catalog.rl`, single-file mode) — tracked, 1,077,248 bytes, sha256 `21ec5770…`, byte-identical after every `make` target
 - [x] Working code with Relate actually running (not prompts only) — eleven gates green from a fresh clone in **14 s**, five MCP tools live, `make report` and `make demo` exit 0
 - [x] README answers: how are you using Relate, and why? Includes mode, why this mode, what the graph models, setup and run, where the data lives — 6/6 sections found, and the direct answer sits in the first screen (step 34)
 - [x] Demo video, 1–2 minutes — **90.000 s**, 1920×1080, 30 fps, zero decode errors. The submitted video remains public; the corrected replacement is local only and was not uploaded.

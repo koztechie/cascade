@@ -295,7 +295,7 @@ _Below: the bounded 4-hop neighbourhood — context, not a breakage verdict. Mod
 | Rule | 15 |
 | Campaign | 15 |
 | Segment | 8 |
-| Feed | 1 |
+| Feed | 3 |
 
 ##2. Direct listings of `PU-1004`
 

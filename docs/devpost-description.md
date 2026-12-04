@@ -44,15 +44,16 @@ E-commerce changes can involve product feeds, marketplace listings, price rules,
 
 **The challenge asks for connected data that helps "agents, apps, or people" — Cascade answers with all three from one graph:** the **agent** over MCP (five read-only tools), the **app** as `viewer.html` and a one-line `make report`, and the **person** above — an operations manager who never has to write Cypher.
 
-Cascade provides seven related query views, one Cypher statement each: what is connected to a product · why is this listing rejected · what is invisible or unlinked right now · what collides if we merge two categories (an inventory, not a simulation) · which products will be rejected next · is this promo still in force · what single fix clears the most risk. `make report` separately computes the modeled direct-impact verdict. **No Cypher required to read the answer** — the queries are how it is checked, not what you are asked to write.
+Cascade provides seven related query views, one Cypher statement each: what is connected to a product · which rejected listings match a missing-required-field contract on their marketplace route · what is invisible or unlinked right now · what a category merge touches (an inventory, not a simulation) · which products may be rejected next · whether a promo is in force · which fix clears the most modeled risk. `make report` separately computes the modeled direct-impact verdict. **No Cypher required to read the answer** — the queries are how it is checked, not what you are asked to write.
 
 **Why it is useful, in numbers:** for one discontinued product, query `01` returns **476 rows** from the bounded four-hop neighbourhood in a **600-product** catalog. That is a query-result count, not a verified count of unique entities or consequences. For `PU-1004`, `make report` classifies **2 live listings** as offline under the model rule (`CONFIRMED`, not verified marketplace outcomes) and classifies the linked product page as `CONTEXT` because its synthetic stored lifecycle policy retains it after discontinuation. Pages with an unpublish policy are classified separately; missing or unsupported policies need `REVIEW`. The attached feed mapping is `CONTEXT`, not a proven contract violation. `CONDITIONAL` and `UNKNOWN` are defined but not invented for this example.
 
-**Why a graph:** a vector store finds text that *looks like* the question; it cannot show which objects are connected, because those relationships have to be traversed (listing → product → category → feed contract → rule), not found by similarity. A path shows that a connection exists; it does not prove the far end will break. The separate `make report` verdict evaluates the modeled direct impacts. In SQL the same question is **ten tables** and a recursive CTE; here the neighbourhood query is one pattern.
+**Why a graph:** a vector store finds text that *looks like* the question; it cannot show which objects are connected, because those relationships have to be traversed (listing → marketplace → feed → category contract), not found by similarity. A path shows that a connection exists; it does not prove the far end will break or diagnose an external rejection. The synthetic store has no marketplace diagnostic data; query `02` returns only a modeled contract match. The separate `make report` verdict evaluates the modeled direct impacts. In SQL the same question is **ten tables** and a recursive CTE; here the neighbourhood query is one pattern.
 
 ## What connects to what
 
 - `Product` → `Listing` → `Marketplace` — where it is actually sold
+- `Feed` → `Marketplace` — which synthetic marketplace route that feed serves
 - `Product` → `Category` → `Rule`, `Campaign`, `Segment` — the commercial machinery pointed at it
 - `Category` → `Mapping` → `Feed` — the field contract each feed enforces (e.g. a required `gtin`)
 - `Page` → `Product` / `Category` — what the site shows and links
@@ -73,7 +74,7 @@ The graph makes stored links inspectable; `make report` applies explicit domain 
   | `Rule`, `Campaign`, `Segment` | the commercial machinery pointed at the catalog |
   | `Page` | landing / category / product pages on the site |
 
-  Relationships: `IN_CATEGORY`, `HAS_BRAND`, `SUPPLIED_BY` · `OFFERS`, `PUBLISHED_ON` · `HAS_MAPPING`, `APPLIES_TO` · `TARGETS`, `FILTERS_BY` · `FEATURES`, `COVERS`, `LINKS_TO`. **1,667 nodes and 3,730 relationships.**
+  Relationships: `IN_CATEGORY`, `HAS_BRAND`, `SUPPLIED_BY` · `OFFERS`, `PUBLISHED_ON`, `PUBLISHES_TO` · `HAS_MAPPING`, `APPLIES_TO` · `TARGETS`, `FILTERS_BY` · `FEATURES`, `COVERS`, `LINKS_TO`. **1,667 nodes and 3,735 relationships.**
 
 ## What is verified before you trust a number
 
@@ -84,7 +85,7 @@ Every figure above comes from a run, and each one can be traced to the thing tha
 | What the seven queries return | `make verify` gates `01`–`04`, `06`, `08`, `09` assert the expected rows |
 | Eleven gates exist | `scripts/check_claims.sh` counts the gate markers inside `scripts/verify.sh` |
 | Five read-only MCP tools, by name | `check-claims` asks the live server for `tools/list` |
-| 1,667 nodes · 3,730 relationships · 600 products · 553 clean | `verify` gate `07` (self-grading), reconciled against the README |
+| 1,667 nodes · 3,735 relationships · 600 products · 553 clean | `verify` gate `07` (self-grading), reconciled against the README |
 | Outputs cannot drift during a refactor | `make golden` compares demo, report and verify output byte for byte |
 | Modeled direct-impact summary | the `**Modeled direct impacts:**` line from `make report` |
 
@@ -150,7 +151,7 @@ The dataset is synthetic: realistic structure, deliberate defects, no real busin
       *Elevator pitch* на сторінці 1 має збігатися з цим пітчем — див. `devpost-submission-form.md`; останній успішний публічний fetch уже показав правильний tagline).
 - [ ] **Жодних імен суддівської панелі** — за рішенням **V1** імена не
       зберігаються в репозиторії; шаблон пошуку тримати **поза** ним (у приватних нотатках), а не в цьому файлі.
-- [ ] Числа збігаються з README: 1,667 · 3,730 · 600 · 553 · 1.1 MB · 12–17 s ·
+- [ ] Числа збігаються з README: 1,667 · 3,735 · 600 · 553 · 1.1 MB · 12–17 s ·
       11 gates · 7 queries · 5 tools · 60+.
 
 ## Відкриті нотатки

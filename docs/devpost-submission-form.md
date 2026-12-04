@@ -37,14 +37,14 @@ slug `1314206-cascade`. **Публічна сторінка:** https://devpost.c
 | --- | --- | --- |
 | `* Public GitHub repo URL` | `https://github.com/koztechie/cascade` | ✅ **PUBLIC**, не архівовано, топіки `relate`, `relate-neo4j-hackathon`; HTTP 200 без авторизації (перевірено 27.11 через `gh repo view` + `curl`). Корінь репо, не підпапка — як просить hint |
 | `* Which Relate mode does your project use?` (select) | **`Single file`** | ✅ README рядок 119: *«**Mode:** single file (`store/catalog.rl`)»* — дослівно |
-| `* Path to the persistent store in your repo` | `store/catalog.rl` | ✅ файл у репо, **1 073 152 Б = 1.1 MB** (як у README), sha256 `b1c31335…` = стан підготовленої версії |
+| `* Path to the persistent store in your repo` | `store/catalog.rl` | ✅ файл у репо, **1 077 248 Б = 1.1 MB** (як у README), sha256 `21ec5770…` = поточна локальна версія |
 | `* Why did you choose this mode?` (textarea, 1–2 речення) | **див. текст нижче** | ✅ слова взято з секції README *«How it uses Relate» → «Why this mode»*, як і вимагає hint |
 | `* I confirm my repo is public and Relate is running in my code…` (чекбокс) | ✅ **ставити** | Твердження істинні: репо публічне ✓, Relate виконується в коді (`bin/relate`, `relate query`, `relate serve --mcp stdio`) ✓. Prompt-only entries не застосовуються |
 
 **Текст для `* Why did you choose this mode?` (2 речення):**
 
 ```
-One file is the whole database: judges can inspect it, commit it, move it, open it — no server and no directory to reconcile. The single 1.1 MB file carries the entire graph (1,667 nodes, 3,730 relationships), so the whole database travels with the repo.
+One file is the whole database: judges can inspect it, commit it, move it, open it — no server and no directory to reconcile. The single 1.1 MB file carries the entire graph (1,667 nodes, 3,735 relationships), so the whole database travels with the repo.
 ```
 
 *Чому саме так:* перше речення — дослівно з README (*«one file **is** the whole

@@ -1,6 +1,10 @@
 # Final verify — the committed state (step 46)
 
 Run: 28 November 2026.  Commit: da84af6.
+Historical snapshot: its query 02 section used the older category-only match
+and is not a marketplace rejection diagnosis. The current route-scoped query
+returns modeled contract matches only; see `queries/02_rejected_root_cause.cypher`
+and `docs/limitations.md`.
 Method: a fresh `git clone` of the committed state into a neutral path
 (0 dirty files afterwards), then the three gates a judge can run, plus the
 step-46 number audit. Local paths below are normalised to `.`.
@@ -42,7 +46,7 @@ Campaign    | IronTrail / brand awareness             | 4
 Campaign    | Kitchen / Viber                         | 4   
 Campaign    | PureGlow / brand awareness              | 4   
 Campaign    | Sandals / Email (SendPulse)             | 4   
--- 02 rejected root cause
+-- 02 historical category-only contract matches (not rejection diagnoses)
 listing  | sku     | category  | feed                   | missing_field
 ---------+---------+-----------+------------------------+--------------
 L-0028-1 | AU-1028 | Outdoor   | Google Merchant Center | gtin         

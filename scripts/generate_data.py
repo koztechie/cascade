@@ -129,6 +129,11 @@ def build_shared_entities(lines):
         lines.append(
             f"MERGE (:Feed {{name: {q(fname)}, platform: {q(platform)}}});"
         )
+        lines.append(
+            f"MATCH (f:Feed {{name: {q(fname)}}}) "
+            f"MATCH (m:Marketplace {{name: {q(platform)}}}) "
+            "CREATE (f)-[:PUBLISHES_TO]->(m);"
+        )
 
 
 def build_feed_mappings(lines, all_subs):

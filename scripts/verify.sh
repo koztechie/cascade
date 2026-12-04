@@ -53,9 +53,47 @@ if query_out 15 "FAIL 01: query errored" "$RELATE" query --database "$STORE" --r
   echo "$out" | grep -q 'Page'    || { echo "FAIL 01: no reachable Page";    fail=1; }
 fi
 
-echo "-- 02 rejected root cause"
+echo "-- 02 marketplace-scoped missing-field matches"
 if query_out 15 "FAIL 02: query errored" "$RELATE" query --database "$STORE" --read-only --param "sku=$SKU" --mode table < queries/02_rejected_root_cause.cypher; then
   echo "$out" | grep -q 'gtin' || { echo "FAIL 02: missing_field 'gtin' not found"; fail=1; }
+  echo "$out" | grep -q 'Google Shopping' || { echo "FAIL 02: Google Shopping feed route missing"; fail=1; }
+  echo "$out" | grep -q 'Facebook Shop' || { echo "FAIL 02: Facebook Shop feed route missing"; fail=1; }
+fi
+if ! contract_matches_json=$("$RELATE" query --database "$STORE" --read-only --mode json < queries/02_rejected_root_cause.cypher); then
+  echo "FAIL 02: JSON query errored"
+  fail=1
+elif ! CONTRACT_MATCHES_JSON="$contract_matches_json" ${PYTHON:-python3} - <<'PY'
+import json
+import os
+
+payload = json.loads(os.environ["CONTRACT_MATCHES_JSON"])
+rows = payload["data"] if isinstance(payload, dict) else payload
+expected = {
+    ("L-0346-0", "NO-1346", "Wearables", "Facebook Shop", "Meta Catalog", "gtin"),
+    ("L-0085-0", "PU-1085", "Audio", "Facebook Shop", "Meta Catalog", "gtin"),
+    ("L-0250-0", "PU-1250", "Audio", "Facebook Shop", "Meta Catalog", "gtin"),
+    ("L-0093-1", "VE-1093", "Wearables", "Facebook Shop", "Meta Catalog", "gtin"),
+    ("L-0499-0", "AU-1499", "Sneakers", "Google Shopping", "Google Merchant Center", "gtin"),
+    ("L-0081-0", "BR-1081", "Haircare", "Google Shopping", "Google Merchant Center", "gtin"),
+    ("L-0256-0", "NO-1256", "Audio", "Google Shopping", "Google Merchant Center", "gtin"),
+    ("L-0417-1", "OR-1417", "Fitness", "Google Shopping", "Google Merchant Center", "gtin"),
+}
+actual = {
+    (
+        row["listing"],
+        row["sku"],
+        row["category"],
+        row["marketplace"],
+        row["feed"],
+        row["missing_field"],
+    )
+    for row in rows
+}
+assert len(rows) == len(expected) and actual == expected
+PY
+then
+  echo "FAIL 02: modeled-match rows differ from the expected marketplace/feed set"
+  fail=1
 fi
 
 echo "-- 03 invisible inventory"
@@ -89,9 +127,15 @@ else
   grep -Fq '"isError": true' <<< "$mcp_out" || { echo "FAIL 05: write not refused"; fail=1; }
   grep -Fq '"name": "blast_radius"' <<< "$mcp_out" || { echo "FAIL 05: blast_radius missing from catalog"; fail=1; }
   grep -Fq '"name": "rejection_causes"' <<< "$mcp_out" || { echo "FAIL 05: rejection_causes missing from catalog"; fail=1; }
+  grep -Fq 'Legacy tool name retained for MCP compatibility' <<< "$mcp_out" || { echo "FAIL 05: rejection_causes compatibility note missing"; fail=1; }
   grep -Fq '"name": "remediation"' <<< "$mcp_out" || { echo "FAIL 05: remediation missing from catalog"; fail=1; }
   grep -Fq 'listings' <<< "$mcp_out" || { echo "FAIL 05: blast_radius call failed"; fail=1; }
-  grep -Fq 'missing_field' <<< "$mcp_out" || { echo "FAIL 05: rejection_causes call failed"; fail=1; }
+  grep -Fq 'modeled_matches' <<< "$mcp_out" || { echo "FAIL 05: rejection_causes call failed"; fail=1; }
+  grep -Fq 'no marketplace rejection diagnostics' <<< "$mcp_out" || { echo "FAIL 05: rejection tool lacks its diagnostic limitation"; fail=1; }
+  if grep -Fq '"causes":' <<< "$mcp_out"; then
+    echo "FAIL 05: rejection tool still exposes a misleading causes field"
+    fail=1
+  fi
   grep -Fq 'feed_risks_cleared' <<< "$mcp_out" || { echo "FAIL 05: remediation call failed"; fail=1; }
   # blast_radius numeric parity (P0.5): the SAME expected values must come
   # from the CLI path and from the MCP tool, so moving SQL (pass R3) cannot
@@ -262,7 +306,7 @@ if query_out 4 "FAIL 07: node count query errored" "$RELATE" query --database "$
   echo "$out" | grep -q '1667' || { echo "FAIL 07: node baseline drift (expected 1667)"; fail=1; }
 fi
 if query_out - "FAIL 07: relationship count query errored" "$RELATE" query --database "$STORE" --read-only --mode table <<< 'MATCH ()-[r]->() RETURN count(r) AS total_rels'; then
-  echo "$out" | grep -q '3730' || { echo "FAIL 07: relationship baseline drift (expected 3730)"; fail=1; }
+  echo "$out" | grep -q '3735' || { echo "FAIL 07: relationship baseline drift (expected 3735)"; fail=1; }
 fi
 if query_out - "FAIL 07: product count query errored" "$RELATE" query --database "$STORE" --read-only --mode table <<< 'MATCH (p:Product) RETURN count(p) AS products'; then
   echo "$out" | grep -q '600' || { echo "FAIL 07: product baseline drift (expected 600)"; fail=1; }

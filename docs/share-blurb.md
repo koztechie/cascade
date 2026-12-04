@@ -17,7 +17,7 @@ One Cypher query shows connected context; a separate report identifies modeled d
 ## 2. Готовий абзац для поширення (~80 слів)
 
 ```
-What is connected to a discontinued product? Query 01 shows the bounded neighbourhood; `make report` separately identifies modeled direct impacts. A path shows a connection, not a verdict. Cascade runs on Relate as one 1.1 MB file: 1,667 nodes, 3,730 relationships, no server, no signup. It includes an offline browser viewer, eleven self-grading gates (`make verify`) and five read-only MCP tools for agents. Demo, 1:30 → https://youtu.be/EuO9WT4_lPc · Code → https://github.com/koztechie/cascade
+What is connected to a discontinued product? Query 01 shows the bounded neighbourhood; `make report` separately identifies modeled direct impacts. A path shows a connection, not a verdict. Cascade runs on Relate as one 1.1 MB file: 1,667 nodes, 3,735 relationships, no server, no signup. It includes an offline browser viewer, eleven self-grading gates (`make verify`) and five read-only MCP tools for agents. Demo, 1:30 (submitted 27 November snapshot) → https://youtu.be/EuO9WT4_lPc · Code → https://github.com/koztechie/cascade
 ```
 
 ---
@@ -47,7 +47,7 @@ What is connected to a discontinued product? Query 01 shows the bounded neighbou
 
 | Твердження | Де перевірено |
 | --- | --- |
-| 1.1 MB · 1,667 nodes · 3,730 relationships | README, `make check-claims` ✓ |
+| 1.1 MB · 1,667 nodes · 3,735 relationships | README, `make check-claims` ✓ |
 | eleven gates · `== verify: OK ==` | `scripts/verify.sh` (11 маркерів), прогін 27.11 exit 0 |
 | five read-only MCP tools | `tools/list` живого сервера (`make check-claims`) |
 | Demo 1:30 | YouTube `EuO9WT4_lPc`, `duration=90` |

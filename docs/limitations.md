@@ -24,21 +24,21 @@ has to discover it the hard way.
   (clarity over exhaustiveness).
 - **No time travel.** The graph is current-state. Historical change log is not
   modeled.
-- **One planted disease, one generic check.** The store plants exactly one
-  required-field defect (missing `gtin`); the root-cause, early-warning and
-  remediation queries share one field-generic predicate
-  (`m.required AND p[m.target_field] IS NULL`) — correct for whichever field
-  the contract demands, demonstrated on the one the data has. Format
-  validation (invalid GTIN, currency, broken images) and marketplace-rule
-  checks are not modeled at all, and the schema carries no feed→marketplace
-  edge to verify that a feed matches the listing's marketplace — those belong
-  to the feed platform or to the next schema. Its visible consequence: the
-  remediation table has exactly one row — the report even titles it *the one
-  fix* — an honest rendering of the data, not a busy leaderboard. And
-  `feed_risks_cleared` counts product × feed-contract violations — the
-  rejection events a fix prevents — not saved sales: ranking sales would need
-  money the store does not hold, which is the named gap. We sort **feed
-  risk, not business risk**.
+- **One planted defect type, not a rejection diagnosis.** The store plants
+  missing `gtin` values; contract-match, early-warning and
+  remediation checks use the field-generic predicate
+  (`m.required AND p[m.target_field] IS NULL`). Query `02` now also requires
+  the listing's `PUBLISHED_ON` marketplace to be reached by that feed through
+  `PUBLISHES_TO`, and the feed mapping must apply to the product's category.
+  This removes cross-marketplace matches: in this synthetic store, 8 of 44
+  rejected listings match such a required-field contract. It remains a modeled
+  contract match, not a verified marketplace rejection reason; listings carry
+  no diagnostic reason property. The five feed→marketplace edges are synthetic
+  assignments, not live integrations. Format validation (invalid GTIN,
+  currency, broken images) and marketplace-side rules are not modeled. The
+  remediation table still has one row; `feed_risks_cleared` counts modeled
+  product × feed-contract risks, not saved sales. We sort **feed risk, not
+  business risk**.
 
 ## Product gaps (honest list)
 
@@ -130,7 +130,7 @@ ever disagree, the graph wins.
 ## Availability is not review state
 
 Fixing a field and getting re-approved are two different states. Filling the
-missing `gtin` clears the *risk pool* (query `05`/`07`), but listings that were
+missing `gtin` clears the *synthetic risk pool* (query `05`/`07`), but listings that were
 already rejected stay rejected until they are re-submitted — listing status and
 feed contract live independently, exactly like "a source is available again but
 the earlier review is still invalid". Cascade never silently promotes a fix
@@ -211,14 +211,14 @@ at10k or100k", the generator was pointed at a temp output (`CASCADE_OUT`),
 `PRODUCT_COUNT` was bumped transiently, and the same four queries ran
 in-process on the dev machine — one run per cell, order-of-magnitude figures:
 
-| products | nodes | neighbourhood | orphan | root cause | merge |
+| products | nodes | neighbourhood | orphan | contract match | merge |
 | --- | --- | --- | --- | --- | --- |
 | 600 | 1,667 | 547 ms | 44 ms | 17 ms | 8 ms |
 | 10,000 | 25,179 | **60.5 s** | 133 ms | 72 ms | 2 ms |
 | 100,000 | 250,459 | **>41 min (killed)** | 2.0 s | 1.5 s | 3 ms |
 
 - **The store scales linearly** — nodes per product stay flat (≈2.5).
-- **The fixed-shape queries stay cheap** — orphan, root cause and merge grow
+- **The fixed-shape queries stay cheap** — orphan, contract match and merge grow
   gently with the data.
 - **The variable-length walk is the wall.** Result rows grow near-linearly
   (476 → 5,346), but `MATCH …-[*1..4]-` enumerates **paths, not nodes**: work
@@ -274,13 +274,16 @@ verified HTTP responses or redirects. What a delisting does to an out-of-stock
 page, a page carrying alternatives, or a feed that auto-removes the SKU is
 post-change behavior: that needs the state builder, not a count.
 
-The same honesty applies to `02`: it finds **a required field the product
-lacks on a contract in its category**, not "the reason it was rejected".
-Listings carry no rejection-reason property, no feed joins a listing's
-platform, and in this store the correlation is perfect by construction —
-44 of 44 rejected listings lack `gtin`, planted by the generator, not
-discovered. On real data the honest answer is "a contract that would
-reject"; photo, price and policy causes stay in the content class of
+The same honesty applies to `02`: it finds a **modeled missing-field contract
+match on the listing's marketplace route**, not "the reason it was rejected".
+The query joins each listing's `PUBLISHED_ON` marketplace to the feed's
+`PUBLISHES_TO` destination, then checks a required mapping for the product's
+category. In this store, 8 of 44 rejected listings match: four Google Shopping
+listings to Google Merchant Center, and four Facebook Shop listings to Meta
+Catalog. Their missing `gtin` values are planted by the generator, not
+discovered as marketplace diagnostics. On real data, this is still a
+potentially relevant contract condition, not proof of an external rejection
+reason; photo, price and policy causes stay in the content class of
 `docs/scenarios.md`.
 
 ## What this demo does not prove

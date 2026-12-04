@@ -5,7 +5,7 @@ Eight scenes, 90.000 s total, hard cuts (a punchier rhythm than crossfades),
 an original score whose accents land on the reveals, and burned subtitles.
 
   1 question  10s   hook — first frame must be the question (step 27)
-  2 scale     13s   600 / 1,667 / 3,730 -> 476 query rows -> 1 file
+  2 scale     13s   600 / 1,667 / 3,735 -> 476 query rows -> 1 file
   3 viewer    17s   the connected neighbourhood, revealed by a real click
   4 sql       11s   ten tables vs one pattern
   5 agent     17s   live MCP exchange, read-only claim

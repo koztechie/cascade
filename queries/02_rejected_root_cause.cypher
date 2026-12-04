@@ -1,17 +1,20 @@
-// 02 — Modeled rejection condition
-// Which rejected listings lack a field required by their category's feed
-// contract? This synthetic store plants that condition (all 44 rejected
-// listings lack gtin). It has no rejection-reason property, so real-world
-// photo, price or policy causes are out of scope (docs/scenarios.md).
+// 02 — Modeled required-field contract matches, not rejection diagnoses
+// The filename is a legacy label; this query returns only model matches.
+// Which rejected listings lack a field required by a feed routed to the
+// listing's marketplace? Missing gtin is planted in synthetic data. The store
+// has no marketplace rejection diagnostics, so a match does not establish why
+// the marketplace rejected the listing. Other causes are out of scope.
 // Usage:
 //   relate query --database store/catalog.rl --mode table \
 //     < queries/02_rejected_root_cause.cypher
 MATCH (l:Listing {status: 'rejected'})-[:OFFERS]->(p:Product)-[:IN_CATEGORY]->(c:Category)
-MATCH (f:Feed)-[:HAS_MAPPING]->(m:Mapping)-[:APPLIES_TO]->(c)
+MATCH (l)-[:PUBLISHED_ON]->(mp:Marketplace)<-[:PUBLISHES_TO]-(f:Feed)
+MATCH (f)-[:HAS_MAPPING]->(m:Mapping)-[:APPLIES_TO]->(c)
 WHERE m.required AND p[m.target_field] IS NULL
 RETURN l.id AS listing,
        p.sku AS sku,
        c.name AS category,
+       mp.name AS marketplace,
        f.name AS feed,
        m.target_field AS missing_field
-ORDER BY feed, sku;
+ORDER BY marketplace, feed, sku, listing;

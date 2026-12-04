@@ -155,14 +155,15 @@ def _load_query(filename):
     return stmts[0]
 
 
-def tool_rejection_causes(conn, args):
-    """Return rejected listings with the modeled missing-required-field
-    condition from their category's feed contract. Runs queries/02."""
+def tool_rejection_matches(conn, args):
+    """Return model matches, not marketplace rejection diagnoses. Runs queries/02."""
     rows = conn.execute(_load_query("02_rejected_root_cause.cypher")).fetchall()
     return json.dumps({
-        "causes": rows,
-        "note": "modeled condition: the product lacks a field required by its "
-                "category's feed mapping",
+        "modeled_matches": rows,
+        "note": ("These rows match a synthetic required-field contract on a "
+                 "modeled marketplace route. The store has no marketplace "
+                 "rejection diagnostics, so they do not establish why a "
+                 "listing was rejected."),
     }, ensure_ascii=False, default=str)
 
 
@@ -230,12 +231,13 @@ TOOLS = {
     },
     "rejection_causes": {
         "description": (
-            "Identify the modeled missing-required-field condition for "
-            "rejected listings. Rows show the required field and category feed "
-            "mapping in the synthetic store; they do not establish a real-world "
-            "rejection reason."),
+            "Legacy tool name retained for MCP compatibility. Return rejected "
+            "listings that match a synthetic required-field contract on their "
+            "modeled marketplace route. This does not diagnose why a marketplace "
+            "rejected a listing: the store contains no marketplace rejection "
+            "diagnostics."),
         "inputSchema": {"type": "object", "properties": {}},
-        "fn": tool_rejection_causes,
+        "fn": tool_rejection_matches,
     },
     "remediation": {
         "description": (

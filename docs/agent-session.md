@@ -153,7 +153,14 @@ contract; the wider neighbourhood is context, not breakage."*
 
 **Human:** Why is this listing rejected?
 
-**Agent → `get_schema`** first (fresh), then `read_cypher` root cause (own query):
+> **Historical result and answer, superseded below:** this transcript used the
+> older category-only join. It could pair an Amazon listing with a Google
+> Merchant Center or Meta Catalog mapping. Neither those rows nor the former
+> “Cause: missing `gtin`” answer were evidence about the listing's marketplace
+> or the external rejection reason. The graph contained no marketplace
+> diagnostics; the missing field was only a modeled contract condition.
+
+**Agent → `get_schema`** first (fresh), then `read_cypher` contract match (own query):
 
 ```cypher
 MATCH (l:Listing {status: 'rejected'})-[:OFFERS]->(p:Product)-[:IN_CATEGORY]->(c:Category)
@@ -174,7 +181,7 @@ L-0123-0 | Amazon | PU-1123 | Audio     | Google Merchant Center | gtin
 ... (10+ rows, every one: missing_field = gtin)
 ```
 
-**Agent → `read_cypher` — the rejection path itself (own query):**
+**Agent → `read_cypher` — historical contract path (own query):**
 
 ```cypher
 MATCH path = (l:Listing {id: $id})-[:OFFERS]->(p:Product)-[:IN_CATEGORY]->(c:Category)
@@ -184,14 +191,15 @@ RETURN [n IN nodes(path) | labels(n)[0]] AS node_sequence,
 ```
 
 ```text
-[Listing, Product, Category, Mapping, Feed] | gtin     | true   ← the cause
+[Listing, Product, Category, Mapping, Feed] | gtin     | true   ← historical overclaim, not a diagnosis
 [Listing, Product, Category, Mapping, Feed] | material | false  ← excluded
 ```
 
-### Answer (agent)
+### Historical answer (agent; overclaim, superseded below)
 
-**Cause: missing `gtin`.** The product lacks a `gtin` that its category's feed
-contract marks as **required**.
+> **Incorrectly stated as a diagnosis:** “Cause: missing `gtin`.” The stored
+> path only showed a missing field beside a required mapping; it did not show
+> that the marketplace cited this field as the rejection reason.
 
 **Relationship and contract evidence (example `L-0012-0`, Amazon):**
 
@@ -203,10 +211,54 @@ contract marks as **required**.
   <-[:HAS_MAPPING]- (:Feed 'Google Merchant Center')
 ```
 
-**Trap handled:** the same traversal also matches a `material` mapping with
-`required: false`. The agent filters on `required = true` — only the mandatory
-`gtin` explains a rejection. This is the difference between an agent that
-understands the graph and one that returns the first row.
+**Historical filter behavior:** the same traversal also matches a `material`
+mapping with `required: false`, so the agent filters on `required = true`.
+That identifies a required-field contract match only; it does not establish
+that `gtin` caused the marketplace rejection. The graph has no marketplace
+diagnostic record.
+
+---
+
+### Feed-to-marketplace routing correction — 4 December 2026
+
+`Feed` now points to its synthetic destination with `PUBLISHES_TO`. Query `02`
+joins each rejected listing's `PUBLISHED_ON` marketplace to that destination,
+then checks only that feed's required mapping for the product category. For
+example, Amazon listing `L-0012-0` is no longer paired with Google Merchant
+Center; no matching feed route is modeled for Amazon.
+
+```cypher
+MATCH (l:Listing {status: 'rejected'})-[:OFFERS]->(p:Product)-[:IN_CATEGORY]->(c:Category)
+MATCH (l)-[:PUBLISHED_ON]->(mp:Marketplace)<-[:PUBLISHES_TO]-(f:Feed)
+MATCH (f)-[:HAS_MAPPING]->(m:Mapping)-[:APPLIES_TO]->(c)
+WHERE m.required AND p[m.target_field] IS NULL
+RETURN l.id AS listing, p.sku AS sku, c.name AS category,
+       mp.name AS marketplace, f.name AS feed,
+       m.target_field AS missing_field
+ORDER BY marketplace, feed, sku, listing
+```
+
+On the current synthetic data, the query returns eight modeled contract
+matches:
+
+```text
+listing  | sku     | category  | marketplace     | feed                   | missing_field
+---------+---------+-----------+-----------------+------------------------+--------------
+L-0346-0 | NO-1346 | Wearables | Facebook Shop   | Meta Catalog           | gtin
+L-0085-0 | PU-1085 | Audio     | Facebook Shop   | Meta Catalog           | gtin
+L-0250-0 | PU-1250 | Audio     | Facebook Shop   | Meta Catalog           | gtin
+L-0093-1 | VE-1093 | Wearables | Facebook Shop   | Meta Catalog           | gtin
+L-0499-0 | AU-1499 | Sneakers  | Google Shopping | Google Merchant Center | gtin
+L-0081-0 | BR-1081 | Haircare  | Google Shopping | Google Merchant Center | gtin
+L-0256-0 | NO-1256 | Audio     | Google Shopping | Google Merchant Center | gtin
+L-0417-1 | OR-1417 | Fitness   | Google Shopping | Google Merchant Center | gtin
+```
+
+This narrows the synthetic condition; it does not establish the marketplace's
+actual rejection reason. The store has no diagnostic reason property, and its
+missing `gtin` values are planted test data. To diagnose a real rejection,
+inspect the relevant marketplace's diagnostic record; Cascade does not contain
+or retrieve that evidence.
 
 ---
 

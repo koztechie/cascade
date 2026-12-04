@@ -1,6 +1,6 @@
 ---
 name: cascade
-description: Query the Cascade e-commerce change-impact graph (Relate by Neo4j). Use when asked what breaks if a product, price, brand or category changes; why a listing was rejected; which products risk rejection next; or what single fix clears the most risk.
+description: Query the Cascade e-commerce change-impact graph (Relate by Neo4j). Use when asked what changes may affect connected catalog objects, which rejected listings match a modeled required-field contract on their marketplace route, which products have a modeled missing-field risk at the next sync, or which fix clears the most modeled risk. Do not present a missing field as the actual marketplace rejection reason without marketplace diagnostics.
 ---
 
 # Cascade — change-impact graph
@@ -10,7 +10,7 @@ Single-file Relate store: `store/catalog.rl` (relative to the repository root).
 ## Tools (read-only MCP, server: `./bin/relate serve --mcp stdio --database store/catalog.rl --read-only`)
 
 1. `blast_radius(sku)` — modeled direct impacts + category machinery + bounded 4-hop neighbourhood, each layer labelled honestly.
-2. `rejection_causes` — the synthetic store's modeled missing-required-field condition.
+2. `rejection_causes` — legacy tool name; returns modeled missing-required-field contract matches, not diagnosed rejection causes.
 3. `remediation` — the one missing field that clears the most risk.
 4. `read_cypher` — generic read-only Cypher (200-row cap).
 5. `get_schema` — labels, properties, relationship patterns.
@@ -23,12 +23,13 @@ Single-file Relate store: `store/catalog.rl` (relative to the repository root).
 4. A path shows stored connectivity; it does not by itself prove downstream impact.
 5. Modeled direct impacts and the 4-hop neighbourhood are different things: the neighbourhood is context, not breakage.
 6. Interpret `impact_status` within the model: `CONFIRMED` is a model-rule match, `CONDITIONAL` depends on the named condition, `REVIEW` needs validation, `CONTEXT` is not an impact, and `UNKNOWN` is insufficient evidence—not proof of no impact. Product-page outcomes follow `lifecycle_policy`: `unpublish_on_discontinuation` is modeled as `CONFIRMED`, `retain_after_discontinuation` as `CONTEXT`, and a missing or unsupported policy as `REVIEW`; none verifies live HTTP behavior.
-7. One writer per store: never run `make store`, `make demo` or `make report` while an MCP server holds the file.
+7. For rejected listings, describe results as modeled contract matches only. Do not say a missing field caused an actual rejection without the marketplace's diagnostic record; this graph has none.
+8. One writer per store: never run `make store`, `make demo` or `make report` while an MCP server holds the file.
 
 ## Key patterns
 
 - Neighbourhood: `(p:Product {sku:$sku})-[*1..4]-(x)` returns reachable objects; reachability alone is not proof of breakage.
-- A rejection: `(:Listing {status:'rejected'})-[:OFFERS]->(:Product)-[:IN_CATEGORY]->(:Category)<-[:APPLIES_TO]-(:Mapping {required:true})<-[:HAS_MAPPING]-(:Feed)` where the product lacks the mapped property.
+- A modeled contract match: the rejected listing's `PUBLISHED_ON` marketplace must be reached by the feed through `PUBLISHES_TO`; that feed must map a required field for the product's category, and the product must lack that field. The synthetic store has no marketplace rejection diagnostics, so this match does not prove why the listing was rejected.
 - The fix: run `remediation` — filling `gtin` clears the risk pool, but already-rejected listings still need re-submission (availability ≠ review state).
 
 ## Verification

@@ -12,7 +12,7 @@
 
 **The report:** for `PU-1004`, the model classifies **2 live listings** as offline and classifies its linked product page as `CONTEXT`: the synthetic stored lifecycle policy retains it after discontinuation. The attached category feed is also context, not a proven contract violation. Each evidence record carries a model-scoped status, path, relationship types and entity identities; paths show stored connectivity, not downstream effects. `CONFIRMED` means the model rule matched—not external proof; `CONDITIONAL` depends on a named condition; `REVIEW` needs validation; `CONTEXT` is not an impact; `UNKNOWN` means insufficient evidence, not safety. The four-hop neighbourhood remains *context, not breakage*.
 
-**Why Relate:** the whole graph is one **1.1 MB** file (**1,667 nodes**, **3,730 relationships**) — no signup, standard Cypher, MCP for agents; queries make stored relationships inspectable, and `make report` separately computes modeled direct impacts.
+**Why Relate:** the whole graph is one **1.1 MB** file (**1,667 nodes**, **3,735 relationships**) — no signup, standard Cypher, MCP for agents; queries make stored relationships inspectable, and `make report` separately computes modeled direct impacts.
 
 **Limits:** synthetic data, no causality claims — [limitations](docs/limitations.md), [scenarios](docs/scenarios.md).
 
@@ -24,7 +24,7 @@
 
 **The change: discontinue `PU-1004`.** Seven questions, one Cypher statement each (swap `$sku` / `$from` / `$to`):
 
-Which objects are reachable within four hops · why a listing was rejected · what is invisible or unlinked · what a merge touches (an inventory, not a simulation) · which products get rejected next · promo standing as of `as_of` (pinned by the scripts) · the one fix that clears the most risk — seven one-statement files in `queries/`, swap `$sku` / `$from` / `$to`. The direct “what breaks?” verdict is computed separately by `make report`.
+Which objects are reachable within four hops · which rejected listings match a required-field contract on their modeled marketplace route · what is invisible or unlinked · what a merge touches (an inventory, not a simulation) · which products have a modeled missing-field risk at the next sync · promo standing as of `as_of` (pinned by the scripts) · the one fix that clears the most modeled risk — seven one-statement files in `queries/`, swap `$sku` / `$from` / `$to`. The direct “what breaks?” verdict is computed separately by `make report`.
 
 **Two layers.** `make report` gives the modeled direct-impact verdict; query `01` shows connected context within four hops. The row count is not an impact count.
 
@@ -32,7 +32,7 @@ For this example, query `01` returns **476 rows**. That is the query's result-ro
 
 **The walk-through, no Cypher:** open [`viewer.html`](viewer.html) → paste `make report`'s verdict into the ticket (markdown) → the tables show *why* → section 4: the **47 products** failing the **next feed sync** → section 7: backfill `gtin`, clearing **67 feed risks**.
 
-**In business words:** a **product** in a **category**, with **listings** on marketplaces; each **feed** demands fields (missing `gtin` → rejected); **rules/campaigns** point at categories; **pages** link products. Three audiences, one store: **agent** (five read-only MCP tools), **app** (`viewer.html` + `make report`), **person** (reads the sentence).
+**In business words:** a **product** in a **category**, with **listings** on marketplaces; a **feed** has a synthetic required-field contract (a missing `gtin` can match that contract, but does not prove why a marketplace rejected a listing); **rules/campaigns** point at categories; **pages** link products. Three audiences, one store: **agent** (five read-only MCP tools), **app** (`viewer.html` + `make report`), **person** (reads the sentence).
 
 **Honest edges:** findings are candidates for review, not verdicts; an empty blast radius is not proof of safety (query `03` prints what the graph is missing); the pattern is a known dependency graph — the domain adds what *counts* as a consequence, and missing depth (rule values, live page HTTP behavior, import) is named in [limitations](docs/limitations.md) and the [scenario matrix](docs/scenarios.md); none of the gallery's 96 entries works on catalog/feed operations (28 Nov 2026).
 
@@ -50,7 +50,7 @@ make verify                                          # == verify: OK ==
 
 The agent promise ships as committed files: [`.mcp.json`](.mcp.json), [`opencode.json`](opencode.json), [`.agents/skills/cascade/SKILL.md`](.agents/skills/cascade/SKILL.md) — **works with what you already use**: no new IDE, no new account.
 
-The MCP surface is **five read-only tools** over stdio via `./bin/relate`: `read_cypher`, `get_schema`, plus **`blast_radius(sku)`** (modeled direct impacts with matched evidence paths + separately labeled category context + the bounded 4-hop neighbourhood), **`rejection_causes`** (the synthetic store's modeled missing-required-field condition), **`remediation`** (the one fix, ranked by payoff):
+The MCP surface is **five read-only tools** over stdio via `./bin/relate`: `read_cypher`, `get_schema`, plus **`blast_radius(sku)`** (modeled direct impacts with matched evidence paths + separately labeled category context + the bounded 4-hop neighbourhood), **`rejection_causes`** (a legacy tool name; it returns modeled contract matches, not marketplace diagnoses), **`remediation`** (the one fix, ranked by modeled payoff):
 
 `./bin/relate serve --mcp stdio --database store/catalog.rl --read-only`
 
@@ -59,23 +59,23 @@ The MCP surface is **five read-only tools** over stdio via `./bin/relate`: `read
 ## How it uses Relate
 
 - **Mode:** single file (`store/catalog.rl`) — one file *is* the whole database; the interface is `relate query` on it.
-- **Portability:** the file carries the graph — **1,667 nodes and 3,730 relationships** in **1.1 MB**; nothing to stand up, nothing to sign up for.
-- **What the graph models:** `Product/Brand/Category/Supplier` — the catalog · `Listing/Marketplace/Feed/Mapping` — field contracts (`IN_CATEGORY`, `OFFERS`, `HAS_MAPPING`, `APPLIES_TO`) · `Rule/Campaign/Segment` — commercial machinery (`TARGETS`, `FILTERS_BY`) · `Page` — what the site shows (`FEATURES`, `COVERS`, `LINKS_TO`).
+- **Portability:** the file carries the graph — **1,667 nodes and 3,735 relationships** in **1.1 MB**; nothing to stand up, nothing to sign up for.
+- **What the graph models:** `Product/Brand/Category/Supplier` — the catalog · `Listing/Marketplace/Feed/Mapping` — field contracts and feed destinations (`IN_CATEGORY`, `OFFERS`, `PUBLISHED_ON`, `PUBLISHES_TO`, `HAS_MAPPING`, `APPLIES_TO`) · `Rule/Campaign/Segment` — commercial machinery (`TARGETS`, `FILTERS_BY`) · `Page` — what the site shows (`FEATURES`, `COVERS`, `LINKS_TO`).
 
-A path proves the link exists, not that the far end breaks: `03`/`05` report objects, `02` returns its proof path as columns (listing → product → category → mapping → feed), `01` returns the bounded neighbourhood with distances — **context, not breakage**, as the MCP tool labels it.
+A path proves the link exists, not that the far end breaks: `03`/`05` report objects, `02` returns a modeled missing-field contract match only when the listing's marketplace has a connected feed with a required mapping for that category, and `01` returns the bounded neighbourhood with distances — **context, not breakage**, as the MCP tool labels it. The synthetic store has no marketplace rejection diagnostics, so query `02` does not establish why any listing was rejected.
 
 ## The store in numbers
 
 | Metric | Value |
 | --- | --- |
 | Nodes | **1,667** — 600 products, 769 listings, 175 pages, 34 feed mappings, 38 rules/campaigns/segments, 51 catalog entities |
-| Relationships | **3,730** |
+| Relationships | **3,735** |
 | Store file | `store/catalog.rl` — **1.1 MB**, single file, committed |
 
 | Query | Rows | Median |
 | --- | --- | --- |
 | 01 neighbourhood | 476 | 206 ms |
-| 02 rejected root cause | 25 | 3.4 ms |
+| 02 marketplace-scoped contract matches | 8 | 7.1 ms |
 | 03 invisible inventory | 151 | 9.1 ms |
 | 04 merge impact inventory | 15 | 1.2 ms |
 
@@ -83,7 +83,7 @@ Timings from a 2013 AMD A4-4020 — the floor, not the ceiling; scaling measured
 
 ## Evidence and engineering proof
 
-Every number here comes from a run, not from typing. `make verify` — eleven gates over query outputs, MCP/CLI parity, baselines, injection safety, determinism — ends `== verify: OK ==`; `make golden` freezes outputs byte for byte; `check-claims` reconciles README against the live server (**1,667 · 3,730 · 600 products · 553** · gate and tool counts) and the engine pin ([`docs/versions.md`](docs/versions.md)); `check-committed` opens the committed store **before** any rebuild; CI asserts a clean tree.
+Every number here comes from a run, not from typing. `make verify` — eleven gates over query outputs, MCP/CLI parity, baselines, injection safety, determinism — ends `== verify: OK ==`; `make golden` freezes outputs byte for byte; `check-claims` reconciles README against the live server (**1,667 · 3,735 · 600 products · 553** · gate and tool counts) and the engine pin ([`docs/versions.md`](docs/versions.md)); `check-committed` opens the committed store **before** any rebuild; CI asserts a clean tree.
 
 ## When not to use Cascade
 
@@ -99,7 +99,7 @@ Every number here comes from a run, not from typing. `make verify` — eleven ga
 
 ## Where the data lives
 
-`store/catalog.rl` (committed store) · `data/load.cypher` (generated, seed 42) · `data/demo_params.json` (demo SKU and category pair). The dataset is **synthetic** — realistic structure, deliberate defects, no real business data (see [limitations](docs/limitations.md)) — and the generator ships here so every row can be audited. Defects are planted and asserted: missing `gtin` (`02`, `05`), orphans and invisible stock (`03`), overlapping price rules (`04`), an expired promo (`06`); negative control: the **553** products carrying `gtin` are never flagged — the 47 without it are the entire risk pool.
+`store/catalog.rl` (committed store) · `data/load.cypher` (generated, seed 42) · `data/demo_params.json` (demo SKU and category pair). The dataset is **synthetic** — realistic structure, deliberate defects, no real business data (see [limitations](docs/limitations.md)) — and the generator ships here so every row can be audited. Defects are planted and asserted: missing `gtin` values used by the contract-match and risk checks (`02`, `05`), orphans and invisible stock (`03`), overlapping price rules (`04`), an expired promo (`06`); negative control: the **553** products carrying `gtin` are never flagged — the 47 without it are the synthetic risk pool.
 
 ## Use this template, add your case
 

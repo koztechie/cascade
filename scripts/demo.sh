@@ -19,7 +19,7 @@ echo "### 01 — What is within four hops of $SKU?"
   < queries/01_neighbourhood.cypher
 
 echo
-echo "### 02 — Why are listings rejected? (root cause with proof)"
+echo "### 02 — Which rejected listings match a required-field contract on their marketplace route?"
 "$RELATE" query --database "$STORE" --read-only --mode table \
   < queries/02_rejected_root_cause.cypher
 

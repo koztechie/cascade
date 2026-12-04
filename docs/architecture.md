@@ -50,12 +50,12 @@ CORE RUNTIME
 
 DATA GENERATION
 └── scripts/generate_data.py   seed 42; the RNG stream is sacred
-    ├── data/load.cypher       1786 statements, byte-stable (verify gate 11
+    ├── data/load.cypher       1791 statements, byte-stable (verify gate 11
     │                          re-runs it under PYTHONHASHSEED=1)
     └── data/demo_params.json  demo SKU + merge pair (PU-1004, Sneakers→Boots)
 
 CANONICAL QUERIES — queries/01..07 (the contract)
-├── 01 neighbourhood         02 rejected root cause   03 invisible inventory
+├── 01 neighbourhood         02 marketplace-scoped match   03 invisible inventory
 ├── 04 merge counterfactual  05 rejection risk        06 active vs expired
 └── 07 remediation
     Consumers: verify.sh, report.sh, demo.sh, MCP tools (via _load_query),

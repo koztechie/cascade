@@ -14,14 +14,14 @@
 
 | Площина | Що висить | Наступна дія |
 | --- | --- | --- |
-| Devpost Story | Read-only fetch повернув повну Story та gallery. Tagline і caption #1 уже виправлені; кількісний абзац каже лише «1 page affected», caption #6 — «1 linked page affected» | Після push замінити лише кількісний абзац та caption #6; не дублювати tagline. Свіжий update #3 помилково каже, що lifecycle policy не змодельована |
-| Devpost updates | Публічна сторінка показує останнє виправлення 04.12 о 06:59 EST (update #3) | Після push опублікувати новий update **#4**; попередні updates не редагувати |
-| dev.to | Read-only сторінка показує UPD #1–#3; UPD #3 від 04.12 каже, що сторінка `REVIEW`, бо policy не змодельована | Після push додати окремий UPD **#4** наприкінці статті; у заголовку вказати фактичний час за Києвом |
-| YouTube | oEmbed підтвердив назву відео; description і субтитри не вдалося перевірити. Опублікований ролик не перезаливався | Якщо залишити старий ролик, після push за потреби оновити description і додати pinned comment; не перезавантажувати без окремого рішення |
-| GitHub | Публічний `main` усе ще має старий README (`1 page`, `1 feed contract`) і старий tagline | Нові зміни ще локальні; після погоджених commit/push повторно перевірити README, дані й CI |
+| Devpost Story | Read-only fetch 04.12 повернув повну Story; у ній лишилося «why is this listing rejected» без застереження про відсутність marketplace diagnostics | Не редагувати Story тихо; додати update **#4** із виправленням: це модельні contract matches, не діагноз. Перед публікацією звірити живу Story ще раз |
+| Devpost updates | Публічна сторінка показує update #3 від 04.12 як останній | Після push додати новий update **#4** про Feed→Marketplace та межу доказів; попередні updates не редагувати |
+| dev.to | Read-only сторінка показує UPD #1–#3; основний текст ще питає «why is this listing rejected» і називає `gtin` причиною | Після push додати виправлений UPD **#4** наприкінці статті. Час за Києвом заповнити при публікації |
+| YouTube | `yt-dlp` підтвердив title і description; опис застаріло каже, що lifecycle не змодельована. Відео — snapshot від 27.11 і не називає missing `gtin` доведеною причиною | Замінити description текстом нижче, додавши snapshot, lifecycle та межу діагностики; саме відео не перезаливати |
+| GitHub | Локальна зміна додає п'ять `PUBLISHES_TO` ребер і marketplace-scoped contract-match query | Після push перевірити публічний README, комітований store та CI; основні кількісні твердження в репо вже звірені локально |
 | X | Відома публікація від 28.11 не містить числа досяжних рядків | Не потребує змін для цього пункту |
 
-Жодних зовнішніх сторінок чи відео цією роботою не змінювали. Devpost, dev.to, GitHub README та YouTube oEmbed перевірено read-only; повний текст YouTube description і субтитри недоступні через ці інтерфейси. Готові тексти нижче — пропозиції для ручного застосування після push; перед змінами звірити живі поля ще раз.
+Жодних зовнішніх сторінок чи відео цією роботою не змінювали. Devpost і dev.to перевірено read-only через публічні сторінки; YouTube title/description отримано через `yt-dlp`. Готові тексти нижче — пропозиції для ручного застосування після push; перед змінами звірити живі поля ще раз.
 
 ---
 
@@ -122,7 +122,7 @@ caption першого gallery item уже був виправлений в ос
 
 ```
 01-question.png: The question: "We are discontinuing PU-1004 — what breaks?" The graph adds connected context; make report separately models direct impacts.
-02-scale.png: 600 products · 1,667 nodes · 3,730 relationships. Query 01 returns 476 four-hop neighbourhood rows — context, not a consequence count.
+02-scale.png: Submitted 27 November snapshot: 600 products · 1,667 nodes · 3,730 relationships. The current repository has 3,735 relationships. Query 01 returns 476 four-hop neighbourhood rows — context, not a consequence count.
 03-viewer.png: viewer.html after a real click: 130 nodes · 142 relationships. A path shows connectivity, not proof that a distant object will break.
 06-verdict.png: Within the model: 2 live listings CONFIRMED; linked page CONTEXT (retained by policy); feed mapping CONTEXT; no violation assessed.
 08-close.png: Graph context; modeled direct impacts in a separate report. github.com/koztechie/cascade · no signup · no server.
@@ -133,35 +133,33 @@ caption першого gallery item уже був виправлений в ос
 **Title:**
 
 ```
-Product-page lifecycle is now modeled explicitly
+Feed routing narrows matches—not rejection diagnoses
 ```
 
 **Body:**
 
 ```
-A follow-up correction to my 4 December update: page lifecycle was not modeled when that update was written. The synthetic catalog now stores a lifecycle policy on product pages. PU-1004's `retain_after_discontinuation` policy classifies its page as `CONTEXT`, not as a predicted shutdown. `unpublish_on_discontinuation` is `CONFIRMED` only within the model; a missing or unsupported policy remains `REVIEW`. These are synthetic policy classifications, not verified HTTP behavior. The two live listings remain `CONFIRMED` only under the model rule, and the attached feed mapping is `CONTEXT`; contract violations are not assessed. Updated implementation and limits: https://github.com/koztechie/cascade/blob/main/queries/parts/direct_evidence.cypher · https://github.com/koztechie/cascade/blob/main/docs/limitations.md
+I added explicit `Feed-[:PUBLISHES_TO]->Marketplace` links. Query `02` now follows each rejected listing's `PUBLISHED_ON` marketplace and checks only required mappings from feeds connected to that destination and the product's category. This removes cross-marketplace matches: in the synthetic store, 8 of 44 rejected listings match a required missing-`gtin` contract on their modeled route — 4 Google Shopping / Google Merchant Center and 4 Facebook Shop / Meta Catalog. The previous category-only join could pair an Amazon listing with Google Merchant Center; it no longer does. These are synthetic contract matches, not diagnosed rejection causes: the graph contains no marketplace diagnostic data, and a missing field alone does not establish why a listing was rejected. The actual reason must be checked in the relevant marketplace diagnostics. Separately, the graph now stores product-page lifecycle policies: PU-1004's `retain_after_discontinuation` page is `CONTEXT`, not a predicted shutdown; missing or unsupported policies need `REVIEW`. These are not verified HTTP outcomes. The current store has 1,667 nodes and 3,735 relationships. Updated query and limits: https://github.com/koztechie/cascade/blob/main/queries/02_rejected_root_cause.cypher · https://github.com/koztechie/cascade/blob/main/docs/limitations.md
 ```
 
 ### dev.to — додати UPD #4 в кінець статті
 
 ```
-**UPD #4 — 4 December 2026, __:__ (Kyiv):** A follow-up correction to UPD #3: page lifecycle was not modeled when that update was written. The synthetic catalog now stores a lifecycle policy on product pages. PU-1004's `retain_after_discontinuation` policy classifies its page as `CONTEXT`, not as a predicted shutdown. `unpublish_on_discontinuation` is `CONFIRMED` only within the model; a missing or unsupported policy remains `REVIEW`. These are synthetic policy classifications, not verified HTTP behavior. The two live listings remain `CONFIRMED` only under the model rule, and the attached feed mapping is `CONTEXT`; contract violations are not assessed. Updated implementation and limits: https://github.com/koztechie/cascade/blob/main/queries/parts/direct_evidence.cypher · https://github.com/koztechie/cascade/blob/main/docs/limitations.md
+**UPD #4 — 4 December 2026, __:__ (Kyiv):** Two linked corrections to my earlier model description. Product pages now carry a synthetic lifecycle policy: PU-1004's `retain_after_discontinuation` policy classifies its page as `CONTEXT`, not as a predicted shutdown; `unpublish_on_discontinuation` is `CONFIRMED` only within the model, while a missing or unsupported policy needs `REVIEW`. These are not verified HTTP outcomes. I also added explicit `Feed-[:PUBLISHES_TO]->Marketplace` links. Query `02` now follows each rejected listing's `PUBLISHED_ON` marketplace and checks only required mappings from feeds connected to that destination and the product's category. That removes cross-marketplace matches: in the synthetic store, 8 of 44 rejected listings match a required missing-`gtin` contract on their modeled route — 4 Google Shopping / Google Merchant Center and 4 Facebook Shop / Meta Catalog. These are synthetic contract matches, not diagnosed rejection causes: the graph contains no marketplace diagnostic data, and a missing field alone does not establish why a listing was rejected. The actual reason must be checked in the relevant marketplace diagnostics. The store now holds 1,667 nodes and 3,735 relationships. Updated query, generator and limitations: https://github.com/koztechie/cascade/blob/main/queries/02_rejected_root_cause.cypher · https://github.com/koztechie/cascade/blob/main/scripts/generate_data.py · https://github.com/koztechie/cascade/blob/main/docs/limitations.md
 ```
 
 ### YouTube — замінити опис, якщо відео не перезаливається
 
-**Proposed title:**
-
-```
-Cascade: connected context and modeled direct impacts
-```
+**Title:** keep the verified current title unchanged: `Cascade: connected context and modeled direct impacts`.
 
 **Description:**
 
 ```
 One Cypher query shows connected context; a separate report identifies modeled direct impacts.
 
-Cascade answers "what is connected to this product?" from a single deterministic file — no signup, no server. Query 01 returns 476 result rows for a bounded four-hop neighbourhood; that is not a count of consequences or a verified count of unique entities. For PU-1004, make report marks 2 live listings `CONFIRMED` only under its explicit model rule, not as verified marketplace outcomes; classifies the linked product page `CONTEXT` because its stored policy retains it after discontinuation; and shows the attached feed mapping as `CONTEXT`, not an assessed contract violation. A page with an unpublish policy is `CONFIRMED` within the model; missing or unsupported policies need `REVIEW`. `CONDITIONAL` depends on a named condition; `UNKNOWN` means insufficient evidence, not proof of safety. These model-scoped statuses describe evidence, not real-world certainty.
+This 90-second video records the submitted 27 November snapshot (1,667 nodes, 3,730 relationships). The current repository has 1,667 nodes and 3,735 relationships after follow-up model corrections. It now includes synthetic `Feed-[:PUBLISHES_TO]->Marketplace` links; query 02 matches a rejected listing only to required category mappings from feeds connected to that listing's marketplace. In this synthetic store, 8 of 44 rejected listings match that modeled condition (4 Google Shopping / Google Merchant Center; 4 Facebook Shop / Meta Catalog). These are not marketplace diagnoses: the graph contains no marketplace rejection diagnostics, and a missing `gtin` alone does not establish why a listing was rejected. Check the relevant marketplace diagnostics to establish an external reason.
+
+Query 01 returns 476 result rows for a bounded four-hop neighbourhood; that is not a count of consequences or a verified count of unique entities. In the current model, PU-1004's two live listings are `CONFIRMED` only under the model rule, and its page is `CONTEXT` because the stored lifecycle policy retains it after discontinuation. The attached feed mapping is `CONTEXT`, not an assessed contract violation. Model-scoped statuses describe evidence, not real-world certainty. Current implementation: https://github.com/koztechie/cascade
 
 Built for the Relate by Neo4j Hackathon.
 Repository: https://github.com/koztechie/cascade
@@ -183,7 +181,7 @@ AI disclosure: the narration voice is generated with Kokoro-82M (Apache 2.0), ru
 Якщо старий ролик лишається публічним, закріплений коментар до нього:
 
 ```
-Correction: the old video graphic's “475 consequences” wording was wrong. Query 01 returns 476 rows for a bounded four-hop neighbourhood; that is context, not a count of consequences or a verified count of unique entities. The old report also said the linked product page would be deadened without a lifecycle policy in the model and called an attached feed contract broken without assessing violations. The synthetic model now stores page lifecycle policies: PU-1004's `retain_after_discontinuation` policy means its page is `CONTEXT`, not a predicted shutdown; an unpublish policy is modeled separately, while missing or unsupported policies need `REVIEW`. The corrected report marks 2 live listings `CONFIRMED` only under its model rule, not as verified marketplace outcomes, and shows the attached feed mapping as `CONTEXT`, not an assessed violation. These statuses describe model evidence, not external certainty. Corrected breakdown: https://github.com/koztechie/cascade/blob/main/docs/limitations.md
+Correction: this 27 November video is a snapshot of the submitted store (1,667 nodes, 3,730 relationships); the current repository has 1,667 nodes and 3,735 relationships. The graphic's “475 consequences” wording was wrong: query 01 returns 476 rows for a bounded four-hop neighbourhood, not a consequence count or a verified count of unique entities. The report also described the linked product page as deadened and the attached feed contract as broken, neither of which was modeled. The current synthetic model stores page lifecycle policies: PU-1004's `retain_after_discontinuation` policy makes its page `CONTEXT`, not a predicted shutdown; missing or unsupported policies need `REVIEW`. The report marks 2 live listings `CONFIRMED` only under its model rule and the attached feed mapping as `CONTEXT`, not an assessed violation. A further correction adds synthetic `Feed-[:PUBLISHES_TO]->Marketplace` links. Query 02 now matches a rejected listing only to required category mappings from feeds connected to that listing's marketplace. In the synthetic store, 8 of 44 rejected listings match (4 Google Shopping / Google Merchant Center and 4 Facebook Shop / Meta Catalog). This narrows the modeled contract match; it does not diagnose the marketplace's actual rejection reason. The graph contains no marketplace diagnostics; a missing `gtin` alone is not proof of the reason. These statuses describe model evidence, not external certainty. Corrected query and limits: https://github.com/koztechie/cascade/blob/main/queries/02_rejected_root_cause.cypher · https://github.com/koztechie/cascade/blob/main/docs/limitations.md
 ```
 
 Сам відеофайл не можна замінити на YouTube без нового завантаження. Локально
