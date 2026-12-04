@@ -82,7 +82,9 @@ echo "##3. Attached feed contracts on its category (context; violation not model
 echo
 "$RELATE" query --database "$STORE" --read-only --param "sku=$SKU" --mode markdown < queries/parts/report_feed_contracts.cypher
 echo
-echo "##4. Rejection risk pool (will fail the next feed sync)"
+echo "##4. Modeled next-sync missing-field risk (active/pending products only)"
+echo
+echo "_Synthetic status-based scope; actual feed-sync eligibility and schedules are not modeled._"
 echo
 "$RELATE" query --database "$STORE" --read-only --mode markdown < queries/05_rejection_risk.cypher
 echo
@@ -95,7 +97,7 @@ echo "##6. Merge impact: what merging \`${FROM}\` into \`${TO}\` touches"
 echo
 "$RELATE" query --database "$STORE" --read-only --param "from=$FROM" --param "to=$TO" --mode markdown < queries/04_merge_conflicts.cypher
 echo
-echo "##7. Remediation: the one fix that clears the risk"
+echo "##7. Remediation: the one fix that clears the most modeled matches"
 echo
 "$RELATE" query --database "$STORE" --read-only --mode markdown < queries/07_remediation.cypher
 echo

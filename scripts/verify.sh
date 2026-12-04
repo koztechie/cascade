@@ -137,6 +137,23 @@ else
     fail=1
   fi
   grep -Fq 'feed_risks_cleared' <<< "$mcp_out" || { echo "FAIL 05: remediation call failed"; fail=1; }
+  if ! MCP_OUT="$mcp_out" ${PYTHON:-python3} - <<'PY'
+import json
+import os
+
+messages = [json.loads(line) for line in os.environ["MCP_OUT"].splitlines()
+            if line.strip()]
+response = next(message for message in messages if message.get("id") == 7)
+payload = json.loads(response["result"]["content"][0]["text"])
+row = payload["fix"][0]
+assert row["products_to_fix"] == 41
+assert row["feed_risks_cleared"] == 59
+assert "actual feed-sync eligibility and schedules are not modeled" in payload["note"].lower()
+PY
+  then
+    echo "FAIL 05: MCP remediation scope or counts are incorrect"
+    fail=1
+  fi
   # blast_radius numeric parity (P0.5): the SAME expected values must come
   # from the CLI path and from the MCP tool, so moving SQL (pass R3) cannot
   # silently change them. Update these values together with the baseline in
@@ -295,10 +312,28 @@ CYPHER
   echo "MCP handshake, reads, blast_radius tool, write refusal and CLI/MCP parity checked"
 fi
 
-echo "-- 06 rejection risk (proactive, before the marketplace says no)"
+echo "-- 06 modeled next-sync missing-field risk (active/pending scope)"
 if query_out 12 "FAIL 06: query errored" "$RELATE" query --database "$STORE" --read-only --mode table < queries/05_rejection_risk.cypher; then
   echo "$out" | grep -q 'gtin'   || { echo "FAIL 06: no gtin-risk rows"; fail=1; }
   echo "$out" | grep -q 'active' || { echo "FAIL 06: no active products at risk"; fail=1; }
+fi
+if ! risk_json=$("$RELATE" query --database "$STORE" --read-only --mode json < queries/05_rejection_risk.cypher); then
+  echo "FAIL 06: JSON query errored"
+  fail=1
+elif ! RISK_JSON="$risk_json" ${PYTHON:-python3} - <<'PY'
+import json
+import os
+
+payload = json.loads(os.environ["RISK_JSON"])
+rows = payload["data"] if isinstance(payload, dict) else payload
+assert len(rows) == 59
+assert len({row["sku"] for row in rows}) == 41
+assert {row["status"] for row in rows} == {"active", "pending"}
+assert all(row["missing_field"] == "gtin" for row in rows)
+PY
+then
+  echo "FAIL 06: expected 41 active/pending products and 59 modeled product/feed matches"
+  fail=1
 fi
 
 echo "-- 07 baseline counts (self-grading against the README numbers)"
@@ -323,9 +358,27 @@ if query_out 8 "FAIL 08: query errored" "$RELATE" query --database "$STORE" --re
   echo "$out" | grep -q 'expired' || { echo "FAIL 08: no expired promo row"; fail=1; }
 fi
 
-echo "-- 09 remediation (which one fix clears the most risk)"
+echo "-- 09 remediation (modeled active/pending product/feed matches)"
 if query_out 6 "FAIL 09: query errored" "$RELATE" query --database "$STORE" --read-only --mode table < queries/07_remediation.cypher; then
   echo "$out" | grep -q 'gtin' || { echo "FAIL 09: gtin remediation row missing"; fail=1; }
+fi
+if ! remediation_json=$("$RELATE" query --database "$STORE" --read-only --mode json < queries/07_remediation.cypher); then
+  echo "FAIL 09: JSON query errored"
+  fail=1
+elif ! REMEDIATION_JSON="$remediation_json" ${PYTHON:-python3} - <<'PY'
+import json
+import os
+
+payload = json.loads(os.environ["REMEDIATION_JSON"])
+rows = payload["data"] if isinstance(payload, dict) else payload
+assert len(rows) == 1
+assert rows[0]["missing_field"] == "gtin"
+assert rows[0]["products_to_fix"] == 41
+assert rows[0]["feed_risks_cleared"] == 59
+PY
+then
+  echo "FAIL 09: remediation counts differ from modeled risk-set counts"
+  fail=1
 fi
 
 echo "-- 10 parameter safety (injection-like sku must return nothing)"

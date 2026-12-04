@@ -11,7 +11,8 @@ Single-file Relate store: `store/catalog.rl` (relative to the repository root).
 
 1. `blast_radius(sku)` — modeled direct impacts + category machinery + bounded 4-hop neighbourhood, each layer labelled honestly.
 2. `rejection_causes` — legacy tool name; returns modeled missing-required-field contract matches, not diagnosed rejection causes.
-3. `remediation` — the one missing field that clears the most risk.
+3. `remediation` — the one missing field that clears the most modeled
+   product/feed matches in the synthetic status-based risk set.
 4. `read_cypher` — generic read-only Cypher (200-row cap).
 5. `get_schema` — labels, properties, relationship patterns.
 
@@ -24,13 +25,18 @@ Single-file Relate store: `store/catalog.rl` (relative to the repository root).
 5. Modeled direct impacts and the 4-hop neighbourhood are different things: the neighbourhood is context, not breakage.
 6. Interpret `impact_status` within the model: `CONFIRMED` is a model-rule match, `CONDITIONAL` depends on the named condition, `REVIEW` needs validation, `CONTEXT` is not an impact, and `UNKNOWN` is insufficient evidence—not proof of no impact. Product-page outcomes follow `lifecycle_policy`: `unpublish_on_discontinuation` is modeled as `CONFIRMED`, `retain_after_discontinuation` as `CONTEXT`, and a missing or unsupported policy as `REVIEW`; none verifies live HTTP behavior.
 7. For rejected listings, describe results as modeled contract matches only. Do not say a missing field caused an actual rejection without the marketplace's diagnostic record; this graph has none.
-8. One writer per store: never run `make store`, `make demo` or `make report` while an MCP server holds the file.
+8. Queries `05` and `07` retain `active`/`pending` products and exclude
+   `discontinued` products fully delisted by the generator. Actual feed-sync
+   schedules and per-product eligibility are not modeled.
+9. One writer per store: never run `make store`, `make demo` or `make report` while an MCP server holds the file.
 
 ## Key patterns
 
 - Neighbourhood: `(p:Product {sku:$sku})-[*1..4]-(x)` returns reachable objects; reachability alone is not proof of breakage.
 - A modeled contract match: the rejected listing's `PUBLISHED_ON` marketplace must be reached by the feed through `PUBLISHES_TO`; that feed must map a required field for the product's category, and the product must lack that field. The synthetic store has no marketplace rejection diagnostics, so this match does not prove why the listing was rejected.
-- The fix: run `remediation` — filling `gtin` clears the risk pool, but already-rejected listings still need re-submission (availability ≠ review state).
+- The fix: run `remediation` — filling `gtin` clears modeled product/feed
+  matches in the synthetic active/pending set, but already-rejected listings
+  still need re-submission (availability ≠ review state).
 
 ## Verification
 

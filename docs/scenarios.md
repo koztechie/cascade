@@ -35,9 +35,14 @@ queries.
 
 ## The line this draws
 
-- **Answered (structural/model class):** what is connected, what the synthetic
-  contract predicts at the next sync, what must be re-pointed, what is
-  invisible — findings grounded in stored relationships and explicit rules.
+- **Answered (structural/model class):** what is connected, what missing-field
+  contracts match in the synthetic status-based risk set, what must be
+  re-pointed, what is invisible — findings grounded in stored relationships
+  and explicit rules.
+- **Next-sync scope:** queries `05` and `07` retain `active`/`pending` products
+  and exclude `discontinued` products because the generator fully delists
+  them. This is a synthetic status-based scope, not a modeled feed schedule or
+  per-product eligibility signal.
 - **Not a rejection diagnosis:** a rejected status plus a missing required field
   is a model match, not proof that the field caused the marketplace rejection.
   The actual reason requires the marketplace's own diagnostics, which this

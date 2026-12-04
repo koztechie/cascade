@@ -168,13 +168,18 @@ def tool_rejection_matches(conn, args):
 
 
 def tool_remediation(conn, args):
-    """Which single missing field, once filled, clears the most rejection
-    risk: products to fix and feed risks cleared. Runs queries/07."""
+    """Rank modeled product/feed contract matches for active/pending products.
+
+    Actual feed-sync eligibility and schedules are not represented. Runs
+    queries/07.
+    """
     rows = conn.execute(_load_query("07_remediation.cypher")).fetchall()
     return json.dumps({
         "fix": rows,
-        "note": "fill the missing field on the listed products to clear the "
-                "risk pool; existing rejected listings still need re-submission",
+        "note": ("Counts are modeled product/feed contract matches for active "
+                 "and pending products; discontinued products are excluded. "
+                 "Actual feed-sync eligibility and schedules are not modeled. "
+                 "Existing rejected listings still need re-submission."),
     }, ensure_ascii=False, default=str)
 
 
@@ -241,9 +246,11 @@ TOOLS = {
     },
     "remediation": {
         "description": (
-            "Which single missing field, once filled, clears the most "
-            "rejection risk: products to fix and feed risks cleared, ranked "
-            "by payoff. Existing rejected listings still need re-submission."),
+            "Which single missing field clears the most modeled product/feed "
+            "contract matches among active and pending products. Discontinued "
+            "products are excluded; actual feed-sync eligibility and schedules "
+            "are not modeled. Existing rejected listings still need "
+            "re-submission."),
         "inputSchema": {"type": "object", "properties": {}},
         "fn": tool_remediation,
     },

@@ -30,15 +30,20 @@ has to discover it the hard way.
   (`m.required AND p[m.target_field] IS NULL`). Query `02` now also requires
   the listing's `PUBLISHED_ON` marketplace to be reached by that feed through
   `PUBLISHES_TO`, and the feed mapping must apply to the product's category.
+  Queries `05` and `07` retain `active`/`pending` products and exclude
+  `discontinued` products, which the generator fully delists. This is a
+  synthetic status-based risk set: actual feed-sync schedules and per-product
+  eligibility are not modeled.
   This removes cross-marketplace matches: in this synthetic store, 8 of 44
   rejected listings match such a required-field contract. It remains a modeled
   contract match, not a verified marketplace rejection reason; listings carry
   no diagnostic reason property. The five feed→marketplace edges are synthetic
   assignments, not live integrations. Format validation (invalid GTIN,
   currency, broken images) and marketplace-side rules are not modeled. The
-  remediation table still has one row; `feed_risks_cleared` counts modeled
-  product × feed-contract risks, not saved sales. We sort **feed risk, not
-  business risk**.
+  remediation table still has one row; its 41 products and 59
+  `feed_risks_cleared` are modeled product × feed-contract matches, not
+  scheduled syncs, guaranteed rejections, or saved sales. We sort **feed risk,
+  not business risk**.
 
 ## Product gaps (honest list)
 

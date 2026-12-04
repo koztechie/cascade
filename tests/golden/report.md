@@ -310,7 +310,9 @@ _Below: the bounded 4-hop neighbourhood — context, not a breakage verdict. Mod
 | --- | --- | --- |
 | Google Merchant Center | gtin | True |
 
-##4. Rejection risk pool (will fail the next feed sync)
+##4. Modeled next-sync missing-field risk (active/pending products only)
+
+_Synthetic status-based scope; actual feed-sync eligibility and schedules are not modeled._
 
 | sku | status | category | feed | missing_field |
 | --- | --- | --- | --- | --- |
@@ -368,14 +370,6 @@ _Below: the bounded 4-hop neighbourhood — context, not a breakage verdict. Mod
 | VE-1131 | active | Skincare | Google Merchant Center | gtin |
 | VE-1221 | active | Sandals | Google Merchant Center | gtin |
 | VE-1229 | active | Outdoor | Google Merchant Center | gtin |
-| BL-1219 | discontinued | Fitness | Google Merchant Center | gtin |
-| IR-1582 | discontinued | Storage | Google Merchant Center | gtin |
-| NO-1177 | discontinued | Skincare | Meta Catalog | gtin |
-| NO-1177 | discontinued | Skincare | Google Merchant Center | gtin |
-| NO-1275 | discontinued | Outdoor | Google Merchant Center | gtin |
-| PU-1306 | discontinued | Skincare | Meta Catalog | gtin |
-| PU-1306 | discontinued | Skincare | Google Merchant Center | gtin |
-| SU-1400 | discontinued | Outdoor | Google Merchant Center | gtin |
 | BR-1170 | pending | Outdoor | Google Merchant Center | gtin |
 | BR-1580 | pending | Storage | Google Merchant Center | gtin |
 | NO-1284 | pending | Fitness | Google Merchant Center | gtin |
@@ -410,11 +404,11 @@ _Below: the bounded 4-hop neighbourhood — context, not a breakage verdict. Mod
 | page | /c/sneakers | Sneakers |
 | page | /c/boots | Boots |
 
-##7. Remediation: the one fix that clears the risk
+##7. Remediation: the one fix that clears the most modeled matches
 
 | missing_field | products_to_fix | feed_risks_cleared |
 | --- | --- | --- |
-| gtin | 47 | 67 |
+| gtin | 41 | 59 |
 
 ---
 _End of report. Run `make demo` for the interactive version or open `viewer.html` for the graph._

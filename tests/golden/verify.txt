@@ -62,19 +62,19 @@ page         | /c/sneakers                  | Sneakers
 page         | /c/boots                     | Boots   
 -- 05 MCP surface (read-only agent access)
 MCP handshake, reads, blast_radius tool, write refusal and CLI/MCP parity checked
--- 06 rejection risk (proactive, before the marketplace says no)
-sku     | status       | category  | feed                   | missing_field
---------+--------------+-----------+------------------------+--------------
-AU-1028 | active       | Outdoor   | Google Merchant Center | gtin         
-AU-1152 | active       | Kitchen   | Google Merchant Center | gtin         
-AU-1499 | active       | Sneakers  | Google Merchant Center | gtin         
-BL-1092 | active       | Boots     | Google Merchant Center | gtin         
-BL-1436 | active       | Outdoor   | Google Merchant Center | gtin         
-BR-1081 | active       | Haircare  | Meta Catalog           | gtin         
-BR-1081 | active       | Haircare  | Google Merchant Center | gtin         
-BR-1117 | active       | Boots     | Google Merchant Center | gtin         
-BR-1343 | active       | Audio     | Meta Catalog           | gtin         
-BR-1343 | active       | Audio     | Google Merchant Center | gtin         
+-- 06 modeled next-sync missing-field risk (active/pending scope)
+sku     | status  | category  | feed                   | missing_field
+--------+---------+-----------+------------------------+--------------
+AU-1028 | active  | Outdoor   | Google Merchant Center | gtin         
+AU-1152 | active  | Kitchen   | Google Merchant Center | gtin         
+AU-1499 | active  | Sneakers  | Google Merchant Center | gtin         
+BL-1092 | active  | Boots     | Google Merchant Center | gtin         
+BL-1436 | active  | Outdoor   | Google Merchant Center | gtin         
+BR-1081 | active  | Haircare  | Meta Catalog           | gtin         
+BR-1081 | active  | Haircare  | Google Merchant Center | gtin         
+BR-1117 | active  | Boots     | Google Merchant Center | gtin         
+BR-1343 | active  | Audio     | Meta Catalog           | gtin         
+BR-1343 | active  | Audio     | Google Merchant Center | gtin         
 -- 07 baseline counts (self-grading against the README numbers)
 total_nodes
 -----------
@@ -86,10 +86,10 @@ promo                      | category | valid_until | status
 Audio winter promo -15%    | Audio    | 2026-12-15  | active 
 Sneakers winter promo -15% | Sneakers | 2026-12-31  | active 
 Skincare winter promo -15% | Skincare | 2026-10-31  | expired
--- 09 remediation (which one fix clears the most risk)
+-- 09 remediation (modeled active/pending product/feed matches)
 missing_field | products_to_fix | feed_risks_cleared
 --------------+-----------------+-------------------
-gtin          | 47              | 67                
+gtin          | 41              | 59                
 -- 10 parameter safety (injection-like sku must return nothing)
 (ok)
    OK: injection-like parameter returned no rows

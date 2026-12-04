@@ -24,13 +24,13 @@
 
 **The change: discontinue `PU-1004`.** Seven questions, one Cypher statement each (swap `$sku` / `$from` / `$to`):
 
-Which objects are reachable within four hops · which rejected listings match a required-field contract on their modeled marketplace route · what is invisible or unlinked · what a merge touches (an inventory, not a simulation) · which products have a modeled missing-field risk at the next sync · promo standing as of `as_of` (pinned by the scripts) · the one fix that clears the most modeled risk — seven one-statement files in `queries/`, swap `$sku` / `$from` / `$to`. The direct “what breaks?” verdict is computed separately by `make report`.
+Which objects are reachable within four hops · which rejected listings match a required-field contract on their modeled marketplace route · what is invisible or unlinked · what a merge touches (an inventory, not a simulation) · which active/pending products have a modeled missing-field risk in the synthetic next-sync set · promo standing as of `as_of` (pinned by the scripts) · the one fix that clears the most modeled risk — seven one-statement files in `queries/`, swap `$sku` / `$from` / `$to`. The direct “what breaks?” verdict is computed separately by `make report`.
 
 **Two layers.** `make report` gives the modeled direct-impact verdict; query `01` shows connected context within four hops. The row count is not an impact count.
 
 For this example, query `01` returns **476 rows**. That is the query's result-row count, not a verified count of unique nodes or consequences.
 
-**The walk-through, no Cypher:** open [`viewer.html`](viewer.html) → paste `make report`'s verdict into the ticket (markdown) → the tables show *why* → section 4: the **47 products** failing the **next feed sync** → section 7: backfill `gtin`, clearing **67 feed risks**.
+**The walk-through, no Cypher:** open [`viewer.html`](viewer.html) → paste `make report`'s verdict into the ticket (markdown) → the tables show *why* → section 4: **41 active/pending products** with modeled missing-field risk (**59 product × feed matches**; actual sync eligibility is not modeled) → section 7: backfill `gtin`, clearing those **59 modeled matches**.
 
 **In business words:** a **product** in a **category**, with **listings** on marketplaces; a **feed** has a synthetic required-field contract (a missing `gtin` can match that contract, but does not prove why a marketplace rejected a listing); **rules/campaigns** point at categories; **pages** link products. Three audiences, one store: **agent** (five read-only MCP tools), **app** (`viewer.html` + `make report`), **person** (reads the sentence).
 
@@ -99,7 +99,7 @@ Every number here comes from a run, not from typing. `make verify` — eleven ga
 
 ## Where the data lives
 
-`store/catalog.rl` (committed store) · `data/load.cypher` (generated, seed 42) · `data/demo_params.json` (demo SKU and category pair). The dataset is **synthetic** — realistic structure, deliberate defects, no real business data (see [limitations](docs/limitations.md)) — and the generator ships here so every row can be audited. Defects are planted and asserted: missing `gtin` values used by the contract-match and risk checks (`02`, `05`), orphans and invisible stock (`03`), overlapping price rules (`04`), an expired promo (`06`); negative control: the **553** products carrying `gtin` are never flagged — the 47 without it are the synthetic risk pool.
+`store/catalog.rl` (committed store) · `data/load.cypher` (generated, seed 42) · `data/demo_params.json` (demo SKU and category pair). The dataset is **synthetic** — realistic structure, deliberate defects, no real business data (see [limitations](docs/limitations.md)) — and the generator ships here so every row can be audited. Defects are planted and asserted: 47 products lack `gtin`; the generator marks 6 of them discontinued and fully delists them, so queries `05`/`07` exclude those and retain 41 active/pending products with missing-field contract matches (59 product × feed matches). This status-based set is not an actual feed-sync schedule or eligibility signal. The 553 products carrying `gtin` remain the negative control; orphans and invisible stock (`03`), overlapping price rules (`04`), and an expired promo (`06`) are also planted.
 
 ## Use this template, add your case
 

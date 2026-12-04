@@ -34,7 +34,7 @@ echo "### 04 — What does merging $FROM into $TO touch?"
   < queries/04_merge_conflicts.cypher
 
 echo
-echo "### 05 — What will the marketplace reject next? (proactive, before it says no)"
+echo "### 05 — Which active/pending products have modeled next-sync missing-field risk?"
 "$RELATE" query --database "$STORE" --read-only --mode table \
   < queries/05_rejection_risk.cypher
 
@@ -45,7 +45,7 @@ echo "### 06 — Which promos are active vs expired as of $AS_OF?"
   --param "as_of=\"$AS_OF\"" < queries/06_active_vs_expired.cypher
 
 echo
-echo "### 07 — Which single fix clears the most rejection risk?"
+echo "### 07 — Which single fix clears the most modeled product/feed matches?"
 "$RELATE" query --database "$STORE" --read-only --mode table \
   < queries/07_remediation.cypher
 

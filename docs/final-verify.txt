@@ -4,7 +4,10 @@ Run: 28 November 2026.  Commit: da84af6.
 Historical snapshot: its query 02 section used the older category-only match
 and is not a marketplace rejection diagnosis. The current route-scoped query
 returns modeled contract matches only; see `queries/02_rejected_root_cause.cypher`
-and `docs/limitations.md`.
+and `docs/limitations.md`. This snapshot also predates the status filter in
+queries 05/07; its 47-product/67-match risk totals are historical. Current
+`make verify` asserts 41 active/pending products and 59 modeled product/feed
+matches, while actual feed-sync eligibility remains unmodeled.
 Method: a fresh `git clone` of the committed state into a neutral path
 (0 dirty files afterwards), then the three gates a judge can run, plus the
 step-46 number audit. Local paths below are normalised to `.`.
