@@ -1,6 +1,6 @@
 ---
 name: cascade
-description: Query the Cascade e-commerce change-impact graph (Relate by Neo4j). Use when asked what changes may affect connected catalog objects, which rejected listings match a modeled required-field contract on their marketplace route, which products have a modeled missing-field risk at the next sync, or which fix clears the most modeled risk. Do not present a missing field as the actual marketplace rejection reason without marketplace diagnostics.
+description: Query the Cascade e-commerce change-impact graph (Relate by Neo4j). Use when asked what changes may affect connected catalog objects, which rejected listings match a modeled required-field contract on their marketplace route, which products have a modeled missing-field risk at the next sync, or which field backfill would clear the most modeled contract violations. Do not present a missing field as the actual marketplace rejection reason or claim that a remediation prevents rejections; the graph has no marketplace diagnostics or sync simulation.
 ---
 
 # Cascade — change-impact graph
@@ -11,8 +11,9 @@ Single-file Relate store: `store/catalog.rl` (relative to the repository root).
 
 1. `blast_radius(sku)` — modeled direct impacts + category machinery + bounded 4-hop neighbourhood, each layer labelled honestly.
 2. `rejection_causes` — legacy tool name; returns modeled missing-required-field contract matches, not diagnosed rejection causes.
-3. `remediation` — the one missing field that clears the most modeled
-   product/feed matches in the synthetic status-based risk set.
+3. `remediation` — ranks modeled required-field contract violations that a
+   backfill would clear in the synthetic status-based set. It changes no data
+   and does not predict or prevent marketplace rejections.
 4. `read_cypher` — generic read-only Cypher (200-row cap).
 5. `get_schema` — labels, properties, relationship patterns.
 
@@ -34,9 +35,10 @@ Single-file Relate store: `store/catalog.rl` (relative to the repository root).
 
 - Neighbourhood: `(p:Product {sku:$sku})-[*1..4]-(x)` returns reachable objects; reachability alone is not proof of breakage.
 - A modeled contract match: the rejected listing's `PUBLISHED_ON` marketplace must be reached by the feed through `PUBLISHES_TO`; that feed must map a required field for the product's category, and the product must lack that field. The synthetic store has no marketplace rejection diagnostics, so this match does not prove why the listing was rejected.
-- The fix: run `remediation` — filling `gtin` clears modeled product/feed
-  matches in the synthetic active/pending set, but already-rejected listings
-  still need re-submission (availability ≠ review state).
+- The fix: run `remediation` — a `gtin` backfill would clear the matched
+  product/feed contract violations in the synthetic active/pending set. This
+  ranks current matches; it does not simulate the backfill, predict or prevent
+  rejections, or re-submit already-rejected listings.
 
 ## Verification
 

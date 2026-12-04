@@ -738,7 +738,7 @@ Audio winter promo -15%    | Audio    | 2026-12-15  | active
 Sneakers winter promo -15% | Sneakers | 2026-12-31  | active 
 Skincare winter promo -15% | Skincare | 2026-10-31  | expired
 
-### 07 — Which single fix clears the most matches under synthetic required-field contracts?
-missing_field | products_to_fix | feed_risks_cleared
---------------+-----------------+-------------------
-gtin          | 41              | 59                
+### 07 — Which field backfill would clear the most modeled contract violations?
+missing_field | products_to_fix | modeled_contract_violations_cleared
+--------------+-----------------+------------------------------------
+gtin          | 41              | 59                                 

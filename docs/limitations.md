@@ -45,10 +45,13 @@ has to discover it the hard way.
   no diagnostic reason property. The five feed→marketplace edges are synthetic
   assignments, not live integrations. Format validation (invalid GTIN,
   currency, broken images) and marketplace-side rules are not modeled. The
-  remediation table still has one row; its 41 products and 59
-  `feed_risks_cleared` are modeled product × feed-contract matches, not
-  scheduled syncs, guaranteed rejections, or saved sales. We sort **feed risk,
-  not business risk**.
+  remediation table still has one row: 41 products match at least one missing
+  required `gtin` mapping, and `modeled_contract_violations_cleared` counts 59
+  current product × feed-mapping matches with a missing required field. A
+  backfill would clear those violations under the synthetic contracts; the
+  query does not change data or simulate a sync, and the count is not a
+  prediction of prevented rejections or saved sales. We rank **modeled
+  contract violations, not rejection probability or business risk**.
 
 ## Product gaps (honest list)
 
@@ -96,8 +99,9 @@ write-mode MCP for proposing changes, and vector retrieval for
 money, criticality or probability is deliberately not promised**: it needs
 data the store does not hold — revenue per channel, failure history — and a
 score without data would be an invented edge, the one thing this project
-refuses to make. The report answers what touches what, what breaks at the next
-sync and which single fix clears the most; the manager still brings the GMV.
+refuses to make. The report answers what touches what, what the synthetic
+next-sync risk set contains, and which field backfill would clear the most
+modeled contract violations; the manager still brings the GMV.
 An explicit numbered runbook on top of the verdict is the cheapest next step.
 Likewise, query `04` is a merge **impact inventory**, not a simulation: it
 lists what must be re-pointed after the merge, not what the merged state would

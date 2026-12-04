@@ -24,13 +24,13 @@
 
 **The change: discontinue `PU-1004`.** Seven questions, one Cypher statement each (swap `$sku` / `$from` / `$to`):
 
-Which objects are reachable within four hops · which rejected listings match a required-field contract on their modeled marketplace route · what is invisible or unlinked · what a merge touches (an inventory, not a simulation) · which active/pending products have a modeled missing-field risk in the synthetic next-sync set · promo standing as of `as_of` (pinned by the scripts) · the one fix that clears the most modeled risk — seven one-statement files in `queries/`, swap `$sku` / `$from` / `$to`. The direct “what breaks?” verdict is computed separately by `make report`.
+Which objects are reachable within four hops · which rejected listings match a required-field contract on their modeled marketplace route · what is invisible or unlinked · what a merge touches (an inventory, not a simulation) · which active/pending products have a modeled missing-field risk in the synthetic next-sync set · promo standing as of `as_of` (pinned by the scripts) · which field backfill would clear the most modeled contract violations — seven one-statement files in `queries/`, swap `$sku` / `$from` / `$to`. The direct “what breaks?” verdict is computed separately by `make report`.
 
 **Two layers.** `make report` gives the modeled direct-impact verdict; query `01` shows connected context within four hops. The row count is not an impact count.
 
 For this example, query `01` returns **476 rows**. That is the query's result-row count, not a verified count of unique nodes or consequences.
 
-**The walk-through, no Cypher:** open [`viewer.html`](viewer.html) → paste `make report`'s verdict into the ticket (markdown) → the tables show *why* → section 4: **41 active/pending products** with modeled missing-field risk (**59 product × feed matches**; actual sync eligibility is not modeled) → section 7: backfill `gtin`, clearing those **59 modeled matches**.
+**The walk-through, no Cypher:** open [`viewer.html`](viewer.html) → paste `make report`'s verdict into the ticket (markdown) → the tables show *why* → section 4: **41 active/pending products** with a missing `gtin` under synthetic feed contracts (**59 product × feed-mapping violations**; actual sync eligibility is not modeled) → section 7: a `gtin` backfill would clear those **59 modeled contract violations**. This ranks current model matches; it does not predict or prevent marketplace rejections.
 
 **In business words:** a **product** in a **category**, with **listings** on marketplaces; a **feed** has a synthetic required-field contract (any `gtin` `required` flag is a demo fixture, not a statement of live marketplace rules; product/category GTIN eligibility exceptions are not modeled; a match does not prove why a listing was rejected); **rules/campaigns** point at categories; **pages** link products. Three audiences, one store: **agent** (five read-only MCP tools), **app** (`viewer.html` + `make report`), **person** (reads the sentence).
 
@@ -50,7 +50,7 @@ make verify                                          # == verify: OK ==
 
 The agent promise ships as committed files: [`.mcp.json`](.mcp.json), [`opencode.json`](opencode.json), [`.agents/skills/cascade/SKILL.md`](.agents/skills/cascade/SKILL.md) — **works with what you already use**: no new IDE, no new account.
 
-The MCP surface is **five read-only tools** over stdio via `./bin/relate`: `read_cypher`, `get_schema`, plus **`blast_radius(sku)`** (modeled direct impacts with matched evidence paths + separately labeled category context + the bounded 4-hop neighbourhood), **`rejection_causes`** (a legacy tool name; it returns modeled contract matches, not marketplace diagnoses), **`remediation`** (the one fix, ranked by modeled payoff):
+The MCP surface is **five read-only tools** over stdio via `./bin/relate`: `read_cypher`, `get_schema`, plus **`blast_radius(sku)`** (modeled direct impacts with matched evidence paths + separately labeled category context + the bounded 4-hop neighbourhood), **`rejection_causes`** (a legacy tool name; it returns modeled contract matches, not marketplace diagnoses), **`remediation`** (ranks modeled contract violations a field backfill would clear; it does not claim to predict or prevent marketplace rejections):
 
 `./bin/relate serve --mcp stdio --database store/catalog.rl --read-only`
 

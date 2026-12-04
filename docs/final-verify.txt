@@ -6,8 +6,10 @@ and is not a marketplace rejection diagnosis. The current route-scoped query
 returns modeled contract matches only; see `queries/02_rejected_root_cause.cypher`
 and `docs/limitations.md`. This snapshot also predates the status filter in
 queries 05/07; its 47-product/67-match risk totals are historical. Current
-`make verify` asserts 41 active/pending products and 59 modeled product/feed
-matches, while actual feed-sync eligibility remains unmodeled.
+`make verify` asserts 41 active/pending products and 59 modeled
+product/feed-mapping contract violations a backfill would clear under the
+synthetic rules; it does not simulate a sync or predict or prevent rejections.
+The historical output below retains the former `feed_risks_cleared` label.
 Method: a fresh `git clone` of the committed state into a neutral path
 (0 dirty files afterwards), then the three gates a judge can run, plus the
 step-46 number audit. Local paths below are normalised to `.`.

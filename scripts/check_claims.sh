@@ -86,8 +86,16 @@ need_in scripts/demo.sh "synthetic required-field contract" \
   "demo labels required-field mappings as synthetic"
 need_in scripts/report.sh "live GTIN eligibility" \
   "report discloses that live GTIN conditions are not modeled"
-need_in scripts/report.sh "synthetic required-field mappings" \
+need_in scripts/report.sh "under synthetic contracts" \
   "report labels remediation counts as synthetic contract matches"
+need_in scripts/report.sh "does not predict or prevent marketplace rejections" \
+  "report avoids promising prevented marketplace rejections"
+need_in queries/07_remediation.cypher "modeled_contract_violations_cleared" \
+  "remediation counts modeled contract violations cleared by a backfill"
+need_not_in queries/07_remediation.cypher "feed_risks_cleared" \
+  "remediation does not label contract violations as feed-risk reductions"
+need_in scripts/relate_lib/tools.py "claim that it will prevent marketplace rejections" \
+  "MCP remediation does not promise avoided rejections"
 need_in scripts/relate_lib/tools.py '"modeled_matches": rows' \
   "the rejection tool returns model matches rather than causes"
 need_in scripts/relate_lib/tools.py "no marketplace " \

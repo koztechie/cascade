@@ -45,7 +45,7 @@ echo "### 06 — Which promos are active vs expired as of $AS_OF?"
   --param "as_of=\"$AS_OF\"" < queries/06_active_vs_expired.cypher
 
 echo
-echo "### 07 — Which single fix clears the most matches under synthetic required-field contracts?"
+echo "### 07 — Which field backfill would clear the most modeled contract violations?"
 "$RELATE" query --database "$STORE" --read-only --mode table \
   < queries/07_remediation.cypher
 

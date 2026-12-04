@@ -136,7 +136,7 @@ else
     echo "FAIL 05: rejection tool still exposes a misleading causes field"
     fail=1
   fi
-  grep -Fq 'feed_risks_cleared' <<< "$mcp_out" || { echo "FAIL 05: remediation call failed"; fail=1; }
+  grep -Fq 'modeled_contract_violations_cleared' <<< "$mcp_out" || { echo "FAIL 05: remediation count missing"; fail=1; }
   if ! MCP_OUT="$mcp_out" ${PYTHON:-python3} - <<'PY'
 import json
 import os
@@ -147,8 +147,11 @@ response = next(message for message in messages if message.get("id") == 7)
 payload = json.loads(response["result"]["content"][0]["text"])
 row = payload["fix"][0]
 assert row["products_to_fix"] == 41
-assert row["feed_risks_cleared"] == 59
+assert row["modeled_contract_violations_cleared"] == 59
 assert "synthetic required-field mappings" in payload["note"].lower()
+assert "would clear" in payload["note"].lower()
+assert "does not change data" in payload["note"].lower()
+assert "no claim about predicted or prevented marketplace rejections" in payload["note"].lower()
 assert "actual feed-sync eligibility and schedules are not modeled" in payload["note"].lower()
 PY
   then
@@ -359,7 +362,7 @@ if query_out 8 "FAIL 08: query errored" "$RELATE" query --database "$STORE" --re
   echo "$out" | grep -q 'expired' || { echo "FAIL 08: no expired promo row"; fail=1; }
 fi
 
-echo "-- 09 remediation (modeled active/pending product/feed matches)"
+echo "-- 09 remediation (modeled active/pending contract violations a field backfill would clear)"
 if query_out 6 "FAIL 09: query errored" "$RELATE" query --database "$STORE" --read-only --mode table < queries/07_remediation.cypher; then
   echo "$out" | grep -q 'gtin' || { echo "FAIL 09: gtin remediation row missing"; fail=1; }
 fi
@@ -375,7 +378,7 @@ rows = payload["data"] if isinstance(payload, dict) else payload
 assert len(rows) == 1
 assert rows[0]["missing_field"] == "gtin"
 assert rows[0]["products_to_fix"] == 41
-assert rows[0]["feed_risks_cleared"] == 59
+assert rows[0]["modeled_contract_violations_cleared"] == 59
 PY
 then
   echo "FAIL 09: remediation counts differ from modeled risk-set counts"

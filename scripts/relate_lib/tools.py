@@ -168,19 +168,24 @@ def tool_rejection_matches(conn, args):
 
 
 def tool_remediation(conn, args):
-    """Rank modeled product/feed contract matches for active/pending products.
+    """Rank modeled contract violations a field backfill would clear.
 
-    Actual feed-sync eligibility and schedules are not represented. Runs
-    queries/07.
+    The query ranks current matches only; it does not change data or claim that
+    a backfill prevents rejections. Actual feed-sync eligibility and schedules
+    are not represented. Runs queries/07.
     """
     rows = conn.execute(_load_query("07_remediation.cypher")).fetchall()
     return json.dumps({
         "fix": rows,
-        "note": ("Counts are modeled product/feed matches under synthetic "
-                 "required-field mappings for active and pending products; "
-                 "discontinued products are excluded. "
-                 "Actual feed-sync eligibility and schedules are not modeled. "
-                 "Existing rejected listings still need re-submission."),
+        "note": ("Counts are modeled missing-required-field product/feed-mapping "
+                 "contract violations that a backfill of the named field would "
+                 "clear under synthetic required-field mappings. The query ranks "
+                 "current matches only. It does not change data or simulate a "
+                 "sync, and makes no claim about predicted or prevented "
+                 "marketplace rejections. It covers "
+                 "active and pending products; discontinued products are "
+                 "excluded. Actual feed-sync eligibility and schedules are not "
+                 "modeled. Existing rejected listings still need re-submission."),
     }, ensure_ascii=False, default=str)
 
 
@@ -247,11 +252,14 @@ TOOLS = {
     },
     "remediation": {
         "description": (
-            "Which single missing field clears the most modeled product/feed "
-            "matches under synthetic required-field mappings among active and "
-            "pending products. Discontinued products are excluded; actual "
-            "feed-sync eligibility and schedules are not modeled. Existing "
-            "rejected listings still need re-submission."),
+            "Which missing field's backfill would clear the most modeled "
+            "missing-required-field product/feed-mapping contract violations "
+            "under synthetic mappings among active and pending products. This "
+            "ranks current matches only; it does not simulate a backfill or "
+            "claim that it will prevent marketplace rejections. "
+            "Discontinued products are "
+            "excluded; actual feed-sync eligibility and schedules are not "
+            "modeled. Existing rejected listings still need re-submission."),
         "inputSchema": {"type": "object", "properties": {}},
         "fn": tool_remediation,
     },

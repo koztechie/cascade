@@ -404,11 +404,11 @@ _Synthetic status-based scope under demo field contracts; live GTIN eligibility,
 | page | /c/sneakers | Sneakers |
 | page | /c/boots | Boots |
 
-##7. Remediation: the one fix that clears the most modeled matches
+##7. Remediation: modeled contract violations a field backfill would clear
 
-_Counts are matches under synthetic required-field mappings, not predicted or prevented marketplace rejections._
+_Counts are current missing-field matches under synthetic contracts; a backfill would clear these model violations. The query changes no data and does not predict or prevent marketplace rejections._
 
-| missing_field | products_to_fix | feed_risks_cleared |
+| missing_field | products_to_fix | modeled_contract_violations_cleared |
 | --- | --- | --- |
 | gtin | 41 | 59 |
 

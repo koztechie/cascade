@@ -97,9 +97,9 @@ echo "##6. Merge impact: what merging \`${FROM}\` into \`${TO}\` touches"
 echo
 "$RELATE" query --database "$STORE" --read-only --param "from=$FROM" --param "to=$TO" --mode markdown < queries/04_merge_conflicts.cypher
 echo
-echo "##7. Remediation: the one fix that clears the most modeled matches"
+echo "##7. Remediation: modeled contract violations a field backfill would clear"
 echo
-echo "_Counts are matches under synthetic required-field mappings, not predicted or prevented marketplace rejections._"
+echo "_Counts are current missing-field matches under synthetic contracts; a backfill would clear these model violations. The query changes no data and does not predict or prevent marketplace rejections._"
 echo
 "$RELATE" query --database "$STORE" --read-only --mode markdown < queries/07_remediation.cypher
 echo

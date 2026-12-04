@@ -86,10 +86,10 @@ promo                      | category | valid_until | status
 Audio winter promo -15%    | Audio    | 2026-12-15  | active 
 Sneakers winter promo -15% | Sneakers | 2026-12-31  | active 
 Skincare winter promo -15% | Skincare | 2026-10-31  | expired
--- 09 remediation (modeled active/pending product/feed matches)
-missing_field | products_to_fix | feed_risks_cleared
---------------+-----------------+-------------------
-gtin          | 41              | 59                
+-- 09 remediation (modeled active/pending contract violations a field backfill would clear)
+missing_field | products_to_fix | modeled_contract_violations_cleared
+--------------+-----------------+------------------------------------
+gtin          | 41              | 59                                 
 -- 10 parameter safety (injection-like sku must return nothing)
 (ok)
    OK: injection-like parameter returned no rows
