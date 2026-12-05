@@ -40,9 +40,10 @@ echo "### 05 — Which active/pending products match synthetic field contracts i
 
 echo
 AS_OF="${AS_OF:-2026-12-09}"
-echo "### 06 — Which promos are active vs expired as of $AS_OF?"
+echo "### 06 — Which promos are unknown, future, active or expired as of $AS_OF?"
 "$RELATE" query --database "$STORE" --read-only --mode table \
-  --param "as_of=\"$AS_OF\"" < queries/06_active_vs_expired.cypher
+  --param "as_of=\"$AS_OF\"" < queries/06_active_vs_expired.cypher \
+  | sed 's/[[:space:]]*$//'
 
 echo
 echo "### 07 — Which field backfill would clear the most modeled contract violations?"

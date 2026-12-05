@@ -56,7 +56,7 @@ DATA GENERATION
 
 CANONICAL QUERIES — queries/01..07 (the contract)
 ├── 01 neighbourhood         02 marketplace-scoped match   03 invisible inventory
-├── 04 merge impact inventory  05 rejection risk      06 active vs expired
+├── 04 merge impact inventory  05 rejection risk      06 promo standing
 └── 07 remediation
     Consumers: verify.sh, report.sh, demo.sh, MCP tools (via _load_query),
     README. Anything that answers a user question belongs HERE.

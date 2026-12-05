@@ -365,10 +365,79 @@ if query_out - "FAIL 07: control count query errored" "$RELATE" query --database
 fi
 
 AS_OF="${AS_OF:-2026-12-09}"
-echo "-- 08 temporal standing (promo active vs expired as of $AS_OF)"
-if query_out 8 "FAIL 08: query errored" "$RELATE" query --database "$STORE" --read-only --mode table --param "as_of=\"$AS_OF\"" < queries/06_active_vs_expired.cypher; then
-  echo "$out" | grep -q 'active'   || { echo "FAIL 08: no active promo row"; fail=1; }
-  echo "$out" | grep -q 'expired' || { echo "FAIL 08: no expired promo row"; fail=1; }
+echo "-- 08 temporal standing (unknown/future/active/expired as of $AS_OF)"
+if ! promo_table=$("$RELATE" query --database "$STORE" --read-only \
+    --mode table --param "as_of=\"$AS_OF\"" \
+    < queries/06_active_vs_expired.cypher); then
+  echo "FAIL 08: query errored"
+  fail=1
+else
+  printf '%s\n' "$promo_table" | sed 's/[[:space:]]*$//'
+fi
+promo_query() {
+  local date="$1"
+  "$RELATE" query --database "$STORE" --read-only --mode json \
+    --param "as_of=\"$date\"" < queries/06_active_vs_expired.cypher
+}
+if ! promo_default_json=$(promo_query 2026-12-09) ||
+   ! promo_start_json=$(promo_query 2026-12-01) ||
+   ! promo_end_json=$(promo_query 2026-12-31) ||
+   ! promo_after_end_json=$(promo_query 2027-01-01) ||
+   ! promo_null_asof_json=$("$RELATE" query --database "$STORE" --read-only \
+     --mode json --param as_of=null < queries/06_active_vs_expired.cypher); then
+  echo "FAIL 08: temporal status query errored for a pinned boundary date"
+  fail=1
+elif ! PROMO_DEFAULT_JSON="$promo_default_json" \
+    PROMO_START_JSON="$promo_start_json" \
+    PROMO_END_JSON="$promo_end_json" \
+    PROMO_AFTER_END_JSON="$promo_after_end_json" \
+    PROMO_NULL_ASOF_JSON="$promo_null_asof_json" \
+    ${PYTHON:-python3} - <<'PY'
+import json
+import os
+
+
+def statuses(name):
+    rows = json.loads(os.environ[name])
+    assert len(rows) == 3
+    assert all("active_from" in row and "active_until" in row for row in rows)
+    by_category = {row["category"]: row for row in rows}
+    assert set(by_category) == {"Audio", "Skincare", "Sneakers"}
+    assert by_category["Skincare"]["active_from"] is None
+    return {row["category"]: row["status"] for row in rows}
+
+
+assert statuses("PROMO_DEFAULT_JSON") == {
+    "Audio": "expired",
+    "Skincare": "unknown",
+    "Sneakers": "future",
+}
+assert statuses("PROMO_START_JSON") == {
+    "Audio": "active",
+    "Skincare": "unknown",
+    "Sneakers": "future",
+}
+assert statuses("PROMO_END_JSON") == {
+    "Audio": "expired",
+    "Skincare": "unknown",
+    "Sneakers": "active",
+}
+assert statuses("PROMO_AFTER_END_JSON") == {
+    "Audio": "expired",
+    "Skincare": "unknown",
+    "Sneakers": "expired",
+}
+assert statuses("PROMO_NULL_ASOF_JSON") == {
+    "Audio": "unknown",
+    "Skincare": "unknown",
+    "Sneakers": "unknown",
+}
+PY
+then
+  echo "FAIL 08: promo states or inclusive date boundaries are incorrect"
+  fail=1
+else
+  echo "   OK: four states, explicit-null handling and inclusive date boundaries"
 fi
 
 echo "-- 09 remediation (modeled active/pending contract violations a field backfill would clear)"

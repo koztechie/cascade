@@ -731,12 +731,12 @@ NO-1284 | pending | Fitness   | Google Merchant Center | gtin
 PU-1070 | pending | Haircare  | Meta Catalog           | gtin         
 PU-1070 | pending | Haircare  | Google Merchant Center | gtin         
 
-### 06 — Which promos are active vs expired as of 2026-12-09?
-promo                      | category | valid_until | status 
----------------------------+----------+-------------+--------
-Audio winter promo -15%    | Audio    | 2026-12-15  | active 
-Sneakers winter promo -15% | Sneakers | 2026-12-31  | active 
-Skincare winter promo -15% | Skincare | 2026-10-31  | expired
+### 06 — Which promos are unknown, future, active or expired as of 2026-12-09?
+promo                      | category | active_from | active_until | status
+---------------------------+----------+-------------+--------------+--------
+Audio winter promo -15%    | Audio    | 2026-12-01  | 2026-12-05   | expired
+Sneakers winter promo -15% | Sneakers | 2026-12-10  | 2026-12-31   | future
+Skincare winter promo -15% | Skincare |             | 2026-10-31   | unknown
 
 ### 07 — Which field backfill would clear the most modeled contract violations?
 missing_field | products_to_fix | modeled_contract_violations_cleared

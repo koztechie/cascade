@@ -80,12 +80,13 @@ total_nodes
 -----------
 1667       
    negative control: 553 products with gtin are never flagged
--- 08 temporal standing (promo active vs expired as of 2026-12-09)
-promo                      | category | valid_until | status 
----------------------------+----------+-------------+--------
-Audio winter promo -15%    | Audio    | 2026-12-15  | active 
-Sneakers winter promo -15% | Sneakers | 2026-12-31  | active 
-Skincare winter promo -15% | Skincare | 2026-10-31  | expired
+-- 08 temporal standing (unknown/future/active/expired as of 2026-12-09)
+promo                      | category | active_from | active_until | status
+---------------------------+----------+-------------+--------------+--------
+Audio winter promo -15%    | Audio    | 2026-12-01  | 2026-12-05   | expired
+Sneakers winter promo -15% | Sneakers | 2026-12-10  | 2026-12-31   | future
+Skincare winter promo -15% | Skincare |             | 2026-10-31   | unknown
+   OK: four states, explicit-null handling and inclusive date boundaries
 -- 09 remediation (modeled active/pending contract violations a field backfill would clear)
 missing_field | products_to_fix | modeled_contract_violations_cleared
 --------------+-----------------+------------------------------------

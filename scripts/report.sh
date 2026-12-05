@@ -128,7 +128,7 @@ echo
 "$RELATE" query --database "$STORE" --read-only --mode markdown < queries/05_rejection_risk.cypher
 echo
 AS_OF="${AS_OF:-2026-12-09}"
-echo "##5. Promo standing as of$AS_OF (active vs expired)"
+echo "##5. Promo standing as of $AS_OF (unknown, future, active, expired)"
 echo
 "$RELATE" query --database "$STORE" --read-only --mode markdown --param "as_of=\"$AS_OF\"" < queries/06_active_vs_expired.cypher
 echo

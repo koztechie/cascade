@@ -84,12 +84,17 @@ has to discover it the hard way.
   the cap bounds the answer, not the work, and `row_count` stays exact on
   purpose (the CLI/MCP parity gate reads it). A bounded two-phase fetch
   belongs with real stores — i.e., with the importer.
-- **Promos carry an end date only.** `active_from` is null on every rule, so
-  "not started" is not a state the graph can report — a generator gap, not a
-  query that ignored a column. History stays out under "No time travel". The
-  as-of date itself is a parameter now (`--param as_of=…` / `AS_OF=…`), and
-  only the test callers pin it: determinism lives in the harness, not in a
-  crippled query.
+- **Promo standing is date-bounded, not historical.** Query `06` compares
+  inclusive ISO-date bounds: `future` when `as_of < active_from`, `active`
+  when `active_from <= as_of <= active_until`, and `expired` when
+  `as_of > active_until`. Missing bounds, an explicit null `as_of`, or an
+  inverted window is `unknown`; it is never guessed to be active. The
+  `as_of` parameter is required (omitting it is a query error). One synthetic
+  promo intentionally lacks `active_from` to exercise the unknown-bound case.
+  History stays out under "No time travel". `as_of` remains a parameter
+  (`--param as_of=…` / `AS_OF=…`); test callers pin it so results are
+  deterministic. Bounds and non-null `as_of` values must be valid ISO dates;
+  malformed date strings fail the query.
 
 ## What would come next
 

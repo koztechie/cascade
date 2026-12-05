@@ -24,7 +24,7 @@
 
 **The change: discontinue `PU-1004`.** Seven questions, one Cypher statement each (swap `$sku` / `$from` / `$to`):
 
-Which objects are reachable within four hops · which rejected listings match a required-field contract on their modeled marketplace route · what is invisible or unlinked · what a merge touches (an inventory, not a simulation) · which active/pending products have a modeled missing-field risk in the synthetic next-sync set · promo standing as of `as_of` (pinned by the scripts) · which field backfill would clear the most modeled contract violations — seven one-statement files in `queries/`, swap `$sku` / `$from` / `$to`. The direct “what breaks?” verdict is computed separately by `make report`.
+Which objects are reachable within four hops · which rejected listings match a required-field contract on their modeled marketplace route · what is invisible or unlinked · what a merge touches (an inventory, not a simulation) · which active/pending products have a modeled missing-field risk in the synthetic next-sync set · promo standing (`unknown`, `future`, `active`, or `expired`) on an explicit `as_of` date · which field backfill would clear the most modeled contract violations — seven one-statement files in `queries/`, swap `$sku` / `$from` / `$to`. The direct “what breaks?” verdict is computed separately by `make report`.
 
 **Two layers.** `make report` gives the modeled direct-impact verdict; query `01` shows connected context within four hops. The row count is not an impact count.
 

@@ -376,13 +376,13 @@ _Synthetic status-based scope under demo field contracts; live GTIN eligibility,
 | PU-1070 | pending | Haircare | Meta Catalog | gtin |
 | PU-1070 | pending | Haircare | Google Merchant Center | gtin |
 
-##5. Promo standing as of2026-12-09 (active vs expired)
+##5. Promo standing as of 2026-12-09 (unknown, future, active, expired)
 
-| promo | category | valid_until | status |
-| --- | --- | --- | --- |
-| Audio winter promo -15% | Audio | 2026-12-15 | active |
-| Sneakers winter promo -15% | Sneakers | 2026-12-31 | active |
-| Skincare winter promo -15% | Skincare | 2026-10-31 | expired |
+| promo | category | active_from | active_until | status |
+| --- | --- | --- | --- | --- |
+| Audio winter promo -15% | Audio | 2026-12-01 | 2026-12-05 | expired |
+| Sneakers winter promo -15% | Sneakers | 2026-12-10 | 2026-12-31 | future |
+| Skincare winter promo -15% | Skincare | None | 2026-10-31 | unknown |
 
 ##6. Merge impact inventory (not a simulation): what merging `Sneakers` into `Boots` touches
 

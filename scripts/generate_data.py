@@ -174,14 +174,23 @@ def build_rules(lines, all_subs):
             f"expression: 'cost * 1.35'}})-[:APPLIES_TO]->(c);"
         )
     for sub in CONFLICT_CATEGORIES:
-        # Temporal standing (Precedent-style): a promo can live in the graph
-        # and still be out of force. Fixed dates -> deterministic verify.
-        promo_validity = {"Sneakers": "2026-12-31", "Audio": "2026-12-15",
-                          "Skincare": "2026-10-31"}[sub]
+        # Fixed inclusive date windows keep verify deterministic. Skincare
+        # intentionally lacks a start date so query 06 reports unknown.
+        promo_windows = {
+            "Sneakers": ("2026-12-10", "2026-12-31"),
+            "Audio": ("2026-12-01", "2026-12-05"),
+            "Skincare": (None, "2026-10-31"),
+        }
+        active_from, active_until = promo_windows[sub]
+        start_field = (
+            f"active_from: {q(active_from)}, "
+            if active_from is not None else ""
+        )
         lines.append(
             f"MATCH (c:Category {{name: {q(sub)}}}) "
             f"CREATE (:Rule {{name: {q(sub + ' winter promo -15%')}, type: 'promo', "
-            f"active_until: {q(promo_validity)}, expression: 'price * 0.85'}})"
+            f"{start_field}active_until: {q(active_until)}, "
+            f"expression: 'price * 0.85'}})"
             f"-[:APPLIES_TO]->(c);"
         )
 
