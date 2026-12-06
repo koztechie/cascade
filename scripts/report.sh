@@ -149,6 +149,13 @@ print('**Modeled direct impacts:** for `%s`, the current model classifies %d liv
 print('**Required-field assessment:** for `%s`, `%s` — %s (required-rule category coverage: %d/%d; checked mappings: %d; missing fields: %d).' % (
     os.environ['SKU'], assessment['assessment_status'], assessment['reason'],
     covered_categories, category_count, checked_mappings, missing_fields))
+print()
+# The report previously ended the verdict with no action at all, while README
+# promises an artifact that goes into a ticket. A ticket needs the next step.
+print('**Next step:** nothing here is applied — every proposal was evaluated '
+      'on a temporary copy and rolled back, and the source store is unchanged. '
+      'Validate anything marked `REVIEW` against the system that owns the data, '
+      'apply an approved change there, then re-run `make report` to compare.')
 PY
 echo
 echo "## Modeled impact paths and category context (stored connectivity)"

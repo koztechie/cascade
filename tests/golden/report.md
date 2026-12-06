@@ -7,6 +7,8 @@ _Impact status is scoped to the current model: CONFIRMED means an explicit model
 **Modeled direct impacts:** for `PU-1004`, the current model classifies 2 live listings as offline; 1 linked product page — CONTEXT under stored policy (retain). Category context: 1 feed is attached; this layer does not assess contract violations. A separate current-state required-field assessment checks stored synthetic mappings below; it is not an impact of discontinuation. The four-hop neighbourhood is context, not a breakage verdict.
 **Required-field assessment:** for `PU-1004`, `CLEAR_WITHIN_MODEL` — Every linked category has a complete stored required-field rule, and all stored required targets are present. This does not prove graph completeness or external safety. (required-rule category coverage: 1/1; checked mappings: 1; missing fields: 0).
 
+**Next step:** nothing here is applied — every proposal was evaluated on a temporary copy and rolled back, and the source store is unchanged. Validate anything marked `REVIEW` against the system that owns the data, apply an approved change there, then re-run `make report` to compare.
+
 ## Modeled impact paths and category context (stored connectivity)
 
 _Each record labels its scope, entity identity, matched node sequence and typed relationships. Category feed contracts are attached context, not modeled violations. Paths expose stored links; they do not by themselves establish downstream effects._
