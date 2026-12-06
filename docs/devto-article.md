@@ -105,7 +105,7 @@ Query `04` is a merge impact inventory, not a simulation. For `Sneakers` → `Bo
 
 Details: https://github.com/koztechie/cascade/blob/main/queries/02_rejected_root_cause.cypher · https://github.com/koztechie/cascade/blob/main/queries/04_merge_impact_inventory.cypher · https://github.com/koztechie/cascade/blob/main/queries/05_rejection_risk.cypher · https://github.com/koztechie/cascade/blob/main/queries/07_remediation.cypher · https://github.com/koztechie/cascade/blob/main/queries/parts/required_field_assessment.cypher · https://github.com/koztechie/cascade/blob/main/docs/limitations.md
 
-**UPD #5 — 6 December 2026, __:__ (Kyiv):** One correction to my original article: “ten tables and a recursive CTE” was illustrative, not measured evidence that SQL is harder or slower. A narrow same-data benchmark is now available; it does not show that graphs are faster.
+**UPD #5 — 6 December 2026 (Kyiv):** One correction to my original article: “ten tables and a recursive CTE” was illustrative, not measured evidence that SQL is harder or slower. A narrow same-data benchmark is now available; it does not show that graphs are faster.
 
 The current version also includes a deliberately narrow two-file CSV import for products, listings, required-GTIN feed mappings and category price-floor rules. It builds a separate Git-ignored store, records source name/URL, receipt time and input hashes, and reports structural context coverage. The included 100-product sample starts from a publisher-labeled CC0 product dataset; its relationships and one deliberately lowered price are synthetic. The example has both a modeled missing-field finding and a multiplier-based price-floor finding. The committed demo store remains separate and unchanged.
 
