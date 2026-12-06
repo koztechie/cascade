@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cascade — simulate a catalog change</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0e1116;
+      --panel: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #a1aab5;
+      --accent: #79c0ff;
+      --warn: #ffd580;
+      --good: #9be9a8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    main { width: min(960px, 100%); margin: 0 auto; padding: 24px 18px 56px; }
+    h1 { margin: 0 0 6px; font-size: 27px; line-height: 1.2; }
+    h2 { margin: 0 0 12px; font-size: 20px; }
+    h3 { margin: 20px 0 8px; font-size: 16px; }
+    p { margin: 8px 0; }
+    .lede, .muted, .hint { color: var(--muted); }
+    .lede { max-width: 72ch; }
+    .panel, form, #result {
+      margin-top: 20px;
+      padding: 18px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    label, legend { font-weight: 650; }
+    label { display: block; margin: 14px 0 5px; }
+    input, select, button {
+      min-height: 42px;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #0d1117;
+      color: var(--text);
+      font: inherit;
+    }
+    input, select { width: 100%; }
+    button { cursor: pointer; }
+    button.primary { margin-top: 18px; background: #1158c7; border-color: #1158c7; font-weight: 700; }
+    button:disabled { cursor: not-allowed; opacity: .65; }
+    button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+    fieldset { margin: 0; padding: 0; border: 0; }
+    .selected { min-height: 1.5em; margin-top: 8px; font-weight: 650; }
+    .hint { font-size: 13px; }
+    .search-results { display: grid; gap: 7px; margin: 10px 0 0; padding: 0; list-style: none; }
+    .search-results button { width: 100%; text-align: left; }
+    .search-results button[aria-pressed="true"] { border-color: var(--accent); }
+    .meta { display: grid; grid-template-columns: minmax(130px, 210px) 1fr; gap: 7px 14px; margin: 0; }
+    .meta dt { color: var(--muted); }
+    .meta dd { margin: 0; overflow-wrap: anywhere; }
+    .verdict { border-left: 4px solid var(--accent); padding: 10px 14px; background: #101820; }
+    .verdict.warning { border-color: var(--warn); }
+    .verdict.good { border-color: var(--good); }
+    .status-label { font-weight: 750; }
+    .comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .comparison > div { padding: 12px; border: 1px solid var(--border); border-radius: 8px; }
+    .finding-list, .action-list, .evidence-list { padding-left: 22px; }
+    .finding-list li, .action-list li, .evidence-list li { margin: 8px 0; }
+    .finding-id { color: var(--muted); font-size: 12px; }
+    .path-scroll { overflow-x: auto; padding: 3px 0 8px; }
+    .path-diagram { display: flex; align-items: stretch; gap: 8px; min-width: max-content; margin: 0; padding: 0; list-style: none; }
+    .path-node {
+      display: flex;
+      min-width: 120px;
+      max-width: 220px;
+      flex-direction: column;
+      justify-content: center;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #0d1117;
+      overflow-wrap: anywhere;
+    }
+    .path-node strong { font-size: 12px; color: var(--muted); }
+    .path-edge { align-self: center; max-width: 150px; color: var(--accent); font-weight: 650; text-align: center; }
+    .copy-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+    .copy-row p { margin: 0; }
+    .copy-fallback { width: 100%; min-height: 180px; margin-top: 8px; font: 13px/1.5 ui-monospace, monospace; }
+    details { margin-top: 16px; }
+    summary { width: fit-content; cursor: pointer; font-weight: 650; }
+    [hidden] { display: none !important; }
+    code { overflow-wrap: anywhere; }
+    @media (max-width: 640px) {
+      main { padding: 18px 12px 40px; }
+      .panel, form, #result { padding: 14px; }
+      .comparison { grid-template-columns: 1fr; }
+      .meta { grid-template-columns: 1fr; gap: 2px; }
+      .meta dd { margin-bottom: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Simulate a catalog change</h1>
+      <p class="lede">Review modeled findings before you change a product. The proposal runs on a temporary copy; the source store is never updated.</p>
+    </header>
+
+    <section class="panel" aria-labelledby="store-heading">
+      <h2 id="store-heading">Current data</h2>
+      <p id="store-status" class="muted" role="status" aria-live="polite">Reading the local store…</p>
+      <dl id="store-details" class="meta" hidden></dl>
+    </section>
+
+    <section class="panel" aria-labelledby="product-heading">
+      <h2 id="product-heading">1. Choose a product</h2>
+      <label for="product-search">Search by SKU or product name</label>
+      <input id="product-search" type="search" autocomplete="off" maxlength="128"
+             aria-describedby="search-help search-status">
+      <p id="search-help" class="hint">Choose a result to set the SKU for this review.</p>
+      <p id="search-status" class="muted" role="status" aria-live="polite"></p>
+      <ul id="product-results" class="search-results" aria-label="Matching products" hidden></ul>
+      <p id="selected-product" class="selected" role="status" aria-live="polite">No product selected.</p>
+    </section>
+
+    <form id="proposal-form">
+      <fieldset>
+        <legend>2. Describe the proposed change</legend>
+        <label for="operation">Change type</label>
+        <select id="operation" name="operation">
+          <option value="discontinue_product">Discontinue product</option>
+          <option value="gtin">Set GTIN</option>
+          <option value="price">Set price</option>
+          <option value="cost">Set cost</option>
+        </select>
+        <div id="value-row" hidden>
+          <label id="value-label" for="change-value">New value</label>
+          <input id="change-value" name="value" autocomplete="off">
+          <p id="value-help" class="hint"></p>
+        </div>
+        <button id="analyze" class="primary" type="submit" disabled>Analyze change</button>
+      </fieldset>
+    </form>
+
+    <p id="result-announcement" role="status" aria-live="polite"></p>
+    <section id="result" aria-labelledby="result-heading" hidden>
+      <h2 id="result-heading">Review result</h2>
+      <div id="verdict" class="verdict"></div>
+
+      <h3>Before and after</h3>
+      <div id="comparison" class="comparison"></div>
+
+      <h3>Finding changes</h3>
+      <div id="finding-diff"></div>
+
+      <h3>Evidence and context after the proposal</h3>
+      <p class="hint">Statuses describe matches in the stored model, not verified marketplace outcomes.</p>
+      <div id="evidence-groups"></div>
+
+      <h3>One stored evidence path</h3>
+      <p id="path-note" class="muted"></p>
+      <div id="path-scroll" class="path-scroll"></div>
+
+      <h3>Suggested manager actions</h3>
+      <ol id="actions" class="action-list"></ol>
+
+      <div class="panel">
+        <h3>Counterfactual and rollback</h3>
+        <p id="rollback-status"></p>
+      </div>
+      <details>
+        <summary>What this analysis cannot establish</summary>
+        <p id="model-limits"></p>
+        <p class="hint">A finding that no longer matches may reflect changed scope or status, not corrected source data. Verify proposed outcomes in the source systems before acting.</p>
+      </details>
+      <div class="copy-row">
+        <button id="copy-result" type="button" disabled>Copy ticket summary</button>
+        <p id="copy-status" role="status" aria-live="polite"></p>
+      </div>
+      <label id="copy-fallback-label" for="copy-fallback" hidden>Ticket summary — select and copy manually</label>
+      <textarea id="copy-fallback" class="copy-fallback" readonly hidden></textarea>
+    </section>
+  </main>
+
+  <script>
+    const productSearch = document.getElementById("product-search");
+    const productResults = document.getElementById("product-results");
+    const searchStatus = document.getElementById("search-status");
+    const selectedProduct = document.getElementById("selected-product");
+    const operation = document.getElementById("operation");
+    const valueRow = document.getElementById("value-row");
+    const valueLabel = document.getElementById("value-label");
+    const valueInput = document.getElementById("change-value");
+    const valueHelp = document.getElementById("value-help");
+    const analyzeButton = document.getElementById("analyze");
+    const copyButton = document.getElementById("copy-result");
+    const result = document.getElementById("result");
+    const resultAnnouncement = document.getElementById("result-announcement");
+    let selectedSku = "";
+    let searchTimer;
+    let searchSequence = 0;
+    let lastResult;
+
+    function node(tag, text, className) {
+      const item = document.createElement(tag);
+      if (text !== undefined && text !== null) item.textContent = String(text);
+      if (className) item.className = className;
+      return item;
+    }
+
+    async function getJSON(url) {
+      const response = await fetch(url, {headers: {Accept: "application/json"}});
+      const payload = await response.json();
+      if (!response.ok) {
+        throw new Error(payload.error?.message || "The request could not be completed.");
+      }
+      return payload;
+    }
+
+    function showStore(metadata) {
+      const status = document.getElementById("store-status");
+      const details = document.getElementById("store-details");
+      details.replaceChildren();
+      const values = [
+        ["Data", metadata.store_kind],
+        ["Products in store", metadata.product_count],
+        ["Store version (SHA-256 prefix)", metadata.store_version],
+        ["Data freshness", metadata.received_at
+          ? `${metadata.freshness_note} Received ${metadata.received_at}.`
+          : metadata.freshness_note],
+      ];
+      if (metadata.generator_sha256) {
+        values.push([
+          "Generator source",
+          metadata.generator_matches_current_source
+            ? `Matches the current file (${metadata.current_generator_sha256}).`
+            : `Manifest: ${metadata.generator_sha256}; current file: ${metadata.current_generator_sha256}. Regenerate the demo to align them.`,
+        ]);
+      }
+      const coverage = metadata.context_completeness;
+      if (coverage) {
+        const percent = coverage.complete_context_percent;
+        values.push([
+          "Imported context coverage",
+          `${percent === null ? "Not available" : `${percent}%`} — ${coverage.complete_active_products} of ${coverage.active_products} active/pending products. ${coverage.definition}`,
+        ]);
+      }
+      for (const [label, value] of values) {
+        details.append(node("dt", label));
+        details.append(node("dd", value));
+      }
+      status.textContent = "Local store is ready. Data is read-only in this interface.";
+      details.hidden = false;
+      if (metadata.recommended_product) {
+        selectProduct(metadata.recommended_product, true);
+      } else {
+        selectedProduct.textContent = "No product is available in this store.";
+      }
+    }
+
+    function selectProduct(product, suggested = false) {
+      selectedSku = product.sku;
+      selectedProduct.textContent =
+        `Selected ${product.sku}${product.name ? ` — ${product.name}` : ""}` +
+        `${product.status ? ` (${product.status})` : ""}` +
+        `${suggested ? " · suggested starting product" : ""}.`;
+      analyzeButton.disabled = false;
+      productResults.hidden = true;
+      productResults.replaceChildren();
+      searchStatus.textContent = "";
+    }
+
+    function renderProductResults(products, limit) {
+      productResults.replaceChildren();
+      if (!products.length) {
+        productResults.hidden = true;
+        searchStatus.textContent = "No matching product found. Try another SKU or name.";
+        return;
+      }
+      for (const product of products) {
+        const item = node("li");
+        const button = node(
+          "button",
+          `${product.sku} — ${product.name || "Unnamed product"} (${product.status || "status unknown"})`);
+        button.type = "button";
+        button.addEventListener("click", () => selectProduct(product));
+        item.append(button);
+        productResults.append(item);
+      }
+      productResults.hidden = false;
+      searchStatus.textContent = products.length === limit
+        ? `Showing up to ${limit} matches. Refine your search if needed.`
+        : `${products.length} matching ${products.length === 1 ? "product" : "products"}.`;
+    }
+
+    function displayValue(value) {
+      if (value === null || value === undefined) return "";
+      if (Array.isArray(value)) return value.map(displayValue).join(", ");
+      if (typeof value === "object") {
+        return Object.entries(value)
+          .map(([key, nested]) => `${key}=${displayValue(nested)}`)
+          .join(", ");
+      }
+      return String(value);
+    }
+
+    function clearResult() {
+      lastResult = null;
+      result.hidden = true;
+      copyButton.disabled = true;
+      resultAnnouncement.textContent = "";
+      document.getElementById("copy-status").textContent = "";
+      document.getElementById("copy-fallback-label").hidden = true;
+      document.getElementById("copy-fallback").hidden = true;
+    }
+
+    productSearch.addEventListener("input", () => {
+      clearResult();
+      selectedSku = "";
+      selectedProduct.textContent = "Choose a product from the search results.";
+      analyzeButton.disabled = true;
+      clearTimeout(searchTimer);
+      const sequence = ++searchSequence;
+      const query = productSearch.value.trim();
+      if (query.length > 128) {
+        searchStatus.textContent = "Search text must be 128 characters or fewer.";
+        productResults.hidden = true;
+        return;
+      }
+      searchStatus.textContent = query.length < 2
+        ? "Type at least 2 characters to search."
+        : "Searching the local store…";
+      productResults.hidden = true;
+      if (query.length < 2) return;
+      searchTimer = setTimeout(async () => {
+        try {
+          const payload = await getJSON(`/api/products?q=${encodeURIComponent(query)}`);
+          if (sequence === searchSequence) {
+            renderProductResults(payload.products, payload.limit);
+          }
+        } catch (error) {
+          if (sequence === searchSequence) {
+            searchStatus.textContent = error.message;
+          }
+        }
+      }, 180);
+    });
+
+    function updateOperation() {
+      const field = operation.value;
+      const isDiscontinue = field === "discontinue_product";
+      valueRow.hidden = isDiscontinue;
+      valueInput.required = !isDiscontinue;
+      if (field === "gtin") {
+        valueLabel.textContent = "New GTIN value";
+        valueInput.type = "text";
+        valueInput.maxLength = 128;
+        valueInput.removeAttribute("min");
+        valueInput.removeAttribute("step");
+        valueHelp.textContent = "The model checks whether a required field is present; it does not validate GTIN format or marketplace eligibility.";
+      } else if (field === "price" || field === "cost") {
+        valueLabel.textContent = `New ${field}`;
+        valueInput.type = "number";
+        valueInput.maxLength = 0;
+        valueInput.min = "0";
+        valueInput.step = "any";
+        valueHelp.textContent = "Use a finite, non-negative number. Currency and external price acceptance are not modeled.";
+      }
+    }
+    operation.addEventListener("change", updateOperation);
+    operation.addEventListener("change", clearResult);
+    valueInput.addEventListener("input", clearResult);
+    updateOperation();
+
+    function addFindingList(parent, title, findings) {
+      const section = node("section");
+      section.append(node("h4", title));
+      if (!findings.length) {
+        section.append(node("p", "None within the modeled checks.", "muted"));
+      } else {
+        const list = node("ul", undefined, "finding-list");
+        for (const finding of findings) {
+          const item = node("li");
+          item.append(node("p", finding.summary));
+          item.append(node("code", `Finding ${finding.finding_id.slice(0, 12)}`, "finding-id"));
+          list.append(item);
+        }
+        section.append(list);
+      }
+      parent.append(section);
+    }
+
+    function verdictFor(data) {
+      const created = data.diff.added.length;
+      const afterCount = data.proposed_state.finding_count;
+      if (created) {
+        return {
+          className: "warning",
+          title: "Review before applying",
+          description: `${created} new modeled ${created === 1 ? "finding appears" : "findings appear"} after this proposal. This is a model signal, not a verified external outcome.`,
+        };
+      }
+      if (afterCount) {
+        return {
+          className: "",
+          title: "No new modeled finding; existing findings remain",
+          description: `${afterCount} modeled ${afterCount === 1 ? "finding remains" : "findings remain"} after this proposal.`,
+        };
+      }
+      if (data.diff.removed.length) {
+        return {
+          className: "good",
+          title: "No modeled findings remain after this proposal",
+          description: `${data.diff.removed.length} prior ${data.diff.removed.length === 1 ? "finding no longer matches" : "findings no longer match"}. This does not prove source data was corrected or that the change is safe.`,
+        };
+      }
+      return {
+        className: "",
+        title: "No modeled findings changed",
+        description: "The checks found no change in their modeled findings. This is not proof of safety or graph completeness.",
+      };
+    }
+
+    function renderComparison(data) {
+      const target = document.getElementById("comparison");
+      target.replaceChildren();
+      for (const [label, state] of [
+        ["Before", data.baseline],
+        ["After proposed change", data.proposed_state],
+      ]) {
+        const card = node("div");
+        card.append(node("h4", label));
+        card.append(node("p", `Assessment: ${state.assessment.assessment_status}`));
+        card.append(node("p", `Modeled findings: ${state.finding_count}`));
+        target.append(card);
+      }
+    }
+
+    function renderEvidence(data) {
+      const target = document.getElementById("evidence-groups");
+      target.replaceChildren();
+      const groups = [
+        ["CONFIRMED", "Confirmed in the stored model"],
+        ["CONDITIONAL", "Conditional risks"],
+        ["REVIEW", "Needs review"],
+        ["UNKNOWN", "Unknown"],
+        ["CONTEXT", "Context only — not an impact"],
+      ];
+      const evidence = data.proposed_state.evidence || [];
+      for (const [status, title] of groups) {
+        const matches = evidence.filter((item) => item.impact_status === status);
+        const section = node("section");
+        section.append(node("h4", title));
+        if (!matches.length) {
+          section.append(node("p", "None identified in this category.", "muted"));
+        } else {
+          const list = node("ul", undefined, "evidence-list");
+          for (const record of matches) {
+          const item = node("li");
+            const identity = displayValue(record.entity_id);
+            item.append(node("p", `${record.evidence_type}: ${identity || "entity not specified"}`));
+            item.append(node("p", record.status_reason));
+            list.append(item);
+          }
+          section.append(list);
+        }
+        target.append(section);
+      }
+      const unknownStatuses = evidence.filter(
+        (item) => !groups.some(([status]) => status === item.impact_status));
+      if (unknownStatuses.length) {
+        const section = node("section");
+        section.append(node("h4", "Unclassified evidence"));
+        section.append(node("p", `${unknownStatuses.length} evidence record(s) have an unrecognized status.`));
+        target.append(section);
+      }
+    }
+
+    function renderPath(data) {
+      const added = data.diff.added[0];
+      const chosen = added
+        || data.proposed_state.findings[0]
+        || (data.proposed_state.evidence || [])[0]
+        || (data.baseline.evidence || [])[0];
+      const target = document.getElementById("path-scroll");
+      const note = document.getElementById("path-note");
+      target.replaceChildren();
+      if (!chosen) {
+        note.textContent = "No stored evidence path is available for this result.";
+        return;
+      }
+      const steps = chosen.evidence_path?.steps;
+      const nodes = chosen.path_nodes;
+      const relationships = chosen.path_relationships;
+      const list = node("ol", undefined, "path-diagram");
+      if (steps?.length) {
+        for (const step of steps) {
+          if (step.kind === "node") {
+            const item = node("li", undefined, "path-node");
+            item.append(node("strong", step.label));
+            item.append(node("span", step.name));
+            list.append(item);
+          } else {
+            const arrow = step.direction === "reverse"
+              ? `← ${step.relationship} —`
+              : `— ${step.relationship} →`;
+            list.append(node("li", arrow, "path-edge"));
+          }
+        }
+      } else if (nodes?.length) {
+        nodes.forEach((pathNode, index) => {
+          const item = node("li", undefined, "path-node");
+          item.append(node("strong", pathNode.label));
+          item.append(node("span", displayValue(pathNode.id)));
+          list.append(item);
+          if (index < nodes.length - 1) {
+            const rel = relationships?.[index];
+            const forward = rel?.from?.label === pathNode.label;
+            const arrow = !rel ? "— stored relationship —"
+              : forward ? `— ${rel.type} →` : `← ${rel.type} —`;
+            list.append(node("li", arrow, "path-edge"));
+          }
+        });
+      } else {
+        note.textContent = "This result does not include a structured path.";
+        return;
+      }
+      note.textContent = chosen.evidence_path?.note
+        || "Stored connectivity supports this model match; it does not prove causality or an external outcome.";
+      target.append(list);
+    }
+
+    function renderActions(data) {
+      const target = document.getElementById("actions");
+      target.replaceChildren();
+      const actions = data.repair_plan || [];
+      if (!actions.length) {
+        target.append(node("li", "No follow-up actions were generated."));
+        return;
+      }
+      for (const step of actions) {
+        const item = node("li");
+        const targets = ["sku", "listing_id", "field", "value"]
+          .filter((key) => step[key] !== undefined)
+          .map((key) => `${key}: ${step[key]}`).join(" · ");
+        item.append(node("strong", step.action.replaceAll("_", " ")));
+        if (targets) item.append(node("p", targets));
+        item.append(node("p", step.reason));
+        if (step.depends_on?.length) {
+          item.append(node("p", `Depends on: ${step.depends_on.join(", ")}`));
+        }
+        target.append(item);
+      }
+    }
+
+    function escapeMarkdown(value) {
+      return String(value ?? "").replace(/([\\`*_{}\[\]()#+\-.!|>])/g, "\\$1")
+        .replace(/\r?\n/g, " ");
+    }
+
+    function buildTicketSummary(data, verdict) {
+      const operationText = data.proposal.operation.type === "discontinue_product"
+        ? "discontinue product"
+        : `set ${data.proposal.operation.field} to ${data.proposal.operation.value}`;
+      const lines = [
+        "# Cascade change review",
+        "",
+        `- SKU: ${escapeMarkdown(data.proposal.sku)}`,
+        `- Proposal: ${escapeMarkdown(operationText)}`,
+        `- Verdict: ${escapeMarkdown(verdict.title)} — ${escapeMarkdown(verdict.description)}`,
+        `- Store version: ${escapeMarkdown(data.store_version)}`,
+        `- Findings before / after: ${data.baseline.finding_count} / ${data.proposed_state.finding_count}`,
+        `- New / no longer matched / still matched: ${data.diff.added.length} / ${data.diff.removed.length} / ${data.diff.unchanged.length}`,
+        `- Temporary-copy rollback: ${data.rollback.completed ? "completed" : "not confirmed"}`,
+        `- Source store unchanged: ${data.rollback.source_unchanged ? "yes" : "not confirmed"}`,
+        "",
+        "## New modeled findings",
+        ...(data.diff.added.length
+          ? data.diff.added.map((finding) => `- ${escapeMarkdown(finding.summary)}`)
+          : ["- None"]),
+        "",
+        "## Suggested actions",
+        ...(data.repair_plan.length
+          ? data.repair_plan.map((step, index) => `${index + 1}. ${escapeMarkdown(step.action)} — ${escapeMarkdown(step.reason)}`)
+          : ["- None generated"]),
+        "",
+        `Model limits: ${escapeMarkdown(data.model_note)}`,
+      ];
+      return lines.join("\n");
+    }
+
+    function renderResult(data) {
+      lastResult = data;
+      const verdict = verdictFor(data);
+      const verdictBox = document.getElementById("verdict");
+      verdictBox.className = `verdict ${verdict.className}`.trim();
+      verdictBox.replaceChildren(
+        node("p", verdict.title, "status-label"),
+        node("p", verdict.description));
+      renderComparison(data);
+      const diff = document.getElementById("finding-diff");
+      diff.replaceChildren();
+      addFindingList(diff, "Created by this proposal", data.diff.added);
+      addFindingList(diff, "No longer matched after the proposal", data.diff.removed);
+      addFindingList(diff, "Still matched after the proposal", data.diff.unchanged);
+      renderEvidence(data);
+      renderPath(data);
+      renderActions(data);
+      document.getElementById("rollback-status").textContent =
+        `The proposal was evaluated on a temporary copy. Rollback completed: ${data.rollback.completed ? "yes" : "no"}. Source store unchanged: ${data.rollback.source_unchanged ? "yes" : "not confirmed"}.`;
+      document.getElementById("model-limits").textContent = data.model_note;
+      document.getElementById("copy-status").textContent = "";
+      document.getElementById("result").hidden = false;
+      copyButton.disabled = false;
+      resultAnnouncement.textContent = `${verdict.title}. ${verdict.description}`;
+    }
+
+    document.getElementById("proposal-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!selectedSku) {
+        resultAnnouncement.textContent = "Choose a product before analyzing the change.";
+        productSearch.focus();
+        return;
+      }
+      const kind = operation.value;
+      const change = kind === "discontinue_product"
+        ? {type: kind}
+        : {
+            type: "set_product_field",
+            field: kind,
+            value: kind === "gtin" ? valueInput.value : Number(valueInput.value),
+          };
+      clearResult();
+      analyzeButton.disabled = true;
+      resultAnnouncement.textContent = "Analyzing against a temporary copy…";
+      try {
+        const response = await fetch("/simulate", {
+          method: "POST",
+          headers: {"Content-Type": "application/json", Accept: "application/json"},
+          body: JSON.stringify({version: 1, sku: selectedSku, operation: change}),
+        });
+        const payload = await response.json();
+        if (!response.ok) {
+          throw new Error(payload.error?.message || "The proposed change could not be analyzed.");
+        }
+        renderResult(payload);
+      } catch (error) {
+        result.hidden = false;
+        document.getElementById("verdict").replaceChildren(
+          node("p", "Could not analyze this change.", "status-label"),
+          node("p", error.message));
+        resultAnnouncement.textContent =
+          "The analysis failed. Your selected product and proposal are still here; correct the issue or retry.";
+      } finally {
+        analyzeButton.disabled = !selectedSku;
+      }
+    });
+
+    copyButton.addEventListener("click", async () => {
+      if (!lastResult) return;
+      const text = buildTicketSummary(lastResult, verdictFor(lastResult));
+      const status = document.getElementById("copy-status");
+      const fallbackLabel = document.getElementById("copy-fallback-label");
+      const fallback = document.getElementById("copy-fallback");
+      try {
+        let copied = false;
+        if (navigator.clipboard?.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch (error) {
+            // Browser clipboard permissions can be denied even on localhost.
+          }
+        }
+        if (!copied) {
+          const temporary = node("textarea");
+          temporary.value = text;
+          temporary.setAttribute("readonly", "");
+          temporary.style.position = "fixed";
+          temporary.style.opacity = "0";
+          document.body.append(temporary);
+          temporary.select();
+          copied = document.execCommand("copy");
+          temporary.remove();
+        }
+        if (copied) {
+          status.textContent = "Ticket summary copied.";
+        } else {
+          fallback.value = text;
+          fallback.hidden = false;
+          fallbackLabel.hidden = false;
+          fallback.focus();
+          fallback.select();
+          status.textContent = "Automatic copy was blocked. The ticket summary is selected below; copy it with your keyboard.";
+        }
+      } catch (error) {
+        fallback.value = text;
+        fallback.hidden = false;
+        fallbackLabel.hidden = false;
+        status.textContent = "Automatic copy was blocked. Select the ticket summary below and copy it manually.";
+      }
+    });
+
+    async function start() {
+      try {
+        showStore(await getJSON("/api/store"));
+      } catch (error) {
+        document.getElementById("store-status").textContent =
+          `Could not read the local store: ${error.message}`;
+        selectedProduct.textContent = "No product is selected.";
+      }
+    }
+    start();
+  </script>
+</body>
+</html>

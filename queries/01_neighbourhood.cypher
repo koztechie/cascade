@@ -1,5 +1,8 @@
 // 01 — Neighbourhood
 // Which matching objects are reachable within four undirected hops?
+// Legacy direct-Cypher path query: path counts can grow combinatorially on
+// wide stores. The bounded deterministic BFS used by the demo is:
+//   relate neighbourhood --database STORE --sku SKU --mode json
 // Usage:
 //   relate query --database store/catalog.rl --param sku=NS-1000 --mode table \
 //     < queries/01_neighbourhood.cypher

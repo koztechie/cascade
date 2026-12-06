@@ -1,0 +1,23 @@
+sku,product_name,category,cost,price,stock,status,gtin
+G-01,Required identifier missing,Cat-G01,100,135,4,active,
+G-02,Required identifier present,Cat-G02,100,135,4,active,TEST-GTIN-02
+G-03,Optional identifier missing,Cat-G03,100,135,4,active,
+G-04,Only another category is mapped,Cat-G04,100,135,4,active,
+D-G04,Mapping distractor product,Cat-G04-OTHER,100,135,4,active,TEST-GTIN-D04
+G-05,Identifier and price findings,Cat-G05,100,120,4,active,
+P-01,Below the category floor,Cat-P01,100,120,4,active,TEST-GTIN-P01
+P-02,Exactly at the category floor,Cat-P02,100,135,4,active,TEST-GTIN-P02
+P-03,Above the category floor,Cat-P03,100,150,4,active,TEST-GTIN-P03
+P-04,Two independent category floors,Cat-P04,100,140,4,active,TEST-GTIN-P04
+P-05,Zero cost and zero price,Cat-P05,0,0,4,active,TEST-GTIN-P05
+P-06,Discontinued product below floor,Cat-P06,100,90,0,discontinued,TEST-GTIN-P06
+P-07,No rule for this product category,Cat-P07,100,90,4,active,TEST-GTIN-P07
+P-08,Price and required identifier findings,Cat-P08,100,120,4,active,
+P-09,Lowering price creates a finding,Cat-P09,100,150,4,active,TEST-GTIN-P09
+L-01,One live listing,Cat-L01,100,135,4,active,TEST-GTIN-L01
+L-02,Two live listings,Cat-L02,100,135,4,active,TEST-GTIN-L02
+L-03,Inactive listing only,Cat-L03,100,135,0,active,TEST-GTIN-L03
+L-04,Pending listing only,Cat-L04,100,135,0,active,TEST-GTIN-L04
+L-05,No listing for the target SKU,Cat-L05,100,135,0,active,TEST-GTIN-L05
+L-05-X,Similar SKU has the live listing,Cat-L05,100,135,4,active,TEST-GTIN-L05X
+L-06,Already discontinued with a live listing,Cat-L06,100,135,0,discontinued,TEST-GTIN-L06

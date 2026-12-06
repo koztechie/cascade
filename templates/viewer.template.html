@@ -41,7 +41,7 @@
 <div id="cy"></div>
 <div id="panel"><span class="close" onclick="hidePanel()">✕</span><h2 id="p-title"></h2><div id="p-body"></div></div>
 <div id="legend"></div>
-<div id="hint">drag · scroll to zoom · click to inspect</div>
+<div id="hint">drag · scroll to zoom · click to inspect · <span id="context-limit"></span></div>
 <script src="vendor/cytoscape.min.js"></script>
 <script>
 const G = /*__GRAPH_DATA__*/;
@@ -51,12 +51,13 @@ const COLORS = {
   Brand:'#ff7b72', Feed:'#ffd33d', Mapping:'#ffa657', Rule:'#ff9bce',
   Campaign:'#79c0ff', Segment:'#7ee787', Supplier:'#8b949e', Marketplace:'#a5d6ff'
 };
-const esc = s => String(s).replace(/[&<>"']/g, c =>
-  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
 document.getElementById('focus-label').textContent = G.focus_name;
 document.getElementById('counts').textContent =
   G.nodes.length + ' nodes · ' + G.edges.length + ' relationships';
+document.getElementById('context-limit').textContent =
+  G.context_truncated
+    ? `context partial (${G.context_truncation_reason} limit)`
+    : `context up to ${G.context_depth_limit} hops`;
 
 const legend = document.getElementById('legend');
 Object.keys(COLORS).forEach(k => {
@@ -121,16 +122,31 @@ cy.on('tap', 'node', evt => {
   kept.removeClass('faded').addClass('highlight');
   document.getElementById('p-title').textContent =
     node.data('label') + ' · ' + node.data('name');
-  const links = node.connectedEdges().map(e => {
+  const body = document.getElementById('p-body');
+  body.replaceChildren();
+  const note = document.createElement('div');
+  note.className = 'k';
+  note.textContent = node.data('focus')
+    ? 'Focus product — every listed edge leaves from here'
+    : 'Connected object';
+  body.appendChild(note);
+  const list = document.createElement('ul');
+  const links = node.connectedEdges();
+  if (links.length === 0) {
+    const item = document.createElement('li');
+    item.textContent = 'no edges';
+    list.appendChild(item);
+  }
+  links.forEach(e => {
     const other = e.source().id() === node.id() ? e.target() : e.source();
     const dir = e.source().id() === node.id() ? '→' : '←';
-    return '<li onclick="focusNode(' + JSON.stringify(other.id()) + ')">' +
-      esc(e.data('rel')) + ' ' + dir + ' ' + esc(other.data('label')) +
-      ': ' + esc(other.data('name')) + '</li>';
-  }).join('');
-  document.getElementById('p-body').innerHTML =
-    '<div class="k">' + (node.data('focus') ? 'Focus product — every listed edge leaves from here'
-      : 'Connected object') + '</div><ul>' + (links || '<li>no edges</li>') + '</ul>';
+    const item = document.createElement('li');
+    item.textContent = e.data('rel') + ' ' + dir + ' ' +
+      other.data('label') + ': ' + other.data('name');
+    item.addEventListener('click', () => focusNode(other.id()));
+    list.appendChild(item);
+  });
+  body.appendChild(list);
   panel.style.display = 'block';
 });
 

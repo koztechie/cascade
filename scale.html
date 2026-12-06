@@ -4,10 +4,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cascade — scale</title>
 <!--
-  Scale card. Every number is taken from the README and asserted by
-  make verify / check-claims: 600 products, 1,667 nodes, 3,735 relationships,
-  476 query rows of query 01 (not a consequence count), 1.1 MB store.
-  Nothing here is invented.
+  Historical scale card from the 27 November demo footage. The 476 grouped
+  rows are from legacy direct-Cypher query 01, not the current bounded BFS and
+  not a count of unique entities or consequences.
   CSS-only staggered reveal: screenshotting at different times yields the
   staged frames, so no JavaScript is needed.
 -->
@@ -45,7 +44,7 @@
   <span class="brand">Cascade</span>
   <div class="rise d1 small"><b>600</b> products · <b>1,667</b> nodes · <b>3,735</b> relationships</div>
   <div class="rise d3 huge">476 query rows</div>
-  <div class="rise d4 sub">from ONE discontinued product · 4-hop neighbourhood — context, not breakage</div>
+  <div class="rise d4 sub">from ONE discontinued product · legacy 4-hop path query — context, not breakage</div>
   <hr class="rule d5">
   <div class="rise d6 file"><b>1 file</b> · 1.1 MB · no server · no signup</div>
 </main>

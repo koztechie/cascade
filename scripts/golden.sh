@@ -6,16 +6,15 @@
 #                              INTENTIONAL change; review `git diff tests/golden`)
 #
 # Design notes:
-# - verify.sh runs with the SAME retry-once policy as `make verify`
-#   (the known transient class must not fail the parity gate); the retry
-#   notice goes to stderr so the captured stdout stays byte-stable.
 # - Fixtures are captured through the same command substitution used for
 #   comparison, so trailing-newline handling is identical on both sides.
 set -euo pipefail
 
 RELATE="${RELATE:-./bin/relate}"
 MODE="${1:-check}"
-STORE="${2:-store/catalog.rl}"
+STORE="${2:-${STORE:-store/catalog.rl}}"
+PARAMS="${PARAMS:-data/demo_params.json}"
+LOAD_SCRIPT="${LOAD_SCRIPT:-data/load.cypher}"
 GOLDEN=tests/golden
 
 case "$MODE" in
@@ -23,24 +22,28 @@ case "$MODE" in
   *) echo "usage: golden.sh [check|update] [store-path]" >&2; exit 2 ;;
 esac
 
-# Output of a passing verify run; one retry on failure (transient policy).
-run_verify() {
-  local out attempt
-  for attempt in 1 2; do
-    if out=$(RELATE="$RELATE" bash scripts/verify.sh "$STORE"); then
-      printf '%s\n' "$out"
-      return 0
-    fi
-    echo "golden: verify attempt ${attempt} failed — retrying (transient policy)" >&2
-  done
-  printf '%s\n' "$out" >&2
-  echo "golden: verify failed twice — this is a REAL failure, not a transient" >&2
-  return 1
+# Capturing with `$(...)` under `set -e` used to abort this script before the
+# captured output was printed: the `FAIL nn:` lines live on stdout, they were
+# stored in a variable, and the non-zero exit killed the script — so a failing
+# gate surfaced as a bare `make: *** [Makefile:98: golden] Error 1` with no
+# cause at all. Capture the status explicitly and print the captured output
+# when the sub-command fails, so the gate that broke is visible.
+capture() { # <variable-name> <command...>
+  local __var="$1" __status=0 __out=""
+  shift
+  __out=$("$@") || __status=$?
+  if [ "$__status" -ne 0 ]; then
+    printf '%s\n' "$__out"
+    echo "== golden: FAILED while running: $* ==" >&2
+    exit "$__status"
+  fi
+  printf -v "$__var" '%s' "$__out"
 }
 
-demo_out=$(RELATE="$RELATE" bash scripts/demo.sh)
-report_out=$(RELATE="$RELATE" bash scripts/report.sh)
-verify_out=$(run_verify)
+capture demo_out   env RELATE="$RELATE" PARAMS="$PARAMS" bash scripts/demo.sh "$STORE"
+capture report_out env RELATE="$RELATE" PARAMS="$PARAMS" bash scripts/report.sh "$STORE"
+capture verify_out env RELATE="$RELATE" PARAMS="$PARAMS" LOAD_SCRIPT="$LOAD_SCRIPT" \
+  bash scripts/verify.sh "$STORE"
 
 if [ "$MODE" = "update" ]; then
   mkdir -p "$GOLDEN"

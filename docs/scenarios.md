@@ -1,18 +1,20 @@
-# Independent scenario matrix
+# Scenario matrix and independent benchmark
 
 **What this is for.** The queries in `queries/` were written by the same hand
-that planted the defects they find, so their green results prove the mechanism,
-not the value. This file tests the tool from the other side: the scenarios
-below are domain-standard feed failures — the kind listed in public
-merchant-feed specifications and ordinary e-commerce ops incident reports —
-not restatements of this repository's queries. Each row records what Cascade
-answers, where the evidence lives, and what it does not answer.
+that planted the demo defects they find, so their green results prove the
+mechanism, not the value. This matrix records broader e-commerce situations,
+including what the current model does not answer. A separate
+[20-scenario benchmark](../benchmark/README.md) uses hand-authored CSV data,
+pre-recorded expected findings, negative controls, SQLite SQL, and a table
+lookup baseline to check the currently modeled change-review rules.
 
-**What independence means here.** Scenario-level only: the runs still execute
-against the synthetic store (seed 42). Data-level independence — a real public
-feed through an importer — is named in `limitations.md` under "What would come
-next", together with scenarios authored by someone who did not write these
-queries.
+**What independence means here.** The benchmark fixture is a separate,
+hand-authored synthetic catalog and relationships file; it is not generated
+from the seed-42 demo or from the tested queries. Its expected answers are
+recorded before benchmark execution. This removes one source of circularity,
+but does not make the fixture real operational data or independently authored
+by an e-commerce practitioner. Those checks remain pending; see the benchmark
+review notes and `limitations.md`.
 
 ## The matrix
 

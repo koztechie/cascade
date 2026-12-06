@@ -1,20 +1,14 @@
 == verify: store/catalog.rl (demo sku: PU-1004) ==
--- 01 neighbourhood
-impact_type | name                                    | hops
-------------+-----------------------------------------+-----
-Campaign    | Sneakers / Email (SendPulse)            | 2   
-Campaign    | Sneakers / Viber                        | 2   
-Campaign    | Audio / Google Ads                      | 4   
-Campaign    | Audio / Viber                           | 4   
-Campaign    | Boots / Meta Ads                        | 4   
-Campaign    | Fitness / Google Ads                    | 4   
-Campaign    | Fitness / Meta Ads                      | 4   
-Campaign    | Haircare / Email (SendPulse)            | 4   
-Campaign    | Haircare / Google Ads                   | 4   
-Campaign    | IronTrail / brand awareness             | 4   
-Campaign    | Kitchen / Viber                         | 4   
-Campaign    | PureGlow / brand awareness              | 4   
-Campaign    | Sandals / Email (SendPulse)             | 4   
+-- 01 bounded four-hop context (deterministic BFS)
+type     | objects
+---------+--------
+Listing  | 381    
+Page     | 56     
+Campaign | 15     
+Rule     | 15     
+Segment  | 8      
+Feed     | 3      
+478 objects across the counted context labels — 1,158 distinct nodes and 2,753 distinct relationships in total; context, not an impact count.
 -- 02 marketplace-scoped missing-field matches
 listing  | sku     | category  | marketplace     | feed                   | missing_field
 ---------+---------+-----------+-----------------+------------------------+--------------
@@ -62,6 +56,7 @@ page         | /c/sneakers                  | Sneakers
 page         | /c/boots                     | Boots   
 -- 05 MCP surface (read-only agent access)
 MCP handshake, reads, blast_radius tool, write refusal and CLI/MCP parity checked
+   OK: absent data, missing links, unassessed scope, modeled risk and scoped clear are distinct
 -- 06 modeled next-sync missing-field risk (active/pending scope)
 sku     | status  | category  | feed                   | missing_field
 --------+---------+-----------+------------------------+--------------
@@ -91,10 +86,16 @@ Skincare winter promo -15% | Skincare |             | 2026-10-31   | unknown
 missing_field | products_to_fix | modeled_contract_violations_cleared
 --------------+-----------------+------------------------------------
 gtin          | 41              | 59                                 
--- 10 parameter safety (injection-like sku must return nothing)
+-- 10 parameter safety and CLI result semantics
 (ok)
    OK: injection-like parameter returned no rows
+   OK: a trailing empty statement is reported, not the earlier rows
+   OK: csv output quotes values containing a comma
+   OK: a plain relate query leaves the store byte-normalized
 -- 11 generator determinism and strict report JSON handling
    OK: byte-identical under a different hash seed
+   OK: demo SKU and generator fingerprint are deterministic
    OK: malformed JSON fails before an impact verdict is printed
+-- 12 isolated change simulation and recovery
+   OK: CLI, MCP, BFS bounds, loopback UI, CSV import, canonical findings, rollback and recovery
 == verify: OK ==

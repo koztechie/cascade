@@ -4,10 +4,10 @@
 set -euo pipefail
 
 RELATE="${RELATE:-./bin/relate}"
-STORE="${1:-store/catalog.rl}"
-PARAMS="data/demo_params.json"
+STORE="${1:-${STORE:-store/catalog.rl}}"
+PARAMS="${PARAMS:-data/demo_params.json}"
 
-SKU=$(${PYTHON:-python3} -c "import json;print(json.load(open('$PARAMS'))['sku'])")
+SKU="${SKU:-$(${PYTHON:-python3} -c "import json;print(json.load(open('$PARAMS'))['sku'])")}"
 FROM=$(${PYTHON:-python3} -c "import json;print(json.load(open('$PARAMS'))['merge_from'])")
 TO=$(${PYTHON:-python3} -c "import json;print(json.load(open('$PARAMS'))['merge_into'])")
 
@@ -19,7 +19,9 @@ echo "_Impact status is scoped to the current model: CONFIRMED means an explicit
 echo
 SUMMARY_JSON=$("$RELATE" query --database "$STORE" --read-only --param "sku=$SKU" --mode json < queries/parts/direct_counts.cypher)
 CATEGORY_JSON=$("$RELATE" query --database "$STORE" --read-only --param "sku=$SKU" --mode json < queries/parts/category_machinery.cypher)
-SUMMARY_JSON="$SUMMARY_JSON" CATEGORY_JSON="$CATEGORY_JSON" SKU="$SKU" ${PYTHON:-python3} - <<'PY'
+ASSESSMENT_JSON=$("$RELATE" query --database "$STORE" --read-only --param "sku=$SKU" --mode json < queries/parts/required_field_assessment.cypher)
+SUMMARY_JSON="$SUMMARY_JSON" CATEGORY_JSON="$CATEGORY_JSON" \
+ASSESSMENT_JSON="$ASSESSMENT_JSON" SKU="$SKU" ${PYTHON:-python3} - <<'PY'
 import json
 import os
 import sys
@@ -54,6 +56,13 @@ if len(summary_rows) != 1:
          len(summary_rows))
 summary = summary_rows[0]
 category_rows = parse_rows(os.environ["CATEGORY_JSON"], "category_machinery")
+assessment_rows = parse_rows(
+    os.environ["ASSESSMENT_JSON"], "required_field_assessment")
+if len(assessment_rows) != 1:
+    fail("required_field_assessment",
+         "expected one assessment row for the requested SKU; got %d" %
+         len(assessment_rows))
+assessment = assessment_rows[0]
 
 
 def count(row, key, source):
@@ -77,6 +86,33 @@ summary_counts = {
 listings = summary_counts["live_listings"]
 feeds = count(category_rows[0], "feeds", "category_machinery") \
     if category_rows else 0
+assessment_statuses = {
+    "NO_DATA", "MISSING_LINK", "NOT_ASSESSED",
+    "MODELED_RISK", "CLEAR_WITHIN_MODEL",
+}
+if assessment.get("assessment_status") not in assessment_statuses:
+    fail("required_field_assessment", "unknown assessment_status")
+checked_mappings = count(
+    assessment, "required_mappings_checked", "required_field_assessment")
+category_count = count(
+    assessment, "category_count", "required_field_assessment")
+covered_categories = count(
+    assessment, "categories_with_required_rule", "required_field_assessment")
+missing_fields = count(
+    assessment, "missing_fields", "required_field_assessment")
+incomplete_mappings = count(
+    assessment, "incomplete_mappings", "required_field_assessment")
+if assessment["assessment_status"] == "CLEAR_WITHIN_MODEL" and (
+        checked_mappings == 0 or missing_fields or incomplete_mappings or
+        category_count == 0 or covered_categories != category_count):
+    fail("required_field_assessment",
+         "CLEAR_WITHIN_MODEL requires complete required-rule coverage and no missing/incomplete fields")
+if assessment["assessment_status"] == "MODELED_RISK" and (
+        checked_mappings == 0 or missing_fields == 0 or
+        category_count == 0 or covered_categories != category_count or
+        incomplete_mappings):
+    fail("required_field_assessment",
+         "MODELED_RISK requires complete required-rule coverage and a missing field")
 noun = lambda count, singular, plural: singular if count == 1 else plural
 feed_verb = 'is' if feeds == 1 else 'are'
 page_outcomes = []
@@ -93,9 +129,12 @@ if for_review:
     page_outcomes.append('%d linked product %s — REVIEW (policy missing or unsupported)' % (
         for_review, noun(for_review, 'page', 'pages')))
 page_summary = '; '.join(page_outcomes) if page_outcomes else 'no linked product pages'
-print('**Modeled direct impacts:** for `%s`, the current model classifies %d live %s as offline; %s. Category context: %d %s %s attached; contract violations are not assessed. The four-hop neighbourhood is context, not a breakage verdict.' % (
+print('**Modeled direct impacts:** for `%s`, the current model classifies %d live %s as offline; %s. Category context: %d %s %s attached; this layer does not assess contract violations. A separate current-state required-field assessment checks stored synthetic mappings below; it is not an impact of discontinuation. The four-hop neighbourhood is context, not a breakage verdict.' % (
     os.environ['SKU'], listings, noun(listings, 'listing', 'listings'),
     page_summary, feeds, noun(feeds, 'feed', 'feeds'), feed_verb))
+print('**Required-field assessment:** for `%s`, `%s` — %s (required-rule category coverage: %d/%d; checked mappings: %d; missing fields: %d).' % (
+    os.environ['SKU'], assessment['assessment_status'], assessment['reason'],
+    covered_categories, category_count, checked_mappings, missing_fields))
 PY
 echo
 echo "## Modeled impact paths and category context (stored connectivity)"
@@ -107,36 +146,36 @@ echo '```json'
   | ${PYTHON:-python3} -m json.tool
 echo '```'
 echo
-echo "##1. Four-hop neighbourhood for \`${SKU}\` (context, not breakage)"
+echo "## 1. Four-hop neighbourhood for \`${SKU}\` (context, not breakage)"
 echo
 echo "_Below: the bounded 4-hop neighbourhood — context, not a breakage verdict. Modeled direct evidence, including review flags, is in the verdict above and sections 2–3._"
 echo
-"$RELATE" query --database "$STORE" --read-only --param "sku=$SKU" --mode markdown < queries/parts/impact_summary.cypher
+"$RELATE" neighbourhood --database "$STORE" --sku "$SKU" --mode markdown
 echo
-echo "##2. Direct listings of \`${SKU}\`"
+echo "## 2. Direct listings of \`${SKU}\`"
 echo
 "$RELATE" query --database "$STORE" --read-only --param "sku=$SKU" --mode markdown < queries/parts/report_listings.cypher
 echo
-echo "##3. Attached feed contracts on its category (context; violation not modeled)"
+echo "## 3. Attached feed contracts on its category (context; violation not modeled)"
 echo
 "$RELATE" query --database "$STORE" --read-only --param "sku=$SKU" --mode markdown < queries/parts/report_feed_contracts.cypher
 echo
-echo "##4. Modeled next-sync missing-field risk (active/pending products only)"
+echo "## 4. Modeled next-sync missing-field risk (active/pending products only)"
 echo
 echo "_Synthetic status-based scope under demo field contracts; live GTIN eligibility, actual feed-sync eligibility and schedules are not modeled._"
 echo
 "$RELATE" query --database "$STORE" --read-only --mode markdown < queries/05_rejection_risk.cypher
 echo
 AS_OF="${AS_OF:-2026-12-09}"
-echo "##5. Promo standing as of $AS_OF (unknown, future, active, expired)"
+echo "## 5. Promo standing as of $AS_OF (unknown, future, active, expired)"
 echo
 "$RELATE" query --database "$STORE" --read-only --mode markdown --param "as_of=\"$AS_OF\"" < queries/06_active_vs_expired.cypher
 echo
-echo "##6. Merge impact inventory (not a simulation): what merging \`${FROM}\` into \`${TO}\` touches"
+echo "## 6. Merge impact inventory (not a simulation): what merging \`${FROM}\` into \`${TO}\` touches"
 echo
 "$RELATE" query --database "$STORE" --read-only --param "from=$FROM" --param "to=$TO" --mode markdown < queries/04_merge_impact_inventory.cypher
 echo
-echo "##7. Remediation: modeled contract violations a field backfill would clear"
+echo "## 7. Remediation: modeled contract violations a field backfill would clear"
 echo
 echo "_Counts are current missing-field matches under synthetic contracts; a backfill would clear these model violations. The query changes no data and does not predict or prevent marketplace rejections._"
 echo

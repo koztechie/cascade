@@ -1,0 +1,326 @@
+{
+  "version": 1,
+  "authored_before_benchmark_execution": true,
+  "method": "Manual oracle from the task definitions, input CSV rows, and the declared model rules; no Cascade, SQL, or table adapter was run to produce these answers.",
+  "finding_identity": "Exact invariant_id plus the complete ordered typed entity list and every entity attribute.",
+  "cases": [
+    {
+      "id": "G-01",
+      "before": [
+        {
+          "invariant_id": "required_field_missing",
+          "entities": [
+            {"type": "Product", "sku": "G-01"},
+            {"type": "Feed", "name": "Feed-G01", "platform": "Channel-G01"},
+            {"type": "Category", "name": "Cat-G01"},
+            {"type": "ProductField", "name": "gtin"}
+          ]
+        }
+      ],
+      "after": [],
+      "plan": [
+        {"id": "set-gtin-G-01", "action": "set_product_field", "sku": "G-01", "field": "gtin", "value": "SYNTHETIC-GTIN-G01", "depends_on": []},
+        {"id": "verify-gtin-G-01", "action": "verify_next_feed_sync", "sku": "G-01", "depends_on": ["set-gtin-G-01"]}
+      ]
+    },
+    {
+      "id": "G-02",
+      "before": [],
+      "after": [],
+      "plan": [
+        {"id": "set-gtin-G-02", "action": "set_product_field", "sku": "G-02", "field": "gtin", "value": "SYNTHETIC-GTIN-G02", "depends_on": []},
+        {"id": "verify-gtin-G-02", "action": "verify_next_feed_sync", "sku": "G-02", "depends_on": ["set-gtin-G-02"]}
+      ]
+    },
+    {
+      "id": "G-03",
+      "before": [],
+      "after": [],
+      "plan": [
+        {"id": "set-gtin-G-03", "action": "set_product_field", "sku": "G-03", "field": "gtin", "value": "SYNTHETIC-GTIN-G03", "depends_on": []},
+        {"id": "verify-gtin-G-03", "action": "verify_next_feed_sync", "sku": "G-03", "depends_on": ["set-gtin-G-03"]}
+      ]
+    },
+    {
+      "id": "G-04",
+      "before": [],
+      "after": [],
+      "plan": [
+        {"id": "set-gtin-G-04", "action": "set_product_field", "sku": "G-04", "field": "gtin", "value": "SYNTHETIC-GTIN-G04", "depends_on": []},
+        {"id": "verify-gtin-G-04", "action": "verify_next_feed_sync", "sku": "G-04", "depends_on": ["set-gtin-G-04"]}
+      ]
+    },
+    {
+      "id": "G-05",
+      "before": [
+        {
+          "invariant_id": "required_field_missing",
+          "entities": [
+            {"type": "Product", "sku": "G-05"},
+            {"type": "Feed", "name": "Feed-G05", "platform": "Channel-G05"},
+            {"type": "Category", "name": "Cat-G05"},
+            {"type": "ProductField", "name": "gtin"}
+          ]
+        },
+        {
+          "invariant_id": "price_below_rule",
+          "entities": [
+            {"type": "Product", "sku": "G-05"},
+            {"type": "Rule", "id": "RULE-G05-135", "name": "RULE-G05-135"},
+            {"type": "Category", "name": "Cat-G05"}
+          ]
+        }
+      ],
+      "after": [
+        {
+          "invariant_id": "price_below_rule",
+          "entities": [
+            {"type": "Product", "sku": "G-05"},
+            {"type": "Rule", "id": "RULE-G05-135", "name": "RULE-G05-135"},
+            {"type": "Category", "name": "Cat-G05"}
+          ]
+        }
+      ],
+      "plan": [
+        {"id": "set-gtin-G-05", "action": "set_product_field", "sku": "G-05", "field": "gtin", "value": "SYNTHETIC-GTIN-G05", "depends_on": []},
+        {"id": "verify-gtin-G-05", "action": "verify_next_feed_sync", "sku": "G-05", "depends_on": ["set-gtin-G-05"]}
+      ]
+    },
+    {
+      "id": "P-01",
+      "before": [
+        {
+          "invariant_id": "price_below_rule",
+          "entities": [
+            {"type": "Product", "sku": "P-01"},
+            {"type": "Rule", "id": "RULE-P01-135", "name": "RULE-P01-135"},
+            {"type": "Category", "name": "Cat-P01"}
+          ]
+        }
+      ],
+      "after": [],
+      "plan": [
+        {"id": "set-price-P-01", "action": "set_product_field", "sku": "P-01", "field": "price", "value": 135, "depends_on": []},
+        {"id": "verify-price-P-01", "action": "verify_price_rule", "sku": "P-01", "depends_on": ["set-price-P-01"]}
+      ]
+    },
+    {
+      "id": "P-02",
+      "before": [],
+      "after": [],
+      "plan": [
+        {"id": "set-price-P-02", "action": "set_product_field", "sku": "P-02", "field": "price", "value": 136, "depends_on": []},
+        {"id": "verify-price-P-02", "action": "verify_price_rule", "sku": "P-02", "depends_on": ["set-price-P-02"]}
+      ]
+    },
+    {
+      "id": "P-03",
+      "before": [],
+      "after": [
+        {
+          "invariant_id": "price_below_rule",
+          "entities": [
+            {"type": "Product", "sku": "P-03"},
+            {"type": "Rule", "id": "RULE-P03-135", "name": "RULE-P03-135"},
+            {"type": "Category", "name": "Cat-P03"}
+          ]
+        }
+      ],
+      "plan": [
+        {"id": "set-price-P-03", "action": "set_product_field", "sku": "P-03", "field": "price", "value": 130, "depends_on": []},
+        {"id": "verify-price-P-03", "action": "verify_price_rule", "sku": "P-03", "depends_on": ["set-price-P-03"]}
+      ]
+    },
+    {
+      "id": "P-04",
+      "before": [
+        {
+          "invariant_id": "price_below_rule",
+          "entities": [
+            {"type": "Product", "sku": "P-04"},
+            {"type": "Rule", "id": "RULE-P04-150", "name": "RULE-P04-150"},
+            {"type": "Category", "name": "Cat-P04"}
+          ]
+        }
+      ],
+      "after": [],
+      "plan": [
+        {"id": "set-price-P-04", "action": "set_product_field", "sku": "P-04", "field": "price", "value": 150, "depends_on": []},
+        {"id": "verify-price-P-04", "action": "verify_price_rule", "sku": "P-04", "depends_on": ["set-price-P-04"]}
+      ]
+    },
+    {
+      "id": "P-05",
+      "before": [],
+      "after": [],
+      "plan": [
+        {"id": "set-price-P-05", "action": "set_product_field", "sku": "P-05", "field": "price", "value": 1, "depends_on": []},
+        {"id": "verify-price-P-05", "action": "verify_price_rule", "sku": "P-05", "depends_on": ["set-price-P-05"]}
+      ]
+    },
+    {
+      "id": "P-06",
+      "before": [],
+      "after": [],
+      "plan": [
+        {"id": "set-price-P-06", "action": "set_product_field", "sku": "P-06", "field": "price", "value": 150, "depends_on": []},
+        {"id": "verify-price-P-06", "action": "verify_price_rule", "sku": "P-06", "depends_on": ["set-price-P-06"]}
+      ]
+    },
+    {
+      "id": "P-07",
+      "before": [],
+      "after": [],
+      "plan": [
+        {"id": "set-price-P-07", "action": "set_product_field", "sku": "P-07", "field": "price", "value": 200, "depends_on": []},
+        {"id": "verify-price-P-07", "action": "verify_price_rule", "sku": "P-07", "depends_on": ["set-price-P-07"]}
+      ]
+    },
+    {
+      "id": "P-08",
+      "before": [
+        {
+          "invariant_id": "required_field_missing",
+          "entities": [
+            {"type": "Product", "sku": "P-08"},
+            {"type": "Feed", "name": "Feed-P08", "platform": "Channel-P08"},
+            {"type": "Category", "name": "Cat-P08"},
+            {"type": "ProductField", "name": "gtin"}
+          ]
+        },
+        {
+          "invariant_id": "price_below_rule",
+          "entities": [
+            {"type": "Product", "sku": "P-08"},
+            {"type": "Rule", "id": "RULE-P08-135", "name": "RULE-P08-135"},
+            {"type": "Category", "name": "Cat-P08"}
+          ]
+        }
+      ],
+      "after": [
+        {
+          "invariant_id": "required_field_missing",
+          "entities": [
+            {"type": "Product", "sku": "P-08"},
+            {"type": "Feed", "name": "Feed-P08", "platform": "Channel-P08"},
+            {"type": "Category", "name": "Cat-P08"},
+            {"type": "ProductField", "name": "gtin"}
+          ]
+        }
+      ],
+      "plan": [
+        {"id": "set-price-P-08", "action": "set_product_field", "sku": "P-08", "field": "price", "value": 135, "depends_on": []},
+        {"id": "verify-price-P-08", "action": "verify_price_rule", "sku": "P-08", "depends_on": ["set-price-P-08"]}
+      ]
+    },
+    {
+      "id": "P-09",
+      "before": [],
+      "after": [
+        {
+          "invariant_id": "price_below_rule",
+          "entities": [
+            {"type": "Product", "sku": "P-09"},
+            {"type": "Rule", "id": "RULE-P09-135", "name": "RULE-P09-135"},
+            {"type": "Category", "name": "Cat-P09"}
+          ]
+        }
+      ],
+      "plan": [
+        {"id": "set-price-P-09", "action": "set_product_field", "sku": "P-09", "field": "price", "value": 130, "depends_on": []},
+        {"id": "verify-price-P-09", "action": "verify_price_rule", "sku": "P-09", "depends_on": ["set-price-P-09"]}
+      ]
+    },
+    {
+      "id": "L-01",
+      "before": [],
+      "after": [
+        {
+          "invariant_id": "discontinued_product_has_live_listing",
+          "entities": [
+            {"type": "Product", "sku": "L-01"},
+            {"type": "Listing", "id": "LIST-L-01-1"}
+          ]
+        }
+      ],
+      "plan": [
+        {"id": "deactivate-LIST-L-01-1", "action": "deactivate_listing", "listing_id": "LIST-L-01-1", "depends_on": []},
+        {"id": "discontinue-L-01", "action": "discontinue_product", "sku": "L-01", "depends_on": ["deactivate-LIST-L-01-1"]}
+      ]
+    },
+    {
+      "id": "L-02",
+      "before": [],
+      "after": [
+        {
+          "invariant_id": "discontinued_product_has_live_listing",
+          "entities": [
+            {"type": "Product", "sku": "L-02"},
+            {"type": "Listing", "id": "LIST-L-02-1"}
+          ]
+        },
+        {
+          "invariant_id": "discontinued_product_has_live_listing",
+          "entities": [
+            {"type": "Product", "sku": "L-02"},
+            {"type": "Listing", "id": "LIST-L-02-2"}
+          ]
+        }
+      ],
+      "plan": [
+        {"id": "deactivate-LIST-L-02-1", "action": "deactivate_listing", "listing_id": "LIST-L-02-1", "depends_on": []},
+        {"id": "deactivate-LIST-L-02-2", "action": "deactivate_listing", "listing_id": "LIST-L-02-2", "depends_on": []},
+        {"id": "discontinue-L-02", "action": "discontinue_product", "sku": "L-02", "depends_on": ["deactivate-LIST-L-02-1", "deactivate-LIST-L-02-2"]}
+      ]
+    },
+    {
+      "id": "L-03",
+      "before": [],
+      "after": [],
+      "plan": [
+        {"id": "discontinue-L-03", "action": "discontinue_product", "sku": "L-03", "depends_on": []}
+      ]
+    },
+    {
+      "id": "L-04",
+      "before": [],
+      "after": [],
+      "plan": [
+        {"id": "discontinue-L-04", "action": "discontinue_product", "sku": "L-04", "depends_on": []}
+      ]
+    },
+    {
+      "id": "L-05",
+      "before": [],
+      "after": [],
+      "plan": [
+        {"id": "discontinue-L-05", "action": "discontinue_product", "sku": "L-05", "depends_on": []}
+      ]
+    },
+    {
+      "id": "L-06",
+      "before": [
+        {
+          "invariant_id": "discontinued_product_has_live_listing",
+          "entities": [
+            {"type": "Product", "sku": "L-06"},
+            {"type": "Listing", "id": "LIST-L-06-1"}
+          ]
+        }
+      ],
+      "after": [
+        {
+          "invariant_id": "discontinued_product_has_live_listing",
+          "entities": [
+            {"type": "Product", "sku": "L-06"},
+            {"type": "Listing", "id": "LIST-L-06-1"}
+          ]
+        }
+      ],
+      "plan": [
+        {"id": "deactivate-LIST-L-06-1", "action": "deactivate_listing", "listing_id": "LIST-L-06-1", "depends_on": []},
+        {"id": "discontinue-L-06", "action": "discontinue_product", "sku": "L-06", "depends_on": ["deactivate-LIST-L-06-1"]}
+      ]
+    }
+  ]
+}

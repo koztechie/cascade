@@ -1,11 +1,6 @@
 # Cascade — build, verify and demo the Relate store.
-# Every target runs through ./bin/relate with RELATE_PREFER=embedded: the
-# pinned engine (see RELATE_DB_VERSION) is what produced the committed store
-# and the golden fixtures, and it reproduces both byte for byte. The official
-# CLI writes the same graph with different bytes, so letting it rebuild would
-# dirty the working tree and drift the fixtures. Called directly, ./bin/relate
-# prefers the official CLI — except `serve`, which always carries this
-# project's five MCP tools (see bin/relate and scripts/relate_lib).
+# `bin/relate` always uses the pinned embedded Python client (relate_db).
+.NOTPARALLEL: # Targets share generated files and stores; make -j stays serial.
 RELATE  ?= ./bin/relate
 PYTHON  ?= python3
 STORE   := store/catalog.rl
@@ -14,26 +9,16 @@ STORE   := store/catalog.rl
 # in docs/versions.md (recreate .venv, full verify + golden + check-claims,
 # CI green) and `make check-claims` fails while the pin and that page disagree.
 RELATE_DB_VERSION := 1.2.0
-export PATH := $(HOME)/.local/bin:$(PATH)
-# Row cap (found by dry run #2): the official CLI defaults to 100 rows per
-# statement when it detects an agent harness and stdout is not a terminal.
-# Under an agent that silently truncates gate output, so verify fails for a
-# reason that has nothing to do with the store. 0 = unlimited, which is what
-# a human in a terminal gets anyway.
-export RELATE_MAX_ROWS := 0
-# Pinned engine for every target (see the header): byte-identical store and
-# golden outputs, whatever version of the official CLI happens to be installed.
-export RELATE_PREFER := embedded
 
-.PHONY: all setup venv data store check-store check-committed verify demo viewer report golden golden-update check-claims clean
+.PHONY: all setup venv data store check-store check-committed verify demo viewer report simulate-ui import-sample benchmark golden golden-update check-claims clean
 
 all: verify
 
 setup:
+	@$(PYTHON) -c 'import sys; sys.exit("Cascade requires Python 3.9 or newer") if sys.version_info < (3, 9) else None'
 	@test -x .venv/bin/python || $(MAKE) --no-print-directory venv
 	@$(RELATE) --version >/dev/null 2>&1 || { \
-	  echo "relate is not usable. Install it:"; \
-	  echo "  curl -sSfL https://relatedb.ai/install.sh | bash"; \
+	  echo "The embedded Relate client is not usable. Run 'make venv'"; \
 	  exit 1; }
 
 venv:
@@ -58,11 +43,11 @@ store: setup data
 	fi
 	@echo "rebuilding $(STORE) — this replaces whatever is in the file (explicit target)"
 	@rm -rf $(STORE)
-	$(RELATE) query --database $(STORE) < data/load.cypher
+	$(RELATE) query --database $(STORE) --write < data/load.cypher
 	$(PYTHON) scripts/normalize_store.py $(STORE)
 	@echo "built $(STORE)"
 
-# Credit-trail's lesson: validate the committed store BEFORE rebuilding it.
+# Check the committed store read-only before exercising a disposable test store.
 check-committed: setup
 	@RELATE=$(RELATE) bash scripts/check-committed.sh $(STORE)
 
@@ -70,28 +55,37 @@ check-committed: setup
 # depend on `store`, which deletes and rebuilds store/catalog.rl — a standard
 # report command could replace the user's own data with the synthetic catalog.
 # Reading must not write: these targets only require the file to exist;
-# rebuilding is the explicit `make store` verb (verify/golden keep the rebuild
-# on purpose — regenerability is what they test).
+# rebuilding is the explicit `make store` verb.
 check-store: setup
 	@test -f $(STORE) || { \
 	  echo "store/catalog.rl is missing."; \
 	  echo "Run 'make store' to build the synthetic catalog."; \
 	  exit 1; }
 
-verify: setup data check-committed store
-	@if RELATE=$(RELATE) PYTHON=$(PYTHON) bash scripts/verify.sh $(STORE); then :; else \
-	  echo "== verify: first pass hit a failure — retrying once on the same store =="; \
-	echo "== (documented transient class: one content check returns incomplete output) =="; \
-	echo "== NOTE: heuristic over three unreproduced incidents — a non-deterministic bug could pass attempt two; see docs/limitations.md =="; \
-	RELATE=$(RELATE) PYTHON=$(PYTHON) bash scripts/verify.sh $(STORE) && \
-	echo "== verify: PASSED ON SECOND PASS — first failure above; triage before trusting green =="; \
-	fi
+# Build and test only in a disposable store. A failure exits non-zero on the
+# first run; repeat explicitly when investigating a suspected transient.
+verify: setup check-committed
+	@RELATE=$(RELATE) PYTHON=$(PYTHON) bash scripts/with_test_store.sh bash scripts/verify.sh
 
 demo: setup check-store
 	@RELATE=$(RELATE) PYTHON=$(PYTHON) bash scripts/demo.sh $(STORE)
 
 viewer: setup check-store
 	$(PYTHON) scripts/build_viewer.py
+
+simulate-ui: setup check-store
+	$(RELATE) simulate-ui --database $(STORE)
+
+import-sample: setup
+	$(RELATE) import-csv \
+	  --catalog examples/import/catalog.csv \
+	  --relationships examples/import/relationships.csv \
+	  --database store/imported/sample.rl \
+	  --source-name "CC0 sample catalog with one injected price-floor defect" \
+	  --source-url "https://csvtodashboard.com/sample-products-csv"
+
+benchmark: setup
+	@.venv/bin/python benchmark/run.py
 
 report: setup check-store
 	@RELATE=$(RELATE) PYTHON=$(PYTHON) bash scripts/report.sh $(STORE)
@@ -100,14 +94,25 @@ report: setup check-store
 # `make golden`        — compares fresh outputs against the committed snapshots.
 # `make golden-update` — refreshes snapshots (only after an INTENTIONAL change;
 #                        review `git diff tests/golden` before committing).
-golden: setup store
-	@RELATE=$(RELATE) PYTHON=$(PYTHON) bash scripts/golden.sh check "$(STORE)"
+golden: setup
+	@RELATE=$(RELATE) PYTHON=$(PYTHON) bash scripts/with_test_store.sh bash scripts/golden.sh check
 
-golden-update: setup store
-	@RELATE=$(RELATE) PYTHON=$(PYTHON) bash scripts/golden.sh update "$(STORE)"
+golden-update: setup
+	@RELATE=$(RELATE) PYTHON=$(PYTHON) bash scripts/with_test_store.sh bash scripts/golden.sh update
 
 check-claims: setup check-store
 	@RELATE=$(RELATE) PYTHON=$(PYTHON) bash scripts/check_claims.sh "$(STORE)"
 
+# `clean` removes only what this repository does NOT track. It used to delete
+# data/load.cypher, data/demo_params.json and viewer.html — all three are
+# committed — which left a fresh clone broken: `make demo`, `make report` and
+# `make check-claims` read data/demo_params.json, the README links viewer.html,
+# and CI's clean-tree check went red. The same rule `make store` already states
+# ("refuses to delete a store this repository did not commit") applies here.
+# Regenerate tracked artifacts explicitly: `make data`, `make viewer`.
+# `scripts/check_claims.sh` fails while any recipe names a tracked path.
 clean:
-	rm -rf store data/load.cypher data/demo_params.json .venv viewer.html
+	rm -rf .venv store/imported
+	find . -type d -name __pycache__ -prune -exec rm -rf {} +
+	@echo "clean: removed .venv, store/imported/ and __pycache__"
+	@echo "clean: tracked files are never deleted; 'make data' / 'make viewer' regenerate them"

@@ -1,22 +1,21 @@
 #!/usr/bin/env bash
-# Run all seven demo queries (queries/01..07) with the parameters recorded
-# at data generation.
+# Run all seven demo questions with the parameters recorded at data generation.
 set -euo pipefail
 
 RELATE="${RELATE:-./bin/relate}"
-STORE="${1:-store/catalog.rl}"
-PARAMS="data/demo_params.json"
+STORE="${1:-${STORE:-store/catalog.rl}}"
+STORE_LABEL="${STORE_LABEL:-$STORE}"
+PARAMS="${PARAMS:-data/demo_params.json}"
 
 SKU=$(${PYTHON:-python3} -c "import json;print(json.load(open('$PARAMS'))['sku'])")
 FROM=$(${PYTHON:-python3} -c "import json;print(json.load(open('$PARAMS'))['merge_from'])")
 TO=$(${PYTHON:-python3} -c "import json;print(json.load(open('$PARAMS'))['merge_into'])")
 
-echo "## Cascade demo — store: $STORE"
+echo "## Cascade demo — store: $STORE_LABEL"
 
 echo
 echo "### 01 — What is within four hops of $SKU?"
-"$RELATE" query --database "$STORE" --read-only --param "sku=$SKU" --mode table \
-  < queries/01_neighbourhood.cypher
+"$RELATE" neighbourhood --database "$STORE" --sku "$SKU" --mode table
 
 echo
 echo "### 02 — Which rejected listings match a synthetic required-field contract on their marketplace route?"

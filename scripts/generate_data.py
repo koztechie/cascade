@@ -13,10 +13,13 @@ contract: it determines every generated value. verify (gate 11) proves the
 output is stable under a different PYTHONHASHSEED; the golden fixtures prove
 it is stable across refactors of this file.
 """
+import hashlib
 import json
 import os
 import random
 from pathlib import Path
+
+from relate_lib.schema import SCHEMA_STATEMENTS
 
 SEED = 42
 random.seed(SEED)
@@ -27,7 +30,8 @@ DATA = ROOT / "data"
 # generator is byte-identical under a different PYTHONHASHSEED (KidneyLoop's
 # reproducibility lesson).
 OUT = Path(os.environ.get("CASCADE_OUT") or (DATA / "load.cypher"))
-PARAMS = DATA / "demo_params.json"
+PARAMS = Path(os.environ.get("CASCADE_PARAMS_OUT") or
+              (DATA / "demo_params.json"))
 
 
 def q(s):
@@ -92,7 +96,9 @@ CHANNELS = ["Google Ads", "Meta Ads", "Email (SendPulse)", "Viber"]
 # Categories that carry TWO overlapping price rules -> counterfactual conflicts.
 CONFLICT_CATEGORIES = ["Sneakers", "Audio", "Skincare"]
 
-PRODUCT_COUNT = 600
+PRODUCT_COUNT = int(os.environ.get("CASCADE_PRODUCT_COUNT", "600"))
+if PRODUCT_COUNT < 1:
+    raise ValueError("CASCADE_PRODUCT_COUNT must be positive")
 PAGE_LIFECYCLE_POLICIES = (
     "unpublish_on_discontinuation",
     "retain_after_discontinuation",
@@ -393,12 +399,17 @@ def emit_outputs(lines, products):
     """Write the load script and the demo parameters."""
     demo_sku = pick_demo_sku(products)
 
-    DATA.mkdir(parents=True, exist_ok=True)
-    OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    PARAMS.parent.mkdir(parents=True, exist_ok=True)
+    schema = ["// Relate integrity constraints and their backing indexes."]
+    schema.extend(statement + ";" for statement in SCHEMA_STATEMENTS)
+    OUT.write_text("\n".join(schema + lines) + "\n", encoding="utf-8")
     PARAMS.write_text(json.dumps({
         "sku": demo_sku,
         "merge_from": "Sneakers",
         "merge_into": "Boots",
+        "generator_sha256": hashlib.sha256(
+            Path(__file__).read_bytes()).hexdigest(),
     }, indent=2) + "\n", encoding="utf-8")
 
     print(f"wrote {len(lines)} statements -> {OUT}")

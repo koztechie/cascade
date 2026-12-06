@@ -12,6 +12,9 @@ synthetic rules; it does not simulate a sync or predict or prevent rejections.
 The historical output below retains former labels: `feed_risks_cleared` and
 `merge counterfactual`. Query 04 is now named a merge impact inventory; it
 does not simulate a merged state.
+The old number audit's `ten tables` check only asserted that copy contained
+those words; it was not an SQL implementation or performance comparison. That
+claim is no longer used in the current README or replacement Devpost text.
 Method: a fresh `git clone` of the committed state into a neutral path
 (0 dirty files afterwards), then the three gates a judge can run, plus the
 step-46 number audit. Local paths below are normalised to `.`.

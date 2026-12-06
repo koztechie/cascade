@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   gates:
-    name: verify + golden + check-claims
+    name: verify + benchmark + golden + check-claims
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -36,12 +36,18 @@ jobs:
         with:
           python-version: "3.12"
 
-      # setup → venv (first run) → data → committed-store precheck → store →
-      # 11 gates. The retry-once policy lives in the Makefile, so the known
-      # transient class (one content check returning incomplete output) is
-      # absorbed here exactly as it is locally.
-      - name: Verify — 11 gates + committed store
+      # setup → pinned relate_db venv → read-only committed-store check →
+      # isolated generated test store → 12 gates. Failures are never retried
+      # into a green result.
+      - name: Verify — 12 gates + committed store
         run: make verify
+
+      # Exact before/after finding sets, action dependencies, and both
+      # non-graph baselines are checked without committing local timings.
+      - name: Independent 20-scenario benchmark
+        run: >-
+          .venv/bin/python benchmark/run.py
+          --output "$RUNNER_TEMP/cascade-benchmark.json"
 
       # Byte-exact parity of the demo/report/verify outputs against
       # tests/golden/ — the anchor every refactor pass relies on.

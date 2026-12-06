@@ -1,5 +1,7 @@
 __pycache__/
 *.pyc
+.pytest_cache/
 .venv/
 PROMPT.md
 *.part.mp4
+/store/imported/

@@ -1,16 +1,139 @@
 """MCP tool implementations and the TOOLS registry (moved verbatim)."""
 import json
+import re
 from pathlib import Path
 
+from .graph_walk import bounded_neighbourhood
 from .query import split_statements
+from .simulation import SimulationError, simulate_change
 
 MAX_ROWS = 200
-READ_KEYWORDS = {"MATCH", "OPTIONAL", "WITH", "RETURN", "UNWIND", "CALL",
-                 "SHOW", "EXPLAIN", "PROFILE"}
+MAX_QUERY_BYTES = 16_384
+READ_KEYWORDS = {
+    "MATCH", "OPTIONAL", "WITH", "RETURN", "UNWIND", "CALL", "SHOW",
+}
+_RELATIONSHIP = re.compile(r"\[([^\[\]]*)\]")
+_PATH_LENGTH = re.compile(
+    r"^\s*(?:(?P<exact>\d+)|(?:(?P<minimum>\d+)\s*)?\.\.\s*(?P<maximum>\d+))"
+    r"\s*(?:\{.*\})?\s*$",
+    re.IGNORECASE,
+)
+_LIMIT = re.compile(r"(?<![\w.])LIMIT\s+([^\s,;]+)", re.IGNORECASE)
 
 
 class ToolError(Exception):
     pass
+
+
+def _query_code(query):
+    """Blank literals and comments while preserving syntax and line breaks."""
+    result = list(query)
+    index = 0
+    state = "code"
+    while index < len(query):
+        current = query[index]
+        following = query[index + 1] if index + 1 < len(query) else ""
+        if state == "code":
+            if query.startswith("//", index):
+                result[index:index + 2] = "  "
+                index += 2
+                state = "line"
+                continue
+            if query.startswith("/*", index):
+                result[index:index + 2] = "  "
+                index += 2
+                state = "block"
+                continue
+            if current in ("'", '"', "`"):
+                state = current
+                result[index] = " "
+        elif state == "line":
+            if current == "\n":
+                state = "code"
+            else:
+                result[index] = " "
+        elif state == "block":
+            if query.startswith("*/", index):
+                result[index:index + 2] = "  "
+                index += 2
+                state = "code"
+                continue
+            if current != "\n":
+                result[index] = " "
+        else:
+            if current == "\\" and following:
+                result[index:index + 2] = "  "
+                index += 2
+                continue
+            if current == state:
+                if following == state:
+                    result[index:index + 2] = "  "
+                    index += 2
+                    continue
+                state = "code"
+            if current != "\n":
+                result[index] = " "
+        index += 1
+    return "".join(result)
+
+
+def _validate_bounded_query(query):
+    raw = query.strip()
+    if len(raw.encode("utf-8")) > MAX_QUERY_BYTES:
+        raise ToolError("query exceeds the 16 KiB limit")
+    code = _query_code(raw).rstrip()
+    if code.endswith(";"):
+        terminal_semicolon = len(code) - 1
+        raw = (raw[:terminal_semicolon] + raw[terminal_semicolon + 1:]).strip()
+        code = code[:-1].rstrip()
+    if ";" in code:
+        raise ToolError("read_cypher accepts one statement")
+
+    # The caller wraps this text as `CALL {\n<query>\n}\nRETURN * LIMIT …`.
+    # Banning `;` alone does not protect that wrapper: a `}` closes it early, so
+    # `… } UNION CALL { …` parses as two subqueries and is accepted (verified).
+    # Enforce the wrapper structurally — Cypher braces are balanced, so a negative
+    # depth or a non-zero final depth can only come from an attempt to escape.
+    depth = 0
+    for character in code:
+        if character == "{":
+            depth += 1
+        elif character == "}":
+            depth -= 1
+            if depth < 0:
+                raise ToolError("read_cypher accepts one statement")
+    if depth != 0:
+        raise ToolError("read_cypher accepts one statement")
+
+    for relationship in _RELATIONSHIP.finditer(code):
+        body = relationship.group(1)
+        before_properties = body.split("{", 1)[0]
+        if "*" not in before_properties:
+            continue
+        path = _PATH_LENGTH.match(before_properties.split("*", 1)[1])
+        if path is None:
+            raise ToolError(
+                "variable-length paths need a fixed maximum of 4 hops")
+        if path.group("exact") is not None:
+            maximum = int(path.group("exact"))
+        else:
+            maximum = int(path.group("maximum"))
+            minimum = int(path.group("minimum") or 1)
+            if minimum > maximum:
+                raise ToolError("variable-length path minimum exceeds maximum")
+        if maximum > 4:
+            raise ToolError("variable-length paths are limited to 4 hops")
+
+    for match in _LIMIT.finditer(code):
+        token = match.group(1)
+        if not token.isdigit() or int(token) > MAX_ROWS:
+            raise ToolError("query LIMIT must be a literal integer at most 200")
+        tail = code[match.end():].lstrip()
+        if tail and not (
+                tail.startswith("}")
+                or re.match(r"UNION\b", tail, re.IGNORECASE)):
+            raise ToolError("query LIMIT must be a standalone integer")
+    return raw
 
 
 def first_keyword(stmt):
@@ -47,13 +170,30 @@ def tool_read_cypher(conn, args, read_only=True):
     params = args.get("params")
     if params is not None and not isinstance(params, dict):
         raise ToolError("'params' must be an object")
-    cur = conn.execute(q, params)
-    rows = cur.fetchall()
-    payload = {"row_count": len(rows), "rows": rows[:MAX_ROWS]}
-    if len(rows) > MAX_ROWS:
+    if params and any(not isinstance(key, str) or not key for key in params):
+        raise ToolError("'params' keys must be non-empty strings")
+    try:
+        json.dumps(params or {})
+    except (TypeError, ValueError):
+        raise ToolError("'params' values must be JSON-compatible")
+
+    bounded_query = _validate_bounded_query(q)
+    wrapped_query = (
+        "CALL {\n" + bounded_query + "\n}\nRETURN * LIMIT "
+        + str(MAX_ROWS + 1)
+    )
+    rows = conn.execute(wrapped_query, params).fetchmany(MAX_ROWS + 1)
+    truncated = len(rows) > MAX_ROWS
+    payload = {
+        "row_count": min(len(rows), MAX_ROWS),
+        "rows": rows[:MAX_ROWS],
+    }
+    if truncated:
         payload["truncated"] = True
-        payload["note"] = ("truncated at %d rows — narrow the query "
-                           "(add a WHERE or LIMIT)" % MAX_ROWS)
+        payload["note"] = (
+            "at least %d rows matched; response capped at %d. "
+            "row_count is the number returned, not the total."
+            % (MAX_ROWS + 1, MAX_ROWS))
     return json.dumps(payload, ensure_ascii=False, default=str)
 
 
@@ -94,10 +234,19 @@ def tool_get_schema(conn, args):
 def tool_blast_radius(conn, args):
     """Domain tool: modeled direct impacts + category machinery + the bounded
     4-hop neighbourhood, with an honest label on each layer. Lookup status
-    distinguishes a missing SKU from a found SKU with no matching evidence."""
+    distinguishes a missing SKU from a found SKU with no matching evidence.
+    Required-field assessment also distinguishes absent data, a missing category
+    link, an unassessable scope, a modeled finding, and a model-scoped clear."""
     sku = args.get("sku")
     if not isinstance(sku, str) or not sku.strip():
         raise ToolError("missing 'sku' (e.g. 'PU-1004')")
+    assessment_rows = conn.execute(
+        _load_query("parts/required_field_assessment.cypher"),
+        {"sku": sku},
+    ).fetchall()
+    if len(assessment_rows) != 1:
+        raise ToolError("required-field assessment did not return one status")
+    required_field_assessment = assessment_rows[0]
     direct = conn.execute(_load_query("parts/direct_counts.cypher"),
                           {"sku": sku}).fetchall()
     if not direct:
@@ -105,6 +254,7 @@ def tool_blast_radius(conn, args):
             "status": "NOT_FOUND",
             "sku": sku,
             "message": "No Product matches this SKU in the current store.",
+            "required_field_assessment": required_field_assessment,
         }, ensure_ascii=False)
     evidence = conn.execute(_load_query("parts/direct_evidence.cypher"),
                             {"sku": sku}).fetchall()
@@ -114,16 +264,23 @@ def tool_blast_radius(conn, args):
                          if row["evidence_scope"] == "category_context"]
     category = conn.execute(_load_query("parts/category_machinery.cypher"),
                             {"sku": sku}).fetchall()
-    ball = conn.execute(_load_query("parts/impact_ball.cypher"),
-                        {"sku": sku}).fetchall()
+    neighbourhood = bounded_neighbourhood(conn, sku)
     payload = {
         "status": "FOUND",
         "sku": sku,
+        "required_field_assessment": required_field_assessment,
         "modeled_direct_counts": direct[0],
         "direct_evidence": direct_evidence,
         "category_evidence": category_evidence,
         "category_machinery": category,
-        "neighbourhood_4hops": ball,
+        "neighbourhood_4hops": neighbourhood["counts"],
+        "neighbourhood_truncated": neighbourhood["truncated"],
+        "neighbourhood_limits": {
+            "depth": neighbourhood["depth_limit"],
+            "nodes": neighbourhood["node_limit"],
+            "edges": neighbourhood["edge_limit"],
+            "reason": neighbourhood["truncation_reason"],
+        },
         "label": "direct = modeled impacts; neighbourhood = context, not breakage",
         "impact_status_legend": {
             "CONFIRMED": ("An explicit model rule matches; this confirms the "
@@ -197,12 +354,22 @@ def tool_remediation(conn, args):
     }, ensure_ascii=False, default=str)
 
 
+def tool_simulate_change(database, args):
+    proposal = args.get("proposal")
+    try:
+        result = simulate_change(database, proposal)
+    except SimulationError as error:
+        raise ToolError(str(error)) from error
+    return json.dumps(result, ensure_ascii=False, default=str)
+
+
 TOOLS = {
     "read_cypher": {
         "description": (
             "Run a read-only Cypher query against the Cascade catalog graph. "
-            "Returns rows as JSON, capped at 200 rows with a truncation "
-            "marker. Variable-length patterns such as "
+            "Returns up to 200 rows, limited to one statement, a 16 KiB query, "
+            "4-hop variable paths, and a 5-second execution budget. "
+            "Variable-length patterns such as "
             "(p:Product {sku:'...'})-[*1..4]-(x) show stored connectivity; "
             "reachability alone does not establish downstream impact. "
             "If a query returns no rows, the answer is 'no evidence in the "
@@ -215,6 +382,7 @@ TOOLS = {
                            "description": "optional parameters, e.g. {\"sku\": \"PU-1004\"}"},
             },
             "required": ["query"],
+            "additionalProperties": False,
         },
         "fn": lambda conn, args: tool_read_cypher(conn, args, read_only=True),
     },
@@ -223,7 +391,9 @@ TOOLS = {
             "Return this graph's node labels with counts and properties, and "
             "relationship types with the node patterns they connect. Call it "
             "before writing a query so labels and types are exact."),
-        "inputSchema": {"type": "object", "properties": {}},
+        "inputSchema": {
+            "type": "object", "properties": {}, "additionalProperties": False,
+        },
         "fn": tool_get_schema,
     },
     "blast_radius": {
@@ -238,7 +408,14 @@ TOOLS = {
             "(context, not breakage). Unpublish is CONFIRMED within the model; "
             "retain is CONTEXT; a missing or unsupported page policy is REVIEW. "
             "Category feed contracts are attached context, not modeled "
-            "violations. Each evidence row has a model-scoped impact_status: "
+            "violations. `required_field_assessment` distinguishes NO_DATA, "
+            "MISSING_LINK, NOT_ASSESSED, MODELED_RISK and CLEAR_WITHIN_MODEL. "
+            "This is a current-state check, not an impact of discontinuation. "
+            "The last status means each linked category has a complete stored "
+            "synthetic required mapping and all stored targets are present; "
+            "it does not establish graph completeness or external safety. "
+            "Each evidence row has a "
+            "model-scoped impact_status: "
             "CONFIRMED, CONDITIONAL, REVIEW, CONTEXT or UNKNOWN. Paths show "
             "stored connectivity, not causality."),
         "inputSchema": {
@@ -248,6 +425,7 @@ TOOLS = {
                         "description": "product SKU, e.g. \"PU-1004\""},
             },
             "required": ["sku"],
+            "additionalProperties": False,
         },
         "fn": tool_blast_radius,
     },
@@ -258,7 +436,9 @@ TOOLS = {
             "modeled marketplace route. This does not diagnose why a marketplace "
             "rejected a listing: the store contains no marketplace rejection "
             "diagnostics."),
-        "inputSchema": {"type": "object", "properties": {}},
+        "inputSchema": {
+            "type": "object", "properties": {}, "additionalProperties": False,
+        },
         "fn": tool_rejection_matches,
     },
     "remediation": {
@@ -271,7 +451,72 @@ TOOLS = {
             "Discontinued products are "
             "excluded; actual feed-sync eligibility and schedules are not "
             "modeled. Existing rejected listings still need re-submission."),
-        "inputSchema": {"type": "object", "properties": {}},
+        "inputSchema": {
+            "type": "object", "properties": {}, "additionalProperties": False,
+        },
         "fn": tool_remediation,
+    },
+    "simulate_change": {
+        "description": (
+            "Compare modeled findings before and after a typed change proposal "
+            "for one SKU. The proposal runs on a temporary copy and is rolled "
+            "back; the source store is never written. Returns added, removed "
+            "and unchanged findings with stable IDs and entity identities, "
+            "plus a dependency-ordered action plan. Supports discontinuation "
+            "and setting gtin, price or cost. This is not a feed sync or a "
+            "prediction of marketplace acceptance."),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "proposal": {
+                    "type": "object",
+                    "properties": {
+                        "version": {"type": "integer", "enum": [1]},
+                        "sku": {"type": "string"},
+                        "operation": {
+                            "oneOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string",
+                                            "enum": ["discontinue_product"],
+                                        },
+                                    },
+                                    "required": ["type"],
+                                    "additionalProperties": False,
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "type": {
+                                            "type": "string",
+                                            "enum": ["set_product_field"],
+                                        },
+                                        "field": {
+                                            "type": "string",
+                                            "enum": ["gtin", "price", "cost"],
+                                        },
+                                        "value": {
+                                            "oneOf": [
+                                                {"type": "string"},
+                                                {"type": "number"},
+                                            ],
+                                        },
+                                    },
+                                    "required": ["type", "field", "value"],
+                                    "additionalProperties": False,
+                                },
+                            ],
+                        }
+                    },
+                    "required": ["version", "sku", "operation"],
+                    "additionalProperties": False,
+                },
+            },
+            "required": ["proposal"],
+            "additionalProperties": False,
+        },
+        "fn": tool_simulate_change,
     },
 }

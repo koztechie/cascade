@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Build viewer.html — a static blast-radius view generated from the store.
 
-Runs through ./bin/relate (official CLI or embedded fallback), so it works on
-every machine this repository runs on. Output: viewer.html at the repo root,
-opens offline in any browser.
+Runs through ./bin/relate, which uses the pinned embedded Python client.
+Output: viewer.html at the repo root, opens offline in any browser.
 """
 import json
 import pathlib
@@ -16,82 +15,68 @@ DB = "store/catalog.rl"
 TEMPLATE = ROOT / "templates" / "viewer.template.html"
 OUTPUT = ROOT / "viewer.html"
 
-FOCUS_SQL = """
-MATCH (p:Product {sku: $sku})
-RETURN elementId(p) AS id, 'Product' AS label, p.name AS name
-"""
-
-NODES_SQL = """
-MATCH (p:Product {sku: $sku})-[*1..4]-(n)
-RETURN DISTINCT elementId(n) AS id, labels(n)[0] AS label,
-       coalesce(n.name, n.url, n.id, n.sku, n.source_field) AS name
-"""
-
-EDGES_SQL = """
-MATCH (p:Product {sku: $sku})-[rs*1..4]-(end)
-UNWIND rs AS r
-RETURN DISTINCT elementId(r) AS id, elementId(startNode(r)) AS a,
-       elementId(endNode(r)) AS b, type(r) AS rel
-"""
-
-# The focus product's own listings and their marketplaces: the only Listing
-# and Marketplace nodes that belong to *this* blast radius.
-OWN_SQL = """
-MATCH (l:Listing)-[:OFFERS]->(p:Product {sku: $sku})
-MATCH (l)-[:PUBLISHED_ON]->(m:Marketplace)
-RETURN elementId(l) AS lid, elementId(m) AS mid
-"""
-
-
-def query(stmt, sku):
-    cmd = [RELATE, "query", "--database", DB, "--read-only", "--mode", "json",
-           "--param", "sku=" + sku]
-    proc = subprocess.run(cmd, input=stmt, capture_output=True,
-                          text=True, cwd=ROOT)
+def neighbourhood(sku):
+    cmd = [RELATE, "neighbourhood", "--database", DB,
+           "--sku", sku, "--mode", "json"]
+    proc = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
     if proc.returncode != 0:
         sys.exit("query failed (%d): %s" % (proc.returncode,
                                             proc.stdout or proc.stderr))
-    text = proc.stdout.strip()
     try:
-        data = json.loads(text)
-    except json.JSONDecodeError:
-        data = [json.loads(line) for line in text.splitlines() if line.strip()]
-    if isinstance(data, dict):
-        for key in ("rows", "data", "records", "results"):
-            if key in data:
-                data = data[key]
-                break
-    return data if isinstance(data, list) else []
+        data = json.loads(proc.stdout)
+    except json.JSONDecodeError as error:
+        sys.exit("neighbourhood returned invalid JSON: %s" % error)
+    if not isinstance(data, dict) or not isinstance(data.get("nodes"), list):
+        sys.exit("neighbourhood returned an invalid graph")
+    return data
+
+
+def script_safe_json(value):
+    """Keep embedded JSON data inside its script element."""
+    return (json.dumps(value, ensure_ascii=False)
+            .replace("&", "\\u0026")
+            .replace("<", "\\u003c")
+            .replace(">", "\\u003e")
+            .replace("\u2028", "\\u2028")
+            .replace("\u2029", "\\u2029"))
 
 
 def main():
     params = json.loads((ROOT / "data" / "demo_params.json").read_text())
     sku = params["sku"]
 
-    focus = query(FOCUS_SQL, sku)
-    if not focus:
+    graph = neighbourhood(sku)
+    nodes = {row["id"]: row for row in graph["nodes"]}
+    focus_rows = [row for row in graph["nodes"] if row.get("focus")]
+    if len(focus_rows) != 1:
         sys.exit("focus product %r not found in %s" % (sku, DB))
-    focus_id = focus[0]["id"]
-    focus_name = focus[0].get("name") or sku
-
-    nodes = {focus_id: {"id": focus_id, "label": "Product", "name": focus_name}}
-    for row in query(NODES_SQL, sku):
-        nodes.setdefault(row["id"], row)
+    focus_id = focus_rows[0]["id"]
+    focus_name = focus_rows[0].get("name") or sku
+    edges = graph["edges"]
 
     # Keep the focus product, its own listings/marketplaces, and everything
     # that is not a sibling SKU: sibling products are context noise, and a
     # marketplace hub would drag in half the store.
     own = {focus_id}
-    for row in query(OWN_SQL, sku):
-        own.add(row["lid"])
-        own.add(row["mid"])
+    for edge in edges:
+        if edge["rel"] == "OFFERS" and focus_id in (edge["a"], edge["b"]):
+            own.add(edge["a"] if edge["b"] == focus_id else edge["b"])
+    for edge in edges:
+        if edge["rel"] != "PUBLISHED_ON":
+            continue
+        for listing_id in (edge["a"], edge["b"]):
+            other_id = edge["b"] if listing_id == edge["a"] else edge["a"]
+            if (listing_id in own
+                    and nodes.get(listing_id, {}).get("label") == "Listing"
+                    and nodes.get(other_id, {}).get("label") == "Marketplace"):
+                own.add(other_id)
     drop_labels = {"Product", "Listing", "Marketplace"}
     keep = ({i for i, r in nodes.items() if r["label"] not in drop_labels}
             | own)
     nodes = {i: r for i, r in nodes.items() if i in keep}
 
-    edges = [e for e in query(EDGES_SQL, sku)
-             if e.get("a") in keep and e.get("b") in keep]
+    edges = [edge for edge in edges
+             if edge.get("a") in keep and edge.get("b") in keep]
 
     # Drop nodes that ended up isolated (their neighbours were filtered out):
     # a floating dot is noise, not blast radius.
@@ -117,6 +102,9 @@ def main():
 
     payload = {
         "focus_name": focus_name,
+        "context_truncated": graph["truncated"],
+        "context_truncation_reason": graph["truncation_reason"],
+        "context_depth_limit": graph["depth_limit"],
         "nodes": [
             {"id": r["id"], "label": r["label"],
              "name": r.get("name") or r["label"],
@@ -127,7 +115,7 @@ def main():
     }
 
     html = TEMPLATE.read_text(encoding="utf-8")
-    html = html.replace("/*__GRAPH_DATA__*/", json.dumps(payload, ensure_ascii=False))
+    html = html.replace("/*__GRAPH_DATA__*/", script_safe_json(payload))
     OUTPUT.write_text(html, encoding="utf-8")
     print("wrote %s (%d nodes, %d edges)" %
           (OUTPUT.name, len(payload["nodes"]), len(payload["edges"])))

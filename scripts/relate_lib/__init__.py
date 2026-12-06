@@ -1,4 +1,4 @@
-"""Internal package of the `relate` CLI fallback shim.
+"""Internal package for Cascade's `relate` compatibility command.
 
 Public entry point stays `scripts/relate_compat.py` (invoked by bin/relate);
 this package only organises its internals (pass R4):

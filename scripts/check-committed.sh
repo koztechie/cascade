@@ -1,18 +1,17 @@
 #!/usr/bin/env bash
-# Credit-trail's lesson: the committed store must open read-only BEFORE we
-# rebuild it — otherwise a broken commit would never be noticed by anyone
-# who runs `make verify` (it deletes and rebuilds the store anyway).
+# The committed store must open read-only; verification runs separately on a
+# disposable generated store and never replaces this file.
 set -euo pipefail
 
 RELATE="${RELATE:-./bin/relate}"
 STORE="${1:-store/catalog.rl}"
 
 if [ ! -f "$STORE" ]; then
-  echo "-- committed store: not present (skipped)"
-  exit 0
+  echo "FAIL committed: store is missing: $STORE" >&2
+  exit 1
 fi
 
-echo "-- committed store opens read-only (pre-rebuild check)"
+echo "-- committed store opens read-only"
 if ! out=$("$RELATE" query --database "$STORE" --read-only --mode table <<'CYPHER'
 MATCH (n) RETURN count(n) AS total_nodes
 CYPHER

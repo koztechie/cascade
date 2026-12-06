@@ -1,5 +1,16 @@
 """Output rendering for query results (moved verbatim from relate_compat)."""
+import csv
 import json
+import sys
+
+
+def _text(value):
+    return "" if value is None else str(value)
+
+
+def _markdown_cell(value):
+    # A value containing `|` or a newline would otherwise break the table row.
+    return _text(value).replace("|", "\\|").replace("\r", " ").replace("\n", " ")
 
 
 def render(rows, cols, mode):
@@ -7,15 +18,18 @@ def render(rows, cols, mode):
         print(json.dumps(rows, ensure_ascii=False, default=str))
         return
     if mode == "csv":
-        print(",".join(cols))
+        # csv.writer owns the quoting; joining with "," produced columns that
+        # shifted for any value containing a comma, quote or newline.
+        writer = csv.writer(sys.stdout, lineterminator="\n")
+        writer.writerow(cols)
         for r in rows:
-            print(",".join(str(r.get(c, "")) for c in cols))
+            writer.writerow([r.get(c) for c in cols])
         return
     if mode == "markdown":
-        print("| " + " | ".join(cols) + " |")
+        print("| " + " | ".join(_markdown_cell(c) for c in cols) + " |")
         print("| " + " | ".join("---" for _ in cols) + " |")
         for r in rows:
-            print("| " + " | ".join(str(r.get(c, "")) for c in cols) + " |")
+            print("| " + " | ".join(_markdown_cell(r.get(c)) for c in cols) + " |")
         return
     if not rows:
         print("(no rows)")

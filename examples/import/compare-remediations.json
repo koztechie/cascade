@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "alternatives": [
+    {
+      "name": "Supply a verified GTIN",
+      "proposal": {
+        "version": 1,
+        "sku": "SKU-30001",
+        "operation": {
+          "type": "set_product_field",
+          "field": "gtin",
+          "value": "SYNTHETIC-GTIN-FOR-TEST"
+        }
+      }
+    },
+    {
+      "name": "Discontinue the product",
+      "proposal": {
+        "version": 1,
+        "sku": "SKU-30001",
+        "operation": {
+          "type": "discontinue_product"
+        }
+      }
+    }
+  ]
+}

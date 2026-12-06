@@ -3,6 +3,10 @@
 **Recorded:** 21 November 2026, live (not simulated) through the MCP server
 configured in `opencode.json`:
 
+> This is a historical transcript of the submitted model and early agent
+> session, not a current-state report. Dated corrections below supersede its
+> original summary where the model or evidence changed.
+
 ```text
 ./bin/relate serve --mcp stdio --database store/catalog.rl --read-only
 ```
@@ -280,5 +284,5 @@ product-level GTIN eligibility or exemptions.
 - Everything runs **read-only** through `relate serve --mcp stdio … --read-only`;
   write attempts are refused with `isError` (verified by `make verify`, check 05).
 - The whole session ran on a 2013 AMD A4-4020 (no AVX2) through the embedded
-  Python fallback — the same commands work on any modern machine via the
-  official `relate` CLI.
+  Python client. The repository now uses the pinned embedded client for every
+  command; a separately installed official `relate` CLI is not required.

@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "case_source": "Hand-authored domain cases; not generated from Cascade queries or the seed-42 demo generator.",
+  "cases": [
+    {
+      "id": "G-01",
+      "task": "Before release, add the verified identifier to G-01 and review what findings change.",
+      "sku": "G-01",
+      "operation": {"type": "set_product_field", "field": "gtin", "value": "SYNTHETIC-GTIN-G01"}
+    },
+    {
+      "id": "G-02",
+      "task": "Replace the existing identifier on G-02 with the verified identifier.",
+      "sku": "G-02",
+      "operation": {"type": "set_product_field", "field": "gtin", "value": "SYNTHETIC-GTIN-G02"}
+    },
+    {
+      "id": "G-03",
+      "task": "Add an identifier to G-03 even though its stored category mapping marks it optional.",
+      "sku": "G-03",
+      "operation": {"type": "set_product_field", "field": "gtin", "value": "SYNTHETIC-GTIN-G03"}
+    },
+    {
+      "id": "G-04",
+      "task": "Add an identifier to G-04; the only required mapping belongs to a different category.",
+      "sku": "G-04",
+      "operation": {"type": "set_product_field", "field": "gtin", "value": "SYNTHETIC-GTIN-G04"}
+    },
+    {
+      "id": "G-05",
+      "task": "Add the verified identifier to G-05 without changing its selling price.",
+      "sku": "G-05",
+      "operation": {"type": "set_product_field", "field": "gtin", "value": "SYNTHETIC-GTIN-G05"}
+    },
+    {
+      "id": "P-01",
+      "task": "Raise P-01's category-floor price to 135 before release.",
+      "sku": "P-01",
+      "operation": {"type": "set_product_field", "field": "price", "value": 135}
+    },
+    {
+      "id": "P-02",
+      "task": "Raise P-02 from its exact floor to 136 and check for newly introduced findings.",
+      "sku": "P-02",
+      "operation": {"type": "set_product_field", "field": "price", "value": 136}
+    },
+    {
+      "id": "P-03",
+      "task": "Lower P-03's price to 130 and review the modeled consequence.",
+      "sku": "P-03",
+      "operation": {"type": "set_product_field", "field": "price", "value": 130}
+    },
+    {
+      "id": "P-04",
+      "task": "Raise P-04 to 150; compare the result against both stored category rules.",
+      "sku": "P-04",
+      "operation": {"type": "set_product_field", "field": "price", "value": 150}
+    },
+    {
+      "id": "P-05",
+      "task": "Change P-05's zero price to 1 and review the stored floor rule.",
+      "sku": "P-05",
+      "operation": {"type": "set_product_field", "field": "price", "value": 1}
+    },
+    {
+      "id": "P-06",
+      "task": "Raise the price on discontinued product P-06 to 150.",
+      "sku": "P-06",
+      "operation": {"type": "set_product_field", "field": "price", "value": 150}
+    },
+    {
+      "id": "P-07",
+      "task": "Raise P-07's price even though its category has no stored price rule.",
+      "sku": "P-07",
+      "operation": {"type": "set_product_field", "field": "price", "value": 200}
+    },
+    {
+      "id": "P-08",
+      "task": "Raise P-08's price to its stored floor without changing its missing identifier.",
+      "sku": "P-08",
+      "operation": {"type": "set_product_field", "field": "price", "value": 135}
+    },
+    {
+      "id": "P-09",
+      "task": "Lower P-09's price to 130 and identify any newly matched rule.",
+      "sku": "P-09",
+      "operation": {"type": "set_product_field", "field": "price", "value": 130}
+    },
+    {
+      "id": "L-01",
+      "task": "Discontinue L-01 and review the live listing that must be deactivated first.",
+      "sku": "L-01",
+      "operation": {"type": "discontinue_product"}
+    },
+    {
+      "id": "L-02",
+      "task": "Discontinue L-02 and identify both live listings before changing its status.",
+      "sku": "L-02",
+      "operation": {"type": "discontinue_product"}
+    },
+    {
+      "id": "L-03",
+      "task": "Discontinue L-03, whose only listing is already inactive.",
+      "sku": "L-03",
+      "operation": {"type": "discontinue_product"}
+    },
+    {
+      "id": "L-04",
+      "task": "Discontinue L-04, whose only listing is pending rather than live.",
+      "sku": "L-04",
+      "operation": {"type": "discontinue_product"}
+    },
+    {
+      "id": "L-05",
+      "task": "Discontinue L-05; a similar SKU in the same category owns the live listing.",
+      "sku": "L-05",
+      "operation": {"type": "discontinue_product"}
+    },
+    {
+      "id": "L-06",
+      "task": "Reapply the discontinued status to L-06 and inspect its existing live listing finding.",
+      "sku": "L-06",
+      "operation": {"type": "discontinue_product"}
+    }
+  ]
+}

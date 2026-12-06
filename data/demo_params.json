@@ -1,5 +1,6 @@
 {
   "sku": "PU-1004",
   "merge_from": "Sneakers",
-  "merge_into": "Boots"
+  "merge_into": "Boots",
+  "generator_sha256": "328c6f6e6789d4f2099ce3d74b329ae47c3d32fd365059b00a586f21a474fc01"
 }

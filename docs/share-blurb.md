@@ -1,23 +1,28 @@
 # Share blurb — готовий текст для поширення (D55 · крок 32)
 
-**Призначення:** копі-паст для **однієї** чесної публікації (крок 56) і для статті dev.to (крок 55). Усе звірено з README і з відео — нічого не вигадувати й не переписувати на льоту.
+**Призначення:** локальна чернетка для однієї чесної публікації. Оновлено під
+перевірені CSV-імпорт і порівняння; нічого не публікувалося. Старий YouTube
+snapshot не показує цих функцій і не має рекламувати їх як демо.
 
 ---
 
-## 1. Теглайн (94 символи — ліміт заголовка 140)
+## 1. Теглайн (102 символи — ліміт заголовка 140)
 
 ```
-One Cypher query shows connected context; a separate report identifies modeled direct impacts.
+A bounded graph walk shows connected context; explicit model rules identify direct impacts separately.
 ```
 
-Той самий рядок, що в `README.md` і полі *Elevator pitch* на Devpost. Якщо змінюється, синхронізувати ці локальні копії; зовнішні сторінки оновлювати вручну.
+Це окремий рядок для поширення — **не** дослівний рядок з `README.md` (той
+починається з «Review an e-commerce catalog change…») і не текст Devpost
+pitch. Публічний Devpost pitch востаннє перевірений 05.12 і відрізняється;
+не змінювати його без окремого доручення.
 
 ---
 
 ## 2. Готовий абзац для поширення (~80 слів)
 
 ```
-What is connected to a discontinued product? Query 01 shows the bounded neighbourhood; `make report` separately identifies modeled direct impacts. A path shows a connection, not a verdict. Cascade runs on Relate as one 1.1 MB file: 1,667 nodes, 3,735 relationships, no server, no signup. It includes an offline browser viewer, eleven self-grading gates (`make verify`) and five read-only MCP tools for agents. Demo, 1:30 (submitted 27 November snapshot) → https://youtu.be/EuO9WT4_lPc · Code → https://github.com/koztechie/cascade
+Cascade now imports a product CSV and its listing/feed/rule context into a separate local Relate store. It records provenance and structural coverage, then compares two change proposals and exports Markdown or JSON. The included price-floor case is synthetic; the source store is unchanged by simulation, and nothing syncs to a marketplace. Code → https://github.com/koztechie/cascade
 ```
 
 ---
@@ -25,7 +30,7 @@ What is connected to a discontinued product? Query 01 shows the bounded neighbou
 ## 3. Короткий варіант (для соцмереж, ≤280 символів)
 
 ```
-"What is connected to this product?" — one Cypher query shows graph context; a separate report identifies modeled direct impacts. Cascade runs on Relate as one 1.1 MB file: no server, no signup, offline viewer + 5 read-only MCP tools. 1:30 demo → https://youtu.be/EuO9WT4_lPc
+New in Cascade: import product and listing/rule CSVs into a separate store, then compare two modeled changes and export Markdown/JSON. The price-floor example is synthetic; no live feed sync. Code → https://github.com/koztechie/cascade
 ```
 
 ---
@@ -48,14 +53,18 @@ What is connected to a discontinued product? Query 01 shows the bounded neighbou
 | Твердження | Де перевірено |
 | --- | --- |
 | 1.1 MB · 1,667 nodes · 3,735 relationships | README, `make check-claims` ✓ |
-| eleven gates · `== verify: OK ==` | `scripts/verify.sh` (11 маркерів), прогін 27.11 exit 0 |
-| five read-only MCP tools | `tools/list` живого сервера (`make check-claims`) |
-| Demo 1:30 | YouTube `EuO9WT4_lPc`, `duration=90` |
-| offline viewer, no server, no signup | `viewer.html` у репо, відкривається файлом |
+| twelve gates · `== verify: OK ==` | `scripts/verify.sh` (12 markers), local run 05.12 exit 0 |
+| six MCP tools: five observational + simulation | live `tools/list` and `make check-claims` |
+| source unchanged after simulation | `tests/test_simulation.py`, SHA-256 before/after |
+| offline viewer; optional local UI | `viewer.html` opens as a file; `make simulate-ui` binds only to `127.0.0.1` |
 
 ---
 
-## 6. Готові пости для кроку 56 (додано 28.11) — копі-паст
+## 6. Попередні варіанти постів (28.11; до change simulation)
+
+> Не копіювати як актуальний анонс: вони описують лише статичний viewer і
+> старий 27 November відеознімок. Перед поширенням переписати під нову
+> функцію та повторно перевірити публічні сторінки й посилання.
 
 Лічильник звірено під X: **кожен URL рахується як 23 символи**. Обидва варіанти
 пройшли §4 вище: одна публікація, без автоматизації й компенсацій, без імен
@@ -75,7 +84,7 @@ Connected context for a discontinued product; modeled direct impacts in a separa
 ```
 
 ```
-2/ Query 01 returns 476 4-hop neighbourhood rows — context, not a consequence count. For PU-1004, `make report` classifies 2 live listings as offline within the model, classifies the linked page as `CONTEXT` because its stored policy retains it, and shows the attached feed mapping as context—not a proven violation. Missing or unsupported page policies need review. One 1.1 MB file; no server or signup. 1:30 demo → https://youtu.be/EuO9WT4_lPc
+2/ The bounded BFS for PU-1004 returns 1,158 distinct nodes and 2,753 relationships within four hops — connected context, not a consequence count. Separately, `make report` classifies 2 live listings as offline within the model; the linked page is `CONTEXT` under its stored policy. One 1.1 MB file; no server or signup. 1:30 demo → https://youtu.be/EuO9WT4_lPc
 ```
 
 ```
