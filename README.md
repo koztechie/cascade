@@ -14,7 +14,7 @@ git clone https://github.com/koztechie/cascade.git && cd cascade && make verify
 
 **First result:** once `make verify` above is green, run `make simulate-ui`, search for `PU-1004`, keep **Discontinue product**, and press **Analyze change**. The model adds **2 live-listing findings** on a temporary copy; the linked page remains `CONTEXT` under its stored retain policy. The source store is unchanged, and nothing is sent to a marketplace.
 
-**Try the graph:** open [`viewer.html`](viewer.html) — offline, no install or server. For a change review, `make simulate-ui` opens a local-only interface; it is not reachable from the public internet. `make verify` runs twelve gates.
+**Try the graph:** open [`viewer.html`](viewer.html) — offline, no install, no server, no network. GitHub displays an HTML file as source rather than rendering it, so open it from the clone above (or run `make viewer` to rebuild it from the current store). For a change review, `make simulate-ui` opens a local-only interface; it is not reachable from the public internet. `make verify` runs twelve gates.
 
 **Judge path:** **Watch** the [39-second current-simulator candidate](video/cascade-review-candidate.mp4) — two live simulations, rollback, on-screen captions, no voice-over — or the [90-second submitted snapshot](https://youtu.be/EuO9WT4_lPc) *(recorded 27 Nov: its scale card still reads **3,730** relationships and **476** query rows against today's 3,735 / 478, and it opens on an SQL illustration the project has since retracted — every change is listed in the [corrections register](docs/updates.md))* → **Try** the change review above → **Verify** with `make verify` → **Explore** the [benchmark](benchmark/README.md) and [architecture map](docs/architecture.md).
 
