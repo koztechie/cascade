@@ -1,40 +1,36 @@
-# Versions and the update policy
+# Runtime and supported tools
 
-Cascade reaches one engine through two doors — the official `relate` binary
-and the embedded Python client (`relate_db`). This page records what the
-repository is tested against and the only supported way to move to a newer
-release. `make check-claims` enforces the pin below, so this page cannot
-drift away from the Makefile unnoticed.
+Cascade uses the embedded Python client for every command. `bin/relate` does
+not look for or require a separately installed Relate executable.
 
-## What is pinned
+## Required and tested versions
 
-| Component | Version | Where it lives |
+| Component | Requirement or tested version | Source |
 | --- | --- | --- |
-| Embedded engine (`relate_db`, PyPI) | **1.2.0** — `relate_db==1.2.0` | `RELATE_DB_VERSION` in the `Makefile`; installed by `make venv` |
-| Official `relate` binary | not pinned by design | installed by the user with `install.sh`; `bin/relate` prefers it whenever the CPU supports it (AVX2) |
-| Python (local build machine) | 3.14 | the machine that builds `store/catalog.rl` |
-| Python (CI) | 3.12 | `.github/workflows/ci.yml` — the wheel is `cp39-abi3`, `Requires-Python >=3.9` |
-| Browser engine (`@relate/relate-wasm`) | deferred with M3 | recorded when the live viewer lands |
+| Python | **3.9+** required by `relate_db`; CI uses **3.12**; local verification used **3.14.4** | PyPI package metadata; `.github/workflows/ci.yml` |
+| `relate_db` | **1.2.0**, pinned | `RELATE_DB_VERSION` in `Makefile` |
+| GNU Make | Required; local verification used **4.4.1** | `Makefile`; current Linux environment |
+| Bash | Required; local verification used **5.3.9** | `scripts/*.sh`; current Linux environment |
+| Git | Required for clone and the committed-store check | `make verify`, `scripts/check-committed.sh` |
+| Python `venv` support | Required for the first-run `.venv` setup; some Linux distributions package it separately (for example, `python3-venv`) | `make venv` |
 
-The **contract is behavior, not the version number**: `make verify` (11 gates
-plus the committed-store precheck), `make golden` (byte-exact demo/report/verify
-outputs) and `make check-claims` are what proves a release works here. A newer
-official binary on a judge's machine is acceptable as long as those gates pass
-— which is exactly why they run on every push and pull request.
+The project is verified on Linux x86_64. PyPI publishes a macOS ARM64 wheel for
+`relate_db==1.2.0` ([release files](https://pypi.org/project/relate-db/1.2.0/#files)),
+but a macOS ARM64 runtime environment was unavailable for this verification.
+No ARM64 runtime test was performed or is claimed. Minimum GNU Make and Bash
+versions are not separately claimed; the versions above are the confirmed
+local versions.
 
 ## Updating the engine
 
 1. Bump `RELATE_DB_VERSION` in the `Makefile`.
-2. Recreate the environment: `rm -rf .venv && make venv`.
-3. Run the **full** battery on the new version — twice, because a single run
-   can hit the documented transient class:
-   `make verify` ×2, `make golden` ×2, `make check-claims`.
-4. If an output changed **on purpose**, refresh the fixtures in the same
-   commit (`make golden-update`, then review `git diff tests/golden`).
-   If it changed **by accident**, that is a regression — do not refresh.
-5. Update the table above with the new version; until the Makefile pin, this
-   page and `.venv` agree, `check-claims` fails.
-6. Push and wait for CI to be green **on the same commit**.
+2. Recreate the virtual environment using the project's normal environment
+   setup, then run `make verify`, `make benchmark`, `make golden` and
+   `make check-claims`.
+3. If output changes intentionally, run `make golden-update` and review
+   `git diff tests/golden`. Do not refresh fixtures to hide an unexplained
+   difference.
+4. Update this table and wait for CI to pass on the same commit.
 
-A dependency change and a feature change must stay separable in the history:
-never bump the pin inside a commit that also changes behavior.
+Keep dependency updates separate from behavior changes so regressions remain
+easy to identify and reverse.
