@@ -6,7 +6,12 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT / "scripts"))
+
+from _support import ensure_runtime  # noqa: E402
+
+ensure_runtime()
 
 import relate
 from relate_lib.graph_walk import bounded_neighbourhood

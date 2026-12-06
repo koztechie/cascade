@@ -233,6 +233,17 @@ caps. The aggregate display includes 478 objects across the counted
 is still context, not an impact count. The JSON result retains node IDs,
 relationship IDs, shortest hops, limits and a truncation reason.
 
+**The walk saturates on this store, and that is a property of the data, not
+of the limit.** The category hierarchy is two levels deep, so every product
+root reaches every other product by hop 3: across five sampled SKUs the walk
+returned 1,076–1,191 nodes, 65–71% of the 1,667-node store, with **600 of 600
+products inside each one**. Consequently this traversal cannot rank, separate
+or distinguish products — two roots have almost identical neighbourhoods — and
+the 2,000-node cap never binds on a catalog of this size. It answers "what is
+near this object", nothing more. Any claim about *what a change breaks* has to
+come from the typed model findings instead, which is where the report and the
+MCP `blast_radius` tool put theirs.
+
 `queries/01_neighbourhood.cypher` remains as a legacy direct-Cypher
 small-store variant. It enumerates paths, returns **478 grouped rows** on the
 committed demo, and does not expose a stable node ID per row. That number is a
@@ -295,7 +306,14 @@ report evidence records.
 One synthetic scale run generated stores in a temporary directory, loaded them
 with the pinned Relate client, then called `bounded_neighbourhood` directly.
 The generator-selected SKU differs by size. These are single-run observations,
-not a statistical performance study or a comparison on identical roots:
+not a statistical performance study or a comparison on identical roots.
+
+**The harness for this run is not in the repository**, so nothing in the table
+can be re-executed from a clone. Treat the figures as a recorded observation,
+not as a published measurement: a number nobody can re-run is not evidence, and
+the README therefore quotes no timing from this run at all. The structural
+result — the walk hits `node_limit` at 10k and 100k products — is what the table
+is kept for:
 
 | Products | Store nodes / file | Build: generate + load | Root SKU | BFS result | Direct-call time |
 | --- | --- | --- | --- | --- | --- |

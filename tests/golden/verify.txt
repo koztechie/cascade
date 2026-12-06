@@ -8,7 +8,9 @@ Campaign | 15
 Rule     | 15     
 Segment  | 8      
 Feed     | 3      
-478 objects across the counted context labels — 1,158 distinct nodes and 2,753 distinct relationships in total; context, not an impact count.
+
+478 objects across the counted context labels — 1,158 distinct nodes and 2,753 distinct relationships in total
+600 Product nodes in this context — reachability is context, not an impact count.
 -- 02 marketplace-scoped missing-field matches
 listing  | sku     | category  | marketplace     | feed                   | missing_field
 ---------+---------+-----------+-----------------+------------------------+--------------

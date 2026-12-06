@@ -1,0 +1,28 @@
+# Optional dependencies for REBUILDING presentation assets.
+#
+# Nothing the judge is asked to run needs anything from this file:
+# `make verify`, `golden`, `check-claims`, `report`, `demo`, `simulate-ui`,
+# `import-sample` and `benchmark` use only `relate_db` (installed by
+# `make venv`) and the Python standard library. The judged demo, the store and
+# the committed screenshots work without these.
+#
+# Install only if you want to regenerate the media itself:
+#
+#   pip install -r requirements-assets.txt
+#   python3 -m playwright install chromium     # ~150 MB browser download
+#
+# System binaries required by the same scripts (not installable via pip):
+#   ffmpeg, ffprobe   - video/audio assembly   (video/*.py)
+#
+# Where each dependency is used:
+#   playwright   video/render_assets.py, video/build_review_candidate.py,
+#                docs/devto-cover.py          -> screenshots and the review clip
+#   numpy        video/build_video.py         -> the 90-second submitted video
+#   Pillow       docs/devto-cover.py          -> dev.to cover image
+#
+# Versions are deliberately not pinned: these scripts are not part of the
+# reproducibility contract above, and pinning versions that were never
+# reinstalled from scratch would claim a reproducibility we have not tested.
+playwright
+numpy
+Pillow

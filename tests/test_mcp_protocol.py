@@ -8,7 +8,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RELATE = ROOT / "bin" / "relate"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT / "scripts"))
+
+from _support import disposable_store, ensure_runtime  # noqa: E402
+
+ensure_runtime()
 
 from relate_lib.simulation import simulate_change  # noqa: E402
 
@@ -16,9 +21,9 @@ from relate_lib.simulation import simulate_change  # noqa: E402
 class MCPProtocolTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        if len(sys.argv) != 2:
-            raise RuntimeError("pass the disposable store path")
-        cls.store = Path(sys.argv.pop()).resolve()
+        # `make verify` passes a disposable store; running this file directly
+        # builds one instead of raising.
+        cls.store, _cls_params, cls.owns_store = disposable_store(sys.argv)
 
     def run_server(self, payload):
         return subprocess.run(

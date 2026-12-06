@@ -10,7 +10,7 @@ STORE   := store/catalog.rl
 # CI green) and `make check-claims` fails while the pin and that page disagree.
 RELATE_DB_VERSION := 1.2.0
 
-.PHONY: all setup venv data store check-store check-committed verify demo viewer report simulate-ui import-sample benchmark golden golden-update check-claims clean
+.PHONY: all setup venv data store check-store check-committed verify demo viewer report simulate-ui import-sample benchmark benchmark-update golden golden-update check-claims check-external clean
 
 all: verify
 
@@ -18,13 +18,13 @@ setup:
 	@$(PYTHON) -c 'import sys; sys.exit("Cascade requires Python 3.9 or newer") if sys.version_info < (3, 9) else None'
 	@test -x .venv/bin/python || $(MAKE) --no-print-directory venv
 	@$(RELATE) --version >/dev/null 2>&1 || { \
-	  echo "The embedded Relate client is not usable. Run 'make venv'"; \
+	  echo "The embedded Relate client is not usable. Run 'make venv'" >&2; \
 	  exit 1; }
 
 venv:
-	$(PYTHON) -m venv .venv
-	.venv/bin/pip install -q relate_db==$(RELATE_DB_VERSION)
-	@echo "created .venv with the embedded relate_db client (relate_db $(RELATE_DB_VERSION))"
+	@$(PYTHON) -m venv .venv
+	@.venv/bin/pip install -q relate_db==$(RELATE_DB_VERSION)
+	@echo "created .venv with the embedded relate_db client (relate_db $(RELATE_DB_VERSION))" >&2
 
 data:
 	$(PYTHON) scripts/generate_data.py
@@ -58,8 +58,8 @@ check-committed: setup
 # rebuilding is the explicit `make store` verb.
 check-store: setup
 	@test -f $(STORE) || { \
-	  echo "store/catalog.rl is missing."; \
-	  echo "Run 'make store' to build the synthetic catalog."; \
+	  echo "store/catalog.rl is missing." >&2; \
+	  echo "Run 'make store' to build the synthetic catalog." >&2; \
 	  exit 1; }
 
 # Build and test only in a disposable store. A failure exits non-zero on the
@@ -84,8 +84,18 @@ import-sample: setup
 	  --source-name "CC0 sample catalog with one injected price-floor defect" \
 	  --source-url "https://csvtodashboard.com/sample-products-csv"
 
+# Runs the benchmark exactly the way CI does: raw results go outside the tree.
+# The committed `results/latest.json` and `DEVPOST-SUMMARY.md` are a snapshot of
+# one recorded run — regenerating them on every `make benchmark` dirtied two
+# tracked files while README asserts a clean tree.
 benchmark: setup
+	@.venv/bin/python benchmark/run.py --output "$${TMPDIR:-/tmp}/cascade-benchmark.json"
+	@echo "raw results written to $${TMPDIR:-/tmp}/cascade-benchmark.json (tracked snapshot untouched)"
+
+# Deliberately refresh the committed evidence; review `git diff benchmark` after.
+benchmark-update: setup
 	@.venv/bin/python benchmark/run.py
+	@echo "wrote benchmark/results/latest.json and DEVPOST-SUMMARY.md — review 'git diff benchmark' before committing"
 
 report: setup check-store
 	@RELATE=$(RELATE) PYTHON=$(PYTHON) bash scripts/report.sh $(STORE)
@@ -102,6 +112,13 @@ golden-update: setup
 
 check-claims: setup check-store
 	@RELATE=$(RELATE) PYTHON=$(PYTHON) bash scripts/check_claims.sh "$(STORE)"
+
+# The surfaces git cannot see: Devpost, dev.to, YouTube and the live GitHub
+# README. Manual by design — CI must not depend on third-party availability,
+# and this has to keep failing until someone pastes the corrected texts.
+# See docs/updates.md for those texts.
+check-external:
+	@bash scripts/check_external.sh
 
 # `clean` removes only what this repository does NOT track. It used to delete
 # data/load.cypher, data/demo_params.json and viewer.html — all three are

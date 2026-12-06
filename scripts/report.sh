@@ -196,7 +196,7 @@ echo
 "$RELATE" query --database "$STORE" --read-only --mode markdown < queries/07_remediation.cypher
 echo
 echo "---"
-echo "_End of report. Run \`make demo\` for the interactive version or open \`viewer.html\` for the graph._"
+echo "_End of report. Run \`make demo\` for the seven-check printout or open \`viewer.html\` for the graph._"
 
 # Pass M1 legacy: the queries used to open the store read-write and
 # re-randomize shard ids; they run --read-only now, so this is a --check:

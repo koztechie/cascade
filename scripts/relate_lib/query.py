@@ -11,13 +11,15 @@ def usage(msg):
 
 
 def version():
+    from . import __version__
     try:
         import relate  # noqa: F401
     except ImportError:
         print("embedded Python client not installed; run: make venv",
               file=sys.stderr)
         sys.exit(1)
-    print("relate (embedded Python client, engine from relate_db)")
+    print("cascade %s (embedded Python client; the engine pin is "
+          "RELATE_DB_VERSION in the Makefile)" % __version__)
     sys.exit(0)
 
 

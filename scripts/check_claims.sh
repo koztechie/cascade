@@ -37,13 +37,28 @@ need_in_any() { # file, fixed-string-A, fixed-string-B, claim
 NQ=$(ls queries/*.cypher | wc -l | tr -d ' ')
 NGATE=$(grep -c 'echo "-- [0-9]' scripts/verify.sh || true)
 
-TOOLS_LINE=$(printf '%s\n' \
+# One handshake gives both the tool count and the identity the server actually
+# advertises. Taking only `tail -1` dropped serverInfo entirely, so a stale or
+# invented `version` field could ship unnoticed.
+MCP_INFO=$(printf '%s\n' \
   '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05"}}' \
   '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
-  | "$RELATE" serve --mcp stdio --database "$STORE" --read-only 2>/dev/null | tail -1)
-NTOOLS=$(printf '%s' "$TOOLS_LINE" | ${PYTHON:-python3} -c 'import json,sys; print(len(json.load(sys.stdin)["result"]["tools"]))')
+  | "$RELATE" serve --mcp stdio --database "$STORE" --read-only 2>/dev/null \
+  | ${PYTHON:-python3} -c '
+import json, sys
+replies = {}
+for line in sys.stdin:
+    line = line.strip()
+    if line:
+        message = json.loads(line)
+        replies[message.get("id")] = message
+print(len(replies[2]["result"]["tools"]))
+print(replies[1]["result"]["serverInfo"]["version"])
+') || MCP_INFO=""
+NTOOLS=$(printf '%s\n' "$MCP_INFO" | sed -n '1p')
+SERVED_VERSION=$(printf '%s\n' "$MCP_INFO" | sed -n '2p')
 
-echo "ground truth: queries=$NQ gates=$NGATE tools=$NTOOLS"
+echo "ground truth: queries=$NQ gates=$NGATE tools=$NTOOLS version=${SERVED_VERSION:-<unavailable>}"
 
 # --- live-store ground truth -------------------------------------------------
 # README:146 says check-claims reconciles "1,667 · 3,735 · 600 products · 553
@@ -90,10 +105,96 @@ else
   fi
 fi
 
+# The README table publishes four row counts and says this script re-reads them.
+# It only ever read 478; 8 / 151 / 15 were asserted indirectly by verify's
+# result-set equality. Read all four from the live store so the claim is true.
+row_count() { # <query-file> [extra relate flags...]
+  local file="$1"; shift
+  "$RELATE" query --database "$STORE" --read-only --mode json "$@" < "$file" \
+    2>/dev/null | ${PYTHON:-python3} -c \
+    'import json,sys; print(len(json.load(sys.stdin)))' || true
+}
+FROM_C=$( ${PYTHON:-python3} -c "import json;print(json.load(open('data/demo_params.json'))['merge_from'])" )
+TO_C=$( ${PYTHON:-python3} -c "import json;print(json.load(open('data/demo_params.json'))['merge_into'])" )
+N02=$(row_count queries/02_rejected_root_cause.cypher --param "sku=$DEMO_SKU")
+N03=$(row_count queries/03_orphans.cypher)
+N04=$(row_count queries/04_merge_impact_inventory.cypher --param "from=$FROM_C" --param "to=$TO_C")
+echo "live query rows: 01=$NQ01 02=$N02 03=$N03 04=$N04"
+for pair in "$N02:8" "$N03:151" "$N04:15"; do
+  got=${pair%%:*} want=${pair##*:}
+  [ -n "$got" ] || { echo "CLAIM FAIL: could not count rows for a query"; fail=1; continue; }
+  [ "$got" = "$want" ] || { echo "CLAIM FAIL: query returned $got rows, the published baseline is $want"; fail=1; }
+done
+need_in README.md "| 02 marketplace-scoped contract matches | $N02 |" \
+  "README query-02 row count matches the live store"
+need_in README.md "| 03 invisible inventory | $N03 |" \
+  "README query-03 row count matches the live store"
+need_in README.md "| 04 merge impact inventory | $N04 |" \
+  "README query-04 row count matches the live store"
+
+# README's node table publishes a six-way label breakdown and calls this script
+# the thing that reconciles it. It never did: only the four totals were read.
+# Read every component so a single drifted digit fails.
+label_count() { live_count "MATCH (n:$1) RETURN count(n) AS v"; }
+NL_PRODUCT=$(label_count Product);  NL_LISTING=$(label_count Listing)
+NL_PAGE=$(label_count Page);        NL_MAPPING=$(label_count Mapping)
+NL_RULE=$(label_count Rule);        NL_CAMPAIGN=$(label_count Campaign)
+NL_SEGMENT=$(label_count Segment);  NL_CATEGORY=$(label_count Category)
+NL_BRAND=$(label_count Brand);      NL_SUPPLIER=$(label_count Supplier)
+NL_MARKET=$(label_count Marketplace); NL_FEED=$(label_count Feed)
+COMMERCIAL=$((NL_RULE + NL_CAMPAIGN + NL_SEGMENT))
+CATALOG=$((NL_CATEGORY + NL_BRAND + NL_SUPPLIER + NL_MARKET + NL_FEED))
+echo "live labels: product=$NL_PRODUCT listing=$NL_LISTING page=$NL_PAGE mapping=$NL_MAPPING commercial=$COMMERCIAL catalog=$CATALOG"
+for pair in "$NL_PRODUCT:600" "$NL_LISTING:769" "$NL_PAGE:175" "$NL_MAPPING:34" \
+            "$COMMERCIAL:38" "$CATALOG:51"; do
+  got=${pair%%:*} want=${pair##*:}
+  [ "$got" = "$want" ] || { echo "CLAIM FAIL: store label grouping is $got, the published baseline is $want"; fail=1; }
+done
+README_TABLE_LINE=$(grep -F '— 600 products, 769 listings, 175 pages, 34 feed mappings, 38 rules/campaigns/segments, 51 catalog entities' README.md || true)
+if [ -z "$README_TABLE_LINE" ]; then
+  echo "CLAIM FAIL: README's node breakdown does not match the live label counts"
+  fail=1
+fi
+
+# viewer.html is generated from templates/ + the committed store, and is the
+# first artifact a judge opens. Every gate only ever checked the *template*,
+# so a stale artifact shipped silently: mutating the template changed nothing
+# while viewer.html kept serving the old graph.
+if "${PYTHON:-python3}" scripts/build_viewer.py >/dev/null 2>&1; then
+  if git diff --quiet -- viewer.html; then
+    echo "artifact parity: viewer.html matches its template and store"
+  else
+    echo "CLAIM FAIL: viewer.html is stale — 'make viewer' changes it (template or store drifted)"
+    git checkout -- viewer.html 2>/dev/null || true
+    fail=1
+  fi
+else
+  echo "CLAIM FAIL: scripts/build_viewer.py could not run"
+  fail=1
+fi
+
 # --- structural claims -----------------------------------------------------
 [ "$NQ" = "7" ]   || { echo "CLAIM FAIL: expected7 queries, found $NQ"; fail=1; }
 [ "$NGATE" = "12" ] || { echo "CLAIM FAIL: expected 12 verify gates, found $NGATE"; fail=1; }
 [ "$NTOOLS" = "6" ] || { echo "CLAIM FAIL: expected 6 MCP tools, found $NTOOLS"; fail=1; }
+
+# The MCP `version` must be relate_lib.__version__ (the single source of truth),
+# not a descriptive string wearing a version field's clothes.
+SOURCE_VERSION=$(${PYTHON:-python3} -c "import sys; sys.path.insert(0,'scripts'); from relate_lib import __version__; print(__version__)")
+if [ -z "$SERVED_VERSION" ]; then
+  echo "CLAIM FAIL: could not read serverInfo.version from the MCP server"
+  fail=1
+elif [ "$SERVED_VERSION" != "$SOURCE_VERSION" ]; then
+  echo "CLAIM FAIL: MCP advertises version '$SERVED_VERSION' but relate_lib.__version__ is '$SOURCE_VERSION'"
+  fail=1
+else
+  echo "serverInfo.version matches relate_lib.__version__: $SOURCE_VERSION"
+fi
+# …and the documented version must match too, otherwise bumping the source
+# alone would pass this gate: two parties moving together is invisible to a
+# two-way comparison. Three-way (docs == source == advertised) closes that.
+need_in docs/versions.md "| Cascade | **$SOURCE_VERSION**" \
+  "docs/versions.md records the same Cascade version the code reports"
 
 need_in README.md "seven numbered query files" "numbered query-file count in README"
 need_in README.md "twelve gates"           "gate count in README"
@@ -190,8 +291,11 @@ need_in docs/scenarios.md "marketplace diagnostics" \
   "scenario matrix explains the evidence needed to diagnose a rejection"
 need_not_in README.md 'missing `gtin` → rejected' \
   "README no longer presents a missing field as a proven rejection cause"
-need_in scale.html "3,735</b> relationships" \
-  "current relationship count in the scale card"
+# The scale card exists only to reproduce the 27 November video frame, so it
+# carries that day's 3,730 — pairing a current 3,735 with a historical 476 was
+# the confusion. Pin the era, not today's count.
+need_in scale.html "3,730</b> relationships" \
+  "scale card matches the 27 November frame it reproduces"
 
 # --- current BFS identity counts stay separate from the legacy path query ---
 need_in README.md "1,158 distinct nodes and 2,753 distinct relationships" \
@@ -216,6 +320,21 @@ need_in thumbnail.html "temporary-copy review" \
   "thumbnail states the model-only review boundary"
 need_not_in thumbnail.html "476" \
   "new thumbnail no longer uses the legacy query-row count"
+# scale.html deliberately still shows the historical 476: it reproduces the 27
+# November frame. What it may not do is let that number read as current, so pin
+# the visible snapshot marker instead of the number itself.
+need_in scale.html "27 Nov snapshot" \
+  "the historical scale card labels its own snapshot date"
+need_in close.html "12 gates green" \
+  "close card states the live gate count"
+need_not_in close.html "11 gates" \
+  "close card does not restate the retired gate count"
+# sql-contrast.html sits in the repo root and still reproduces a claim the
+# project retracted; it may only do so marked as illustrative and dated.
+need_in sql-contrast.html "Illustrative contrast" \
+  "SQL contrast card labels itself illustrative rather than measured"
+need_in sql-contrast.html "5b70301" \
+  "SQL contrast card records that the README section it cited was removed"
 need_in scripts/report.sh "Modeled direct impacts:" \
   "report labels the direct result as modeled"
 need_in queries/parts/direct_evidence.cypher "path_relationships" \
@@ -304,6 +423,84 @@ else
   fi
 fi
 
+# One temp workspace shared by the provenance and artifact-parity checks below.
+regen=$(mktemp -d "${TMPDIR:-/tmp}/cascade-regen.XXXXXX")
+trap 'rm -rf "$regen"' EXIT
+
+# --- provenance of the two things README tells a judge to run ---------------
+# Neither had a gate: `import-csv --source-url` was never exercised anywhere,
+# and no script ever read benchmark/results/latest.json — falsifying it to
+# precision=0 passed every gate while README calls that folder the independent
+# check.
+
+# 1) CSV import: the recorded provenance must actually round-trip.
+if [ -d examples/import ]; then
+  import_dir="$regen/import"
+  mkdir -p "$import_dir"
+  if "$RELATE" import-csv \
+       --catalog examples/import/catalog.csv \
+       --relationships examples/import/relationships.csv \
+       --database "$import_dir/provenance.rl" \
+       --source-name "gate" \
+       --source-url "https://example.test/catalog.csv" >/dev/null 2>&1; then
+    IMPORT_URL=$(printf '%s\n' 'MATCH (b:ImportBatch) RETURN b.source_url AS u' \
+      | "$RELATE" query --database "$import_dir/provenance.rl" --read-only --mode json 2>/dev/null \
+      | ${PYTHON:-python3} -c 'import json,sys; rows=json.load(sys.stdin); print(rows[0]["u"] if rows else "<none>")')
+    if [ "$IMPORT_URL" = "https://example.test/catalog.csv" ]; then
+      echo "import provenance: --source-url round-trips into ImportBatch"
+    else
+      echo "CLAIM FAIL: import-csv did not record --source-url (got '$IMPORT_URL')"
+      fail=1
+    fi
+  else
+    echo "CLAIM FAIL: import-csv failed on the committed example files"
+    fail=1
+  fi
+fi
+
+# 2) Benchmark evidence: re-run it and compare everything except timings,
+#    which legitimately move between runs.
+# The benchmark drives the embedded engine, so it must run on the pinned
+# interpreter: under a system python3 without relate_db the Cascade arm fails
+# silently (precision=n/a) and the comparison would be meaningless.
+BENCH_PYTHON="${PYTHON:-python3}"
+if [ -x .venv/bin/python ]; then BENCH_PYTHON=.venv/bin/python; fi
+if [ -f benchmark/run.py ] && [ -f benchmark/results/latest.json ]; then
+  if "$BENCH_PYTHON" benchmark/run.py --output "$regen/bench.json" \
+       >/dev/null 2>&1; then
+    if "$BENCH_PYTHON" - "$regen/bench.json" benchmark/results/latest.json <<'PY'
+import json
+import sys
+
+TIMING = ("cold_start_ms", "task_to_plan_latency_ms")
+
+
+def stable(node):
+    if isinstance(node, dict):
+        return {k: stable(v) for k, v in node.items() if k not in TIMING}
+    if isinstance(node, list):
+        return [stable(v) for v in node]
+    return node
+
+
+fresh = json.load(open(sys.argv[1]))
+recorded = json.load(open(sys.argv[2]))
+keys = ("status", "scenario_count", "repetitions_per_scenario", "metrics")
+for key in keys:
+    if stable(fresh.get(key)) != stable(recorded.get(key)):
+        print("CLAIM FAIL: benchmark/results/latest.json disagrees with a fresh run on %r" % key)
+        print("  fresh    : %s" % json.dumps(stable(fresh.get(key)), sort_keys=True)[:400])
+        print("  recorded : %s" % json.dumps(stable(recorded.get(key)), sort_keys=True)[:400])
+        sys.exit(1)
+print("benchmark evidence: correctness metrics match a fresh run (timings excluded)")
+PY
+    then :; else fail=1; fi
+  else
+    echo "CLAIM FAIL: benchmark could not be re-run to check the committed evidence"
+    fail=1
+  fi
+fi
+
 # --- destructive-target guard: the clean recipe may not name a tracked file -
 # `make clean` once deleted data/*.cypher and viewer.html, breaking a fresh
 # clone: `make demo` / `report` / `check-claims` read data/demo_params.json,
@@ -323,8 +520,31 @@ if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
       *"$tracked"*)
         echo "CLAIM FAIL: 'make clean' names tracked file '$tracked' (destructive-target guard)"
         fail=1
+        continue
         ;;
     esac
+    # A glob names no path literally, yet it still deletes one:
+    # `rm -rf data/*.cypher` used to pass this guard and then remove
+    # data/load.cypher. Compare each wildcard token as a pattern too.
+    # `set -f` is essential: without it the shell expands `data/*.cypher` to
+    # `data/load.cypher` during word-splitting, and the token that reaches the
+    # wildcard test no longer contains a wildcard.
+    set -f
+    for token in $clean_recipe; do
+      case "$token" in
+        *'*'*|*'?'*|*'['*)
+          case "$tracked" in
+            $token)
+              echo "CLAIM FAIL: 'make clean' globs over tracked file '$tracked' (destructive-target guard)"
+              fail=1
+              set +f
+              continue 2
+              ;;
+          esac
+          ;;
+      esac
+    done
+    set +f
   done < <(git ls-files)
 fi
 
@@ -337,8 +557,6 @@ fi
 # see any of that. Regenerate here and compare against the committed files.
 # The generator is byte-identical under CPython 3.12 (CI) and 3.14 (local),
 # so this holds on both runners.
-regen=$(mktemp -d "${TMPDIR:-/tmp}/cascade-regen.XXXXXX")
-trap 'rm -rf "$regen"' EXIT
 if CASCADE_OUT="$regen/load.cypher" CASCADE_PARAMS_OUT="$regen/demo_params.json" \
    ${PYTHON:-python3} scripts/generate_data.py >/dev/null 2>&1; then
   for name in load.cypher demo_params.json; do

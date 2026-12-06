@@ -297,7 +297,9 @@ _Below: the bounded 4-hop neighbourhood — context, not a breakage verdict. Mod
 | Rule | 15 |
 | Segment | 8 |
 | Feed | 3 |
-478 objects across the counted context labels — 1,158 distinct nodes and 2,753 distinct relationships in total; context, not an impact count.
+
+478 objects across the counted context labels — 1,158 distinct nodes and 2,753 distinct relationships in total
+600 Product nodes in this context — reachability is context, not an impact count.
 
 ## 2. Direct listings of `PU-1004`
 
@@ -415,4 +417,4 @@ _Counts are current missing-field matches under synthetic contracts; a backfill 
 | gtin | 41 | 59 |
 
 ---
-_End of report. Run `make demo` for the interactive version or open `viewer.html` for the graph._
+_End of report. Run `make demo` for the seven-check printout or open `viewer.html` for the graph._

@@ -13,7 +13,12 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT / "scripts"))
+
+from _support import ensure_runtime  # noqa: E402
+
+ensure_runtime()
 
 from relate_lib import import_csv as csv_import
 from relate_lib import simulation

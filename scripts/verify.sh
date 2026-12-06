@@ -133,6 +133,11 @@ if ! mcp_out=$(printf '%s\n' \
     | "$RELATE" serve --mcp stdio --database "$STORE"); then
   echo "FAIL 05: MCP server exited non-zero"; fail=1
 else
+  # The transcript is ~42 KB today. Passing it to python as MCP_OUT=... put it
+  # on the execve environment: Linux caps a single environment string at
+  # 131072 bytes, so growth would have surfaced as E2BIG, not as a failed
+  # assertion. Keep it in a file instead.
+  printf '%s\n' "$mcp_out" > "$TEST_TMP_DIR/mcp-transcript.jsonl"
   grep -Fq '"name": "read_cypher"' <<< "$mcp_out" || { echo "FAIL 05: read_cypher missing"; fail=1; }
   grep -Fq '"name": "get_schema"' <<< "$mcp_out" || { echo "FAIL 05: get_schema missing"; fail=1; }
   grep -Fq 'row_count' <<< "$mcp_out" || { echo "FAIL 05: query through MCP failed"; fail=1; }
@@ -150,12 +155,12 @@ else
     fail=1
   fi
   grep -Fq 'modeled_contract_violations_cleared' <<< "$mcp_out" || { echo "FAIL 05: remediation count missing"; fail=1; }
-  if ! MCP_OUT="$mcp_out" ${PYTHON:-python3} - <<'PY'
+  if ! MCP_TRANSCRIPT="$TEST_TMP_DIR/mcp-transcript.jsonl" ${PYTHON:-python3} - <<'PY'
 import json
 import os
 
-messages = [json.loads(line) for line in os.environ["MCP_OUT"].splitlines()
-            if line.strip()]
+with open(os.environ["MCP_TRANSCRIPT"], encoding="utf-8") as stream:
+    messages = [json.loads(line) for line in stream if line.strip()]
 response = next(message for message in messages if message.get("id") == 7)
 payload = json.loads(response["result"]["content"][0]["text"])
 row = payload["fix"][0]
@@ -278,13 +283,13 @@ PY
   grep -Fq 'direct_evidence' <<< "$mcp_out" || { echo "FAIL 05: blast_radius evidence missing"; fail=1; }
   grep -Fq 'category_evidence' <<< "$mcp_out" || { echo "FAIL 05: category evidence missing"; fail=1; }
   grep -Fq 'path_relationships' <<< "$mcp_out" || { echo "FAIL 05: blast_radius typed paths missing"; fail=1; }
-  if ! MCP_OUT="$mcp_out" ${PYTHON:-python3} - <<'PY'
+  if ! MCP_TRANSCRIPT="$TEST_TMP_DIR/mcp-transcript.jsonl" ${PYTHON:-python3} - <<'PY'
 import json
 import os
 from collections import Counter
 
-messages = [json.loads(line) for line in os.environ["MCP_OUT"].splitlines()
-            if line.strip()]
+with open(os.environ["MCP_TRANSCRIPT"], encoding="utf-8") as stream:
+    messages = [json.loads(line) for line in stream if line.strip()]
 response = next(message for message in messages if message.get("id") == 5)
 payload = json.loads(response["result"]["content"][0]["text"])
 statuses = {"CONFIRMED", "CONDITIONAL", "REVIEW", "CONTEXT", "UNKNOWN"}

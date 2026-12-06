@@ -7,6 +7,7 @@ not look for or require a separately installed Relate executable.
 
 | Component | Requirement or tested version | Source |
 | --- | --- | --- |
+| Cascade | **0.1.0** — pre-release, no CLI/MCP stability guarantee claimed | `__version__` in `scripts/relate_lib/__init__.py` |
 | Python | **3.9+** required by `relate_db`; CI uses **3.12**; local verification used **3.14.4** | PyPI package metadata; `.github/workflows/ci.yml` |
 | `relate_db` | **1.2.0**, pinned | `RELATE_DB_VERSION` in `Makefile` |
 | GNU Make | Required; local verification used **4.4.1** | `Makefile`; current Linux environment |

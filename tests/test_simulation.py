@@ -2,7 +2,6 @@
 """Bounded checks for the isolated simulation path and its local UI."""
 import hashlib
 import json
-import os
 import subprocess
 import sys
 import tempfile
@@ -14,10 +13,15 @@ from urllib.request import Request, urlopen
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from relate_lib import simulation
-from relate_lib.web import make_server
+from _support import disposable_store, ensure_runtime  # noqa: E402
+
+ensure_runtime()
+
+from relate_lib import simulation  # noqa: E402
+from relate_lib.web import make_server  # noqa: E402
 
 
 def proposal(sku, operation):
@@ -31,9 +35,10 @@ def digest(path):
 class SimulationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        if len(sys.argv) != 2:
-            raise RuntimeError("pass the disposable store path")
-        cls.store = Path(sys.argv.pop()).resolve()
+        # `make verify` passes a disposable store; running this file directly
+        # builds one instead of raising.
+        cls.store, cls.params, cls.owns_store = disposable_store(
+            sys.argv, needs_params=True)
         if not cls.store.is_file():
             raise RuntimeError("store does not exist: " + str(cls.store))
 
@@ -308,7 +313,17 @@ class SimulationTests(unittest.TestCase):
         self.assertEqual(metadata["store_version"], before_hash[:12])
         self.assertEqual(metadata["product_count"], 600)
         self.assertIsNotNone(metadata["recommended_product"])
-        self.assertIsNone(metadata["generator_matches_current_source"])
+        # The field means "the recorded fingerprint equals the current
+        # generator". For a store that is not the committed demo there is no
+        # fingerprint at all, so None is correct; for the demo, `make
+        # check-claims` gates the parity, so a False here means data/ is stale.
+        # Asserting None unconditionally made this test pass only on the
+        # disposable store `make verify` provides, and fail against
+        # store/catalog.rl — a guarantee the name did not describe.
+        if Path(self.store).resolve() == (ROOT / "store" / "catalog.rl").resolve():
+            self.assertIs(metadata["generator_matches_current_source"], True)
+        else:
+            self.assertIsNone(metadata["generator_matches_current_source"])
         self.assertTrue(products)
         self.assertTrue(all("sku" in product and "name" in product
                             for product in products))
@@ -317,7 +332,7 @@ class SimulationTests(unittest.TestCase):
 
     def test_generated_demo_metadata_matches_generator_and_store(self):
         params = json.loads(
-            Path(os.environ["PARAMS"]).read_text(encoding="utf-8"))
+            Path(self.params).read_text(encoding="utf-8"))
         self.assertEqual(
             params["generator_sha256"],
             digest(ROOT / "scripts" / "generate_data.py"))

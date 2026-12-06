@@ -5,6 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from . import __version__
 from .query import usage
 from .tools import TOOLS, ToolError
 
@@ -178,7 +179,7 @@ def mcp_loop(db):
                     "protocolVersion": SUPPORTED_PROTOCOL_VERSION,
                     "capabilities": {"tools": {}},
                     "serverInfo": {"name": "cascade",
-                                   "version": "embedded-python-client"},
+                                   "version": __version__},
                 }})
             elif method == "ping":
                 send({"jsonrpc": "2.0", "id": mid, "result": {}})

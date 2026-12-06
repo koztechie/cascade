@@ -1,9 +1,13 @@
 # Cascade — every push to main and every pull request must stay green.
 #
 # Free for a public repository (GitHub Actions minutes are unlimited on
-# public repos). The job runs exactly the three gates a local run uses, in
-# the same order, through the same Makefile targets — no CI-only logic, so a
-# green badge means the same thing as a green local `make verify`.
+# public repos). The job runs the same gates a local run does, in the same
+# order, through the same Makefile targets — plus two steps that exist only
+# here: the benchmark writes its raw results to $RUNNER_TEMP (so the
+# committed snapshot is not rewritten), and a final clean-tree assertion
+# proves none of the steps altered a tracked file. The header used to claim
+# "three gates, no CI-only logic"; it never did.
+# A green badge therefore means: local gates + tree-stable under all of them.
 name: CI
 
 on:

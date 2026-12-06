@@ -12,7 +12,7 @@
 
 **Try the graph:** open [`viewer.html`](viewer.html) — offline, no install or server. For a change review, `make simulate-ui` opens a local-only interface; it is not reachable from the public internet. `make verify` runs twelve gates.
 
-**Judge path:** **Watch** the [39-second current-simulator candidate](video/cascade-review-candidate.mp4) — two live simulations, rollback, on-screen captions, no voice-over — or the [90-second submitted snapshot](https://youtu.be/EuO9WT4_lPc) *(recorded before the simulator and benchmark; see the current repository for those)* → **Try** the change review above → **Verify** with `make verify` → **Explore** the [benchmark](benchmark/README.md) and [architecture map](docs/architecture.md).
+**Judge path:** **Watch** the [39-second current-simulator candidate](video/cascade-review-candidate.mp4) — two live simulations, rollback, on-screen captions, no voice-over — or the [90-second submitted snapshot](https://youtu.be/EuO9WT4_lPc) *(recorded 27 Nov: its scale card still reads **3,730** relationships and **476** query rows against today's 3,735 / 478, and it opens on an SQL illustration the project has since retracted — every change is listed in the [corrections register](docs/updates.md))* → **Try** the change review above → **Verify** with `make verify` → **Explore** the [benchmark](benchmark/README.md) and [architecture map](docs/architecture.md).
 
 **Why Relate:** the whole graph is one **1.1 MB** file (**1,667 nodes**, **3,735 relationships**) — no signup, standard Cypher, MCP for agents; a deterministic bounded breadth-first walk makes stored context inspectable, and `simulate_change` compares before/after model findings on a temporary copy.
 
@@ -37,7 +37,9 @@ Which rejected listings match a required-field contract on their modeled marketp
 
 The repository retains **seven numbered query files**. `queries/01_neighbourhood.cypher` is the legacy direct-Cypher path version for small stores; the demo, report and viewer use the bounded BFS command instead. Avoid the legacy path query on wide catalogs.
 
-For `PU-1004` in the committed 600-product store, the default traversal returns **1,158 distinct nodes and 2,753 distinct relationships** within four hops, without hitting its 2,000-node or 6,000-edge caps. The traversal is bounded; reachability is still context, not causality.
+For `PU-1004` in the committed 600-product store, the default traversal returns **1,158 distinct nodes and 2,753 distinct relationships** within four hops, without hitting its 2,000-node or 6,000-edge caps.
+
+**Measure the walk before trusting it: it saturates.** On this store *every* product root reaches **all 600 products** by hop 3, because the two-level category hierarchy connects the entire catalog. Across five sampled SKUs the walk returned 1,076–1,191 nodes — 65–71% of the 1,667-node store — and `neighbourhood` prints that coverage with the result. So the walk answers *what is near this object* and cannot answer *what is special about it*: reachability is context, not causality, and the caps only start to matter on a wider catalog. **The discriminative result is the typed one** — `PU-1004` goes from 0 to 2 model findings with evidence paths, which is what `make report` returns.
 
 **The walk-through, no Cypher:** run `make simulate-ui`, open its local URL, choose any SKU by search, select a discontinuation or a `gtin`, `price` or `cost` change, and press **Analyze change**. Review the model verdict, before/after finding diff, one stored evidence path, and suggested actions; copy the summary into a ticket. The proposal is evaluated on a temporary copy and rolled back, leaving the source store unchanged. This local interface does not apply the proposal to a live system.
 
@@ -113,6 +115,7 @@ the real store.
 ## How it uses Relate
 
 - **Mode:** single file (`store/catalog.rl`) — one file *is* the whole database; the interface is `relate query` on it.
+- **Why this mode:** a judge can inspect, commit, move or open that one file with no server, no signup and no directory to reconcile — and CSV imports deliberately build a separate, Git-ignored file rather than touching it.
 - **Portability:** the file carries the graph — **1,667 nodes and 3,735 relationships** in **1.1 MB**; nothing to stand up, nothing to sign up for.
 - **What the graph models:** `Product/Brand/Category/Supplier` — the catalog · `Listing/Marketplace/Feed/Mapping` — field contracts and feed destinations (`IN_CATEGORY`, `OFFERS`, `PUBLISHED_ON`, `PUBLISHES_TO`, `HAS_MAPPING`, `APPLIES_TO`) · `Rule/Campaign/Segment` — commercial machinery (`TARGETS`, `FILTERS_BY`) · `Page` — what the site shows (`FEATURES`, `COVERS`, `LINKS_TO`).
 
@@ -135,7 +138,7 @@ A path proves the link exists, not that the far end breaks: `03`/`05` report obj
 
 `make check-claims` re-reads all four row counts from the committed store, so this table cannot drift from the code. No timing column: the earlier per-query medians had no command that reproduces them through this project's `relate query` shim, and an unrepeatable number is worse than no number. The 478 grouped rows come from the legacy direct-Cypher path query on a 2013 AMD A4-4020; those rows are not distinct entity or consequence counts. The current demo uses bounded BFS instead. Current traversal scale results and limits are documented in [limitations](docs/limitations.md).
 
-A separate single-run BFS check returned the full 1,158-node / 2,753-relationship context in 0.417 s on the 600-product store; at 10,000 and 100,000 products it stopped at the 2,000-node cap. The 100,000-product direct function call took 6.119 s because the four-second budget is checked between engine queries; CLI/MCP add a five-second worker timeout. See [the scale notes](docs/limitations.md#scale-check-bounded-bfs) for that limitation and the full results.
+A separate scale run on temporary 10,000- and 100,000-product stores found the walk stopping at its 2,000-node cap in both cases, because the budget is checked between engine queries rather than during one. That run's harness does not ship with this repository, so its wall-clock numbers are recorded only as observations in [the scale notes](docs/limitations.md#scale-check-bounded-bfs), never as reproducible measurements — the same reason the timing column above was removed.
 
 ## Evidence and engineering proof
 
@@ -161,7 +164,7 @@ explicit writer — verification data is disposable, and CI asserts a clean tree
 - **Relate and connected context** — single-file store, six Cypher checks plus a bounded deterministic BFS neighbourhood, six MCP tools; context stays separate from typed modeled findings.
 - **Functionality and completeness** — twelve gates from a fresh clone; `make verify` installs its pinned client on first run, then report, demo, viewer and optional simulation UI work locally.
 - **Usefulness** — the weekly spreadsheet conversation moved into a graph; the verdict pastes into a ticket.
-- **Documentation and reproducibility** — this README; `docs/` (agent transcript, form inventory, competitor analysis, limitations); seed-42 generator; synthetic-data disclosure.
+- **Documentation and reproducibility** — this README; `docs/` (agent transcript, form inventory, the step-by-step [publication actions](docs/PUBLISH-ACTIONS.md) for the pages that cannot be fixed from git, [competitor snapshot](docs/competitor-analysis.md) — internal, Ukrainian, dated 21 Nov — limitations); seed-42 generator; synthetic-data disclosure.
 
 ## Where the data lives
 
@@ -184,7 +187,7 @@ catalog; do not use it when that file contains your own data.
 
 The [architecture map](docs/architecture.md) describes component boundaries and data flow; [limitations](docs/limitations.md) records what the current model does not establish. The submission uses Relate's single-file mode; no remote migration path is claimed or tested.
 
-**Licenses.** [MIT](LICENSE) here. The upstream product rows in [`examples/import/upstream-products-100.csv`](examples/import/upstream-products-100.csv) are publisher-labeled **CC0**; their source, hash and transformations are documented alongside the import example. **cytoscape.js** (MIT) is vendored; **Relate** and **`relate_db`** are **Apache-2.0**, installed by you, not vendored; the viewer embeds no fonts. The [review-video candidate](video/cascade-review-candidate.mp4) linked above is a separate artifact of this repository — on-screen captions and a score synthesized by [`video/build_review_candidate.py`](video/build_review_candidate.py), with no voice-over; its [cover](video/thumbnail-review-candidate.png) is built the same way. The [submitted video](https://youtu.be/EuO9WT4_lPc) is a separate historical snapshot; this checkout does not include source material that verifies its narration provenance.
+**Licenses.** [MIT](LICENSE) here. The upstream product rows in [`examples/import/upstream-products-100.csv`](examples/import/upstream-products-100.csv) are publisher-labeled **CC0**; their source, hash and transformations are documented alongside the import example. **cytoscape.js** (MIT) is vendored; **Relate** and **`relate_db`** are **Apache-2.0**, installed by you, not vendored; the viewer embeds no fonts. The [review-video candidate](video/cascade-review-candidate.mp4) linked above is a separate artifact of this repository — on-screen captions and a score generated by [`video/build_review_candidate.py`](video/build_review_candidate.py) through this repository's own `video/build_video.py::build_score`, with no voice-over; its [cover](video/thumbnail-review-candidate.png) is built by the same script. Rebuilding either asset is optional and needs `playwright` + a chromium download, `ffmpeg`/`ffprobe` and `numpy`, all declared in [`requirements-assets.txt`](requirements-assets.txt); no judged command depends on them. The [submitted video](https://youtu.be/EuO9WT4_lPc) is a separate historical snapshot; this checkout does not include source material that verifies its narration provenance.
 
 *Neo4j and Cypher are trademarks or registered trademarks of Neo4j, Inc. or its subsidiaries in the United States and/or other countries. Used here only to identify the product this project runs on.*
 

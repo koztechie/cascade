@@ -216,16 +216,27 @@ def run_neighbourhood_cli(argv):
     else:
         render(result["counts"],
                ["type", "objects"], args.mode)
+        # A markdown table runs until the next blank block: without this blank
+        # line the summary below is absorbed as a malformed single-cell row.
+        print()
         # `counts` deliberately covers only the counted context labels, so the
         # table sums to far fewer objects than the walk actually visited. Without
         # this line a reader who compares the table with README's
         # "1,158 distinct nodes" sees two numbers that never reconcile.
         print("%d objects across the counted context labels — %s distinct "
-              "nodes and %s distinct relationships in total; context, not an "
-              "impact count."
+              "nodes and %s distinct relationships in total"
               % (sum(row["objects"] for row in result["counts"]),
                  format(len(result["nodes"]), ","),
                  format(len(result["edges"]), ",")))
+        # Say how much of the product catalog one walk swallowed: on this store
+        # it is every product, which is exactly why this number must never be
+        # read as an impact count.
+        products = sum(1 for node in result["nodes"] if node["label"] == "Product")
+        if products:
+            print("%s Product nodes in this context — reachability is context, "
+                  "not an impact count." % format(products, ","))
+        elif result["counts"]:
+            print("Context, not an impact count.")
         if result["truncated"]:
             print(
                 "Context truncated at %s (%s); direct findings are separate."
