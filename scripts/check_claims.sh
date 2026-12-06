@@ -52,11 +52,14 @@ for line in sys.stdin:
     if line:
         message = json.loads(line)
         replies[message.get("id")] = message
-print(len(replies[2]["result"]["tools"]))
+tools = replies[2]["result"]["tools"]
+print(len(tools))
 print(replies[1]["result"]["serverInfo"]["version"])
+print(",".join(sorted(t["name"] for t in tools)))
 ') || MCP_INFO=""
 NTOOLS=$(printf '%s\n' "$MCP_INFO" | sed -n '1p')
 SERVED_VERSION=$(printf '%s\n' "$MCP_INFO" | sed -n '2p')
+ADVERTISED=$(printf '%s\n' "$MCP_INFO" | sed -n '3p')
 
 echo "ground truth: queries=$NQ gates=$NGATE tools=$NTOOLS version=${SERVED_VERSION:-<unavailable>}"
 
@@ -190,6 +193,22 @@ elif [ "$SERVED_VERSION" != "$SOURCE_VERSION" ]; then
 else
   echo "serverInfo.version matches relate_lib.__version__: $SOURCE_VERSION"
 fi
+
+# `tools/list` iterates a hand-written `tool_names` list, not the TOOLS dict:
+# a tool registered in `tools.py` but missing from that list was unreachable
+# while still counting as "6 tools". The count alone cannot see the difference.
+REGISTRY=$(cd scripts && ${PYTHON:-python3} -c '
+from relate_lib.tools import TOOLS
+print(",".join(sorted(TOOLS)))')
+if [ -z "$ADVERTISED" ]; then
+  echo "CLAIM FAIL: could not read the advertised tool names"
+  fail=1
+elif [ "$ADVERTISED" != "$REGISTRY" ]; then
+  echo "CLAIM FAIL: tools/list advertises [$ADVERTISED] but tools.py registers [$REGISTRY]"
+  fail=1
+else
+  echo "tools/list matches the TOOLS registry: $ADVERTISED"
+fi
 # …and the documented version must match too, otherwise bumping the source
 # alone would pass this gate: two parties moving together is invisible to a
 # two-way comparison. Three-way (docs == source == advertised) closes that.
@@ -239,8 +258,16 @@ need_in docs/architecture.md "schema.py" \
   "architecture records the shared integrity-constraint implementation"
 need_in queries/02_rejected_root_cause.cypher "PUBLISHES_TO" \
   "contract-match query follows the feed-to-marketplace edge"
-need_in scripts/verify.sh "actual == expected" \
-  "verify asserts the exact marketplace/feed contract-match result set"
+# The old form of this check grepped for the substring "actual == expected",
+# which still matched after an injection changed the assertion to
+# `expected = actual` — it verified the assertion's presence, not its sense.
+# Pin the whole comparison and one hardcoded expectation instead: the
+# expectation must be data, built separately from the query result.
+need_in scripts/verify.sh \
+  "assert len(rows) == len(expected) and actual == expected" \
+  "verify compares the query result against a separately built expected set"
+need_in scripts/verify.sh '("L-0081-0", "BR-1081", "Haircare", "Google Shopping", "Google Merchant Center", "gtin")' \
+  "the expected marketplace/feed set is hardcoded data, not derived from actual"
 need_in scripts/demo.sh "on their marketplace route" \
   "demo labels these as marketplace-scoped model matches"
 need_in scripts/demo.sh "synthetic required-field contract" \

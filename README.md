@@ -4,11 +4,15 @@
 
 **Review an e-commerce catalog change before release with graph context and model-scoped findings.**
 
+```bash
+git clone https://github.com/koztechie/cascade.git && cd cascade && make verify
+```
+
 **At a glance:**
 
 **The problem:** an e-commerce change can involve feeds, listings, rules, campaigns and pages. The relevant context is scattered across spreadsheets and tribal knowledge, so teams have to piece it together by hand.
 
-**First result:** run `make simulate-ui`, search for `PU-1004`, keep **Discontinue product**, and press **Analyze change**. The model adds **2 live-listing findings** on a temporary copy; the linked page remains `CONTEXT` under its stored retain policy. The source store is unchanged, and nothing is sent to a marketplace.
+**First result:** once `make verify` above is green, run `make simulate-ui`, search for `PU-1004`, keep **Discontinue product**, and press **Analyze change**. The model adds **2 live-listing findings** on a temporary copy; the linked page remains `CONTEXT` under its stored retain policy. The source store is unchanged, and nothing is sent to a marketplace.
 
 **Try the graph:** open [`viewer.html`](viewer.html) — offline, no install or server. For a change review, `make simulate-ui` opens a local-only interface; it is not reachable from the public internet. `make verify` runs twelve gates.
 
@@ -53,8 +57,14 @@ For `PU-1004` in the committed 600-product store, the default traversal returns 
 
 ```bash
 git clone https://github.com/koztechie/cascade.git && cd cascade
-make verify
+make verify          # twelve gates; the first run also creates .venv from PyPI
+make simulate-ui     # then: the local change review it prints a URL for
+make report          # then: the paste-into-a-ticket verdict
 ```
+
+This is the same order the judge path above promises — verify, then try, then
+read the verdict. `make report` prints and exits; `make simulate-ui` serves
+until you stop it with Ctrl-C.
 
 Requires Python 3.9+, GNU Make and Bash; on some Linux distributions, install
 the `python3-venv` package as well. `make verify` creates `.venv` and installs

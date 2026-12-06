@@ -785,7 +785,8 @@ if ! (
     PYTHONPATH="$PWD/scripts" .venv/bin/python tests/test_import_csv.py &&
     PYTHONPATH="$PWD/scripts" .venv/bin/python tests/test_graph_walk.py &&
     PYTHONPATH="$PWD/scripts" .venv/bin/python tests/test_viewer_safety.py &&
-    PYTHONPATH="$PWD/scripts" .venv/bin/python tests/test_mcp_protocol.py "$STORE"
+    PYTHONPATH="$PWD/scripts" .venv/bin/python tests/test_mcp_protocol.py "$STORE" &&
+    PYTHONPATH="$PWD/scripts" .venv/bin/python tests/test_error_paths.py
 ); then
   echo "FAIL 12: simulation, import, bounded traversal, MCP or local UI test failed"
   fail=1
