@@ -141,6 +141,21 @@ need_in README.md "| 03 invisible inventory | $N03 |" \
 need_in README.md "| 04 merge impact inventory | $N04 |" \
   "README query-04 row count matches the live store"
 
+# Two further README figures were published with nothing re-reading them: a
+# mutation turning "47 products lack gtin" into 470 and "59 product × feed
+# matches" into 590 passed all four gates (found by the mutation registry).
+# Both are recomputed from the live store instead of being trusted.
+N05=$(row_count queries/05_rejection_risk.cypher)
+if [ -z "$N05" ]; then
+  echo "CLAIM FAIL: could not count rows for query 05"
+  fail=1
+else
+  need_in README.md "$N05 product × feed matches" \
+    "README modeled product/feed match count matches live query 05"
+fi
+need_in README.md "$((NPROD - NGTIN)) products lack \`gtin\`" \
+  "README missing-gtin product count matches the live store"
+
 # README's node table publishes a six-way label breakdown and calls this script
 # the thing that reconciles it. It never did: only the four totals were read.
 # Read every component so a single drifted digit fails.
@@ -193,6 +208,26 @@ fi
 [ "$NQ" = "7" ]   || { echo "CLAIM FAIL: expected7 queries, found $NQ"; fail=1; }
 [ "$NGATE" = "12" ] || { echo "CLAIM FAIL: expected 12 verify gates, found $NGATE"; fail=1; }
 [ "$NTOOLS" = "6" ] || { echo "CLAIM FAIL: expected 6 MCP tools, found $NTOOLS"; fail=1; }
+
+# `need_in README.md "1,667"` proves the string exists SOMEWHERE, so changing
+# one of its four occurrences passed every gate. Any thousands-separated number
+# in the README must be a figure that has been reviewed: an unrecognised one is
+# a claim nobody decided to publish.
+for figure in $(grep -oE '[0-9]{1,3}(,[0-9]{3})+' README.md | sort -u); do
+  case " 1,667 3,735 2,000 6,000 10,000 100,000 " in
+    *" $figure "*) ;;
+    *) echo "CLAIM FAIL: README quotes $figure, which is not a reviewed figure"; fail=1 ;;
+  esac
+done
+
+# A gate can be green because it compares, or because it stopped comparing.
+# Inserting `expected = actual` above gate-02 — leaving the pinned line
+# byte-identical — passed every gate, because the pin checks presence, not
+# meaning. Ban the tautology itself.
+need_not_in scripts/verify.sh "expected = actual" \
+  "an assertion that assigns instead of comparing"
+need_not_in scripts/verify.sh "assert True" \
+  "a vacuous assertion"
 
 # The MCP `version` must be relate_lib.__version__ (the single source of truth),
 # not a descriptive string wearing a version field's clothes.

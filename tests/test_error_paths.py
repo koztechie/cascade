@@ -4,8 +4,8 @@
 Every case here is a wrong input rather than a happy path: a malformed
 comparison, an unknown command, a busy port, a missing store. Those are what a
 first-time user or a skeptical judge actually types, and they were the least
-exercised code in the project — `scripts/relate_lib` measured 81% line coverage
-with these branches missing.
+exercised code in the project — these branches were missing until this file
+existed.
 
 Run directly (`python3 tests/test_error_paths.py`) or through `make verify`.
 """
@@ -235,6 +235,22 @@ class CommandLineErrorTests(unittest.TestCase):
         self.assertIn("already in use", message)
         self.assertIn("--port", message)
         self.assertNotIn("Traceback", message)
+
+    def test_port_out_of_range_is_rejected_before_binding(self):
+        # The range check is the only thing between a typo and a server trying
+        # to bind port 65536; disabling it left every gate green, because no
+        # test ever passed an out-of-range port.
+        for port in ("0", "65536"):
+            with self.subTest(port=port):
+                stderr = io.StringIO()
+                with contextlib.redirect_stderr(stderr):
+                    with self.assertRaises(SystemExit) as caught:
+                        web.run_simulation_ui(
+                            ["--database", str(ROOT / "store" / "catalog.rl"),
+                             "--port", port])
+                # argparse prints the reason to stderr and exits with 2.
+                self.assertEqual(caught.exception.code, 2)
+                self.assertIn("between 1 and 65535", stderr.getvalue())
 
 
 class ReportAssemblyTests(unittest.TestCase):
