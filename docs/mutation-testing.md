@@ -5,8 +5,8 @@ product is correct, or because the gates never look at the broken part. This
 page records the only way found to tell those apart — inject a real defect into
 a throwaway clone and see whether a gate still says `OK`.
 
-Each row below was run on 2026-12-07 (2 cores, idle load ≈ 1.0) against a fresh
-clone of the repository, in this order:
+Each row below was run on 2026-12-07 (2 cores) against a fresh copy of the
+tracked files, in this order:
 
 1. clone into a scratch directory (the working tree is never touched),
 2. apply exactly one edit described in the row,
@@ -91,12 +91,22 @@ same kind of unverifiable claim this page exists to prevent.
 
 ## Reproducing
 
-The batch script lives outside the repository (it clones into a scratch
-directory and never writes to the working tree) and its full stdout is the table
-above. To re-run: recreate the same 23 one-line edits in a throwaway clone, run
-one gate each, and compare `CAUGHT`/`ESCAPED` counts with this page. A row that
-flips from `CAUGHT` to `ESCAPED` means a gate was weakened — that regression is
-exactly what this registry is for.
+The batch lives in this repository as `scripts/mutation_run.sh`. It copies the
+tracked files (`git ls-files`) into a scratch directory — so an intentionally
+untracked file can never leak into a run — applies one defect per row, checks
+the defect is present before running anything, and never writes to the working
+tree.
+
+```
+bash scripts/mutation_run.sh                      # ~20 min on 2 cores
+WORK=/some/dir bash scripts/mutation_run.sh       # choose the scratch dir
+ONLY="H1b G1" bash scripts/mutation_run.sh         # re-run a subset
+```
+
+A full run must print `TOTAL=23 CAUGHT=22 ESCAPED=1 SKIPPED=0 CONTROL=PASS`.
+Anything else means either a gate or a mutation changed, and this file is what
+says which is which. A row that flips from `CAUGHT` to `ESCAPED` means a gate
+was weakened — that regression is exactly what this registry is for.
 
 ## How to refute this page
 

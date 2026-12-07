@@ -246,7 +246,7 @@ list.
 
 ---
 
-## 7. GitHub — nothing to do
+## 7. GitHub — nothing to do by hand, but verify Pages
 
 Verified: the public README is byte-identical to the pushed commit, every
 relative link returns 200, the CI badge reads `success`, the repo is public,
@@ -255,6 +255,30 @@ not archived, and carries `relate` + `relate-neo4j-hackathon`.
 ```bash
 curl -sL https://raw.githubusercontent.com/koztechie/cascade/main/README.md | cmp - README.md && echo "identical"
 ```
+
+**GitHub Pages (enabled 2026-12-07, workflow build).** The site publishes
+exactly two files — `viewer.html` as `index.html` and its vendored cytoscape
+library — and `.github/workflows/pages.yml` fails the build if the file count
+ever stops being 2, so nothing else in this repository can leak to the public
+URL. Enable it again with
+`gh api -X POST repos/koztechie/cascade/pages -f build_type=workflow`
+if it is ever turned off.
+
+```bash
+# root = the viewer, byte-identical to the committed file
+curl -s https://koztechie.github.io/cascade/ | cmp - viewer.html && echo "identical"
+# every other path must be 404 — docs, scripts, workflows, README
+for p in docs/PUBLISH-ACTIONS.md docs/mutation-testing.md README.md \
+         scripts/check_claims.sh .github/workflows/pages.yml; do
+  printf '%-42s %s\n' "$p" \
+    "$(curl -s -o /dev/null -w '%{http_code}' https://koztechie.github.io/cascade/$p)"
+done
+# and the library the page loads must be served, not 404
+curl -s -o /dev/null -w '%{http_code} %{size_download}B\n' \
+  https://koztechie.github.io/cascade/vendor/cytoscape.min.js
+```
+
+Expected: `identical`, five `404` lines, `200 372530B`.
 
 Re-run after the next push.
 

@@ -24,6 +24,7 @@ here=$(cd "$(dirname "$0")/.." && pwd)
 cd "$here"
 fail=0
 UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122 Safari/537.36'
+PAGES='https://koztechie.github.io/cascade/'
 
 fetch() { # url -> body on stdout, or empty + non-zero
   curl -sSL --compressed --max-time 45 -A "$UA" -H 'Accept-Language: en' "$1" 2>/dev/null
@@ -139,6 +140,35 @@ check_reachable 'https://youtu.be/EuO9WT4_lPc' 'the submitted demo video'
 check_reachable 'https://github.com/koztechie/cascade' 'the repository'
 check_reachable 'https://github.com/koztechie/cascade/actions/workflows/ci.yml/badge.svg' 'the CI badge'
 
+say "-- hosted viewer (GitHub Pages: two files, nothing else)"
+# README now tells judges to open this URL, so it is a claim like any other and
+# has to be checked from outside the repository.
+fetch "$PAGES" > "$TMP/pages-index.html" || true
+fetch 'https://raw.githubusercontent.com/koztechie/cascade/main/viewer.html' > "$TMP/pages-source.html" || true
+if [ ! -s "$TMP/pages-index.html" ]; then
+  problems+=("the hosted viewer URL returns nothing — is Pages still enabled? (see docs/PUBLISH-ACTIONS.md §7)")
+elif [ ! -s "$TMP/pages-source.html" ]; then
+  problems+=("could not fetch the pushed viewer.html to compare against the hosted copy")
+elif ! diff -q "$TMP/pages-index.html" "$TMP/pages-source.html" >/dev/null; then
+  problems+=("the hosted viewer differs from the pushed viewer.html ($(diff -u "$TMP/pages-source.html" "$TMP/pages-index.html" | grep -c '^[-+]') differing lines) — push, or inspect .github/workflows/pages.yml")
+else
+  code=$(curl -sSL -o /dev/null -w '%{http_code}' --max-time 45 \
+    "$PAGES""vendor/cytoscape.min.js" 2>/dev/null)
+  if [ "$code" != "200" ]; then
+    problems+=("the hosted viewer's library returns $code — the page cannot load offline either")
+  fi
+  # The workflow asserts a two-file site; re-assert it from the outside, because
+  # "the workflow says two" and "the site serves two" are different claims.
+  for hidden in docs/PUBLISH-ACTIONS.md docs/mutation-testing.md README.md \
+               scripts/check_claims.sh .github/workflows/pages.yml; do
+    code=$(curl -sSL -o /dev/null -w '%{http_code}' --max-time 45 \
+      "$PAGES$hidden" 2>/dev/null)
+    if [ "$code" != "404" ]; then
+      problems+=("Pages serves $code for /$hidden — the site is publishing more than viewer.html and its library")
+    fi
+  done
+fi
+
 say ""
 if [ "${#problems[@]}" -eq 0 ]; then
   say "== check-external: OK — published surfaces match the repository =="
@@ -155,6 +185,7 @@ for p in "${problems[@]}"; do
     *Devpost*) printf '      fix: paste docs/devpost-description.md (Story) — see docs/devpost-submission-form.md for the field map\n' ;;
     *dev.to*)   printf '      fix: append UPD #5 from docs/devto-article.md — do not rewrite the published body\n' ;;
     *"GitHub's README"*|*"GitHub README link"*) printf '      fix: commit and push, then re-run this script\n' ;;
+    *hosted\ viewer*|*Pages\ serves*|*"cannot load offline"*) printf '      fix: push the viewer, or re-check .github/workflows/pages.yml — see docs/PUBLISH-ACTIONS.md §7\n' ;;
     *)          printf '      fix: none prepared — decide this manually\n' ;;
   esac
 done
