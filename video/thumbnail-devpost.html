@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cascade — Devpost thumbnail</title>
+<!--
+  Source of truth for video/thumbnail-devpost.png (1800x1200, 3:2).
+
+  Render with:  python3 video/render_thumbnail.py
+
+  Concept: sell the outcome, not a metric. The graph on the right is an
+  auxiliary metaphor — one changed node with two flagged neighbours — and the
+  numbers shown are the demo's own (one proposed discontinuation -> two live
+  listing findings), never query-row counts.
+-->
+<style>
+  :root {
+    --bg: #0E1116;
+    --bg-deep: #0C0F16;
+    --ink: #EFF6FC;
+    --accent: #58A6FF;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 1800px; height: 1200px;
+    background:
+      radial-gradient(1200px 800px at 78% 46%, rgba(88,166,255,0.10), transparent 62%),
+      linear-gradient(160deg, var(--bg) 0%, var(--bg-deep) 100%);
+    overflow: hidden;
+    font-family: "Inter", "DejaVu Sans", system-ui, -apple-system, "Segoe UI",
+                 Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  .frame { position: relative; width: 1800px; height: 1200px; padding: 104px 96px; }
+
+  .copy { position: relative; z-index: 2; width: 1010px; }
+
+  .brand {
+    font-size: 30px; font-weight: 600; letter-spacing: 0.44em;
+    color: rgba(239,246,252,0.86);
+  }
+  .powered {
+    margin-top: 22px; font-size: 21px; font-weight: 500;
+    letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--accent);
+    display: flex; align-items: center; gap: 14px;
+  }
+  .powered::before {
+    content: ""; width: 9px; height: 9px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 14px rgba(88,166,255,0.9);
+  }
+
+  h1 {
+    margin-top: 72px;
+    font-size: 96px; line-height: 1.04; font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  h1 .hl { color: var(--accent); }
+
+  .rule {
+    width: 168px; height: 4px; margin-top: 46px;
+    background: linear-gradient(90deg, var(--accent), rgba(88,166,255,0.15));
+    border-radius: 2px;
+  }
+
+  .sub {
+    margin-top: 36px; font-size: 37px; font-weight: 500;
+    color: rgba(239,246,252,0.74); letter-spacing: -0.01em;
+  }
+
+  .proof {
+    margin-top: 64px; display: inline-flex; align-items: center; gap: 30px;
+    padding: 28px 44px;
+    border: 1.5px solid rgba(88,166,255,0.42);
+    background: rgba(88,166,255,0.07);
+    border-radius: 16px;
+    box-shadow: 0 0 60px rgba(88,166,255,0.10) inset;
+  }
+  .proof .side { font-size: 35px; font-weight: 600; letter-spacing: -0.01em; }
+  .proof .side .n {
+    color: var(--accent); font-weight: 800; font-size: 43px;
+    font-variant-numeric: tabular-nums;
+  }
+  .proof .arrow { font-size: 34px; color: rgba(239,246,252,0.55); }
+
+  .foot {
+    margin-top: 56px;
+    font-size: 24px; letter-spacing: 0.06em;
+    color: rgba(239,246,252,0.52);
+  }
+
+  /* Auxiliary metaphor: one changed node, two flagged neighbours.
+     Kept clear of the copy column: left-most node starts past x=1100. */
+  .graph { position: absolute; right: 24px; top: 96px; width: 700px; height: 1010px; z-index: 1; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="copy">
+    <div class="brand">CASCADE</div>
+    <div class="powered">Powered by Relate</div>
+
+    <h1>Know what <span class="hl">breaks</span><br>before you change it.</h1>
+    <div class="rule"></div>
+    <div class="sub">E-commerce catalog change impact analysis</div>
+
+    <div class="proof">
+      <span class="side"><span class="n">1</span> proposed change</span>
+      <span class="arrow">→</span>
+      <span class="side"><span class="n">2</span> live listings flagged</span>
+    </div>
+  </div>
+
+  <div class="foot">Modeled direct impacts · Illustrative scenario</div>
+
+  <svg class="graph" viewBox="0 0 760 1010" fill="none" aria-hidden="true">
+    <g stroke="#58A6FF" stroke-opacity="0.22" stroke-width="2">
+      <path d="M330 470 L150 300"/><path d="M330 470 L520 250"/>
+      <path d="M330 470 L600 520"/><path d="M330 470 L470 660"/>
+      <path d="M330 470 L170 620"/><path d="M150 300 L60 190"/>
+      <path d="M150 300 L90 420"/><path d="M520 250 L640 130"/>
+      <path d="M520 250 L690 330"/><path d="M600 520 L700 640"/>
+      <path d="M470 660 L560 800"/><path d="M470 660 L330 780"/>
+      <path d="M170 620 L60 760"/><path d="M170 620 L110 500"/>
+      <path d="M330 780 L250 900"/><path d="M560 800 L640 930"/>
+    </g>
+    <g fill="#EFF6FC" fill-opacity="0.16" stroke="#EFF6FC" stroke-opacity="0.35" stroke-width="2">
+      <circle cx="150" cy="300" r="20"/><circle cx="520" cy="250" r="20"/>
+      <circle cx="600" cy="520" r="20"/><circle cx="170" cy="620" r="20"/>
+      <circle cx="60" cy="190" r="14"/><circle cx="90" cy="420" r="14"/>
+      <circle cx="640" cy="130" r="14"/><circle cx="690" cy="330" r="14"/>
+      <circle cx="700" cy="640" r="14"/><circle cx="560" cy="800" r="20"/>
+      <circle cx="330" cy="780" r="20"/><circle cx="60" cy="760" r="14"/>
+      <circle cx="110" cy="500" r="14"/><circle cx="250" cy="900" r="14"/>
+      <circle cx="640" cy="930" r="14"/>
+    </g>
+    <!-- the change: one node, two flagged neighbours -->
+    <g>
+      <circle cx="330" cy="470" r="58" fill="#58A6FF" fill-opacity="0.10"
+              stroke="#58A6FF" stroke-opacity="0.45" stroke-width="2"/>
+      <circle cx="470" cy="660" r="34" fill="#58A6FF" fill-opacity="0.92"/>
+      <circle cx="690" cy="330" r="34" fill="#58A6FF" fill-opacity="0.92"/>
+      <circle cx="330" cy="470" r="17" fill="#58A6FF"/>
+    </g>
+  </svg>
+</div>
+</body>
+</html>
