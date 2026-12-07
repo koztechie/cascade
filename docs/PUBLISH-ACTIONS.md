@@ -28,6 +28,36 @@ Deadline: **11 December 2026, 18:00 PST (≈ 04:00 12 December Kyiv).**
 
 ---
 
+## 0. Verification of this kit — recorded, so you do not compare versions
+
+All four ready blocks were checked against commit **`61c5401`** (7 Dec 2026):
+
+| block (where to copy from) | current values it carries | stale values stated as current |
+| --- | --- | --- |
+| Story — `docs/devpost-description.md` between the two markers | 1,667 · 3,735 · 655/806 · twelve gates · twenty-second worker | none |
+| Update #6 — `docs/updates.md`, body under `### Devpost — повний draft нового update #6` | + 478 · ten-second traversal | none |
+| UPD #5 — `docs/devto-article.md`, from `**UPD #5 — 6 December 2026 (Kyiv):**` | + 478 · twelve gates | `eleven gates`, `install.sh` appear **only as quoted retractions** — intentional |
+| YouTube addendum — `docs/updates.md`, from `**Current repository update:**` | + 478 · twelve gates | none |
+
+The elevator-pitch line is README line 5 without its bold markers (it is the
+same sentence, not a byte copy — the earlier wording of this note was wrong).
+Ten stale timeout claims in the two Devpost/YouTube blocks were corrected in
+this pass (four-second → ten-second, five-second → twenty-second).
+
+Re-check yourself in one command if you edit any text:
+
+```bash
+for t in "1,667" "3,735" "655" "806" "478" "twelve gates" "twenty-second" "ten-second"; do
+  printf '%-16s ' "$t"
+  grep -lF -- "$t" docs/devpost-description.md docs/updates.md docs/devto-article.md | wc -l
+done   # every line must be >= 1
+for t in "four-second" "five-second" "Python 3.8" "12–17 seconds"; do
+  printf '%-24s stale lines: ' "$t"
+  grep -nF -- "$t" docs/devpost-description.md docs/updates.md docs/devto-article.md | wc -l
+done   # every line must be 0 — quoted retractions ("eleven gates", "3,730",
+       # "install.sh") are allowed: they appear as corrections, not as claims
+```
+
 ## Ground rules
 
 - **Never rewrite a published block.** Corrections go through Devpost's
@@ -52,7 +82,7 @@ Deadline: **11 December 2026, 18:00 PST (≈ 04:00 12 December Kyiv).**
 One Cypher query shows connected context; a separate report identifies modeled direct impacts.
 ```
 
-**Paste (96 characters, byte-identical to `README.md` line 5):**
+**Paste (96 characters — the same sentence as `README.md` line 5, without its bold markers):**
 
 ```
 Review an e-commerce catalog change before release with graph context and model-scoped findings.
@@ -270,9 +300,10 @@ Evidence-based, not preference:
    footage would trade a known defect for an unknown one.
 
 If you still decide to replace it: re-record the candidate against the current
-store first, upload as a *new* video, then update the URL in `README.md:15`,
-the Story, the gallery and the dev.to link — and post a Devpost update saying
-the video URL changed. Treat that as a separate decision, not part of this
+store first, upload as a *new* video, then update the `[39-second
+current-simulator candidate]` link in the README's **Judge path** line, the
+Story, the gallery and the dev.to link — and post a Devpost update saying the
+video URL changed. Treat that as a separate decision, not part of this
 list.
 
 ---
