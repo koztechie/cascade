@@ -4,6 +4,22 @@
 published pages are not. This file is the complete, ordered list of what has to
 be done by hand, what text to use, and how to prove each step afterwards.
 
+**Materials are ready; publication is yours.** Every text below is committed in
+this repository and current as of `a86eb72`+ — nothing here still needs writing,
+review or approval, only the paste. Where a step needs a file (an image), the
+file is committed too.
+
+| # | surface | what it needs | source in repo | status |
+| --- | --- | --- | --- | --- |
+| 1 | Devpost elevator pitch | paste 1 line | `README.md` line 5 | ready, **not published** |
+| 2 | Devpost Story | paste block | `docs/devpost-description.md` | ready, **not published** |
+| 3 | Devpost gallery | 6 captions, optionally 1 image | this file §3, `video/viewer-current.png` | ready, **not published** |
+| 4 | Devpost update #6 | paste block | `docs/updates.md` | ready, **not published** |
+| 5 | dev.to UPD #5 | append block | `docs/devto-article.md` lines 108–124 | ready, **not published** |
+| 6 | YouTube addendum | append block | `docs/updates.md` | ready, **not published** |
+| 7 | GitHub + Pages | nothing — verify only | §7 | already correct |
+| — | `video/viewer.gif` | nothing: replaces itself on the next push (same URL) | `video/render_gif.py` | **no action** |
+
 Run `make check-external` before you start and again after. It fetches the live
 pages and fails while any of them still carries a retracted statement — it
 cannot be satisfied by editing anything in this repository.
@@ -105,10 +121,21 @@ Every count must be `0` except `tables: 2`.
 Same **Project details** screen, `Image gallery`. Six captions are stale. Leave
 #1, #8 and #9 alone. All replacements are under Devpost's 140-character limit.
 
+**The viewer screenshot (image paired with caption 3) is from 3 December and
+shows a graph the repository no longer has.** Two options; the first is
+recommended because a flagship demo image should show the shipped product:
+
+- **Replace the image** with `video/viewer-current.png` (regenerated
+  7 December from the committed `viewer.html`: 59 nodes, 68 relationships,
+  panel open after a real click), and use caption 3a below.
+- **Keep the image** and use caption 3b — honest about being a snapshot, but
+  it then stays the only surface showing an older store state.
+
 | # | Replace this | With this |
 | --- | --- | --- |
 | 2 | `600 products · 1,667 nodes · 3,730 relationships. Query 01 returns 476 four-hop neighbourhood rows — context, not a consequence count.` | `600 products · 1,667 nodes · 3,735 relationships. Query 01 returns 478 grouped rows — context, not a consequence count.` |
-| 3 | `viewer.html after a real click: 130 nodes · 142 relationships. A path shows connectivity, not proof that a distant object will break.` | `viewer.html: 130 nodes · 142 relationships in this snapshot. A path shows connectivity, not proof that a distant object will break.` |
+| **3a** (with the new image) | `viewer.html after a real click: 130 nodes · 142 relationships. A path shows connectivity, not proof that a distant object will break.` | `viewer.html: 59 nodes · 68 relationships. A path shows connectivity, not proof that a distant object will break.` |
+| **3b** (if the image stays) | same as 3a | `viewer.html: 130 nodes · 142 relationships in this snapshot. A path shows connectivity, not proof that a distant object will break.` |
 | 4 | `Same question twice: SQL needs ten tables plus a recursive CTE; Cypher needs one variable-length pattern (query 01).` | `Same neighbourhood, two query languages: a recursive CTE in SQL, one variable-length pattern in Cypher.` |
 | 5 | `Live MCP, read-only: five tools, a plain-English question, and read_cypher answers "2 rows · 4 hops" with the path itself.` | `Live MCP: six tools, a plain-English question, and read_cypher answers "2 rows · 4 hops" with the path itself.` |
 | 6 | `Report model: 2 live listings offline, 1 linked page affected; the attached category feed is context, not a proven violation.` | `Report model: 2 live listings offline; linked page CONTEXT (retained by policy); attached feed mapping CONTEXT, not a violation.` |
@@ -233,10 +260,14 @@ Evidence-based, not preference:
 3. Re-uploading **cannot replace in place**: it would mint a new URL, breaking
    the link in the README, the Story, the gallery and the dev.to article, and
    discarding the existing views.
-4. The replacement candidate (`video/cascade-review-candidate.mp4`,
-   38.733 s) has **not** been frame-audited end to end, and its frames still
-   show the pre-`285a7c38` store version. Uploading unaudited footage to fix
-   audited footage is a net loss.
+4. The replacement candidate (`video/cascade-review-candidate.mp4`, 38.733 s)
+   records the **real loopback UI** and asserts its own values while recording
+   (`0 → 2 findings`, `Rollback completed: yes`, `Source store unchanged: yes`).
+   Its captions carry no numeric claims that the 6 December store rebuild
+   changed — the visible totals (1,667 / 3,735) and the demo case (0 → 2) are
+   identical before and after; only the store's byte hash moved. What it lacks
+   is a frame-by-frame audit, so replacing audited footage with unaudited
+   footage would trade a known defect for an unknown one.
 
 If you still decide to replace it: re-record the candidate against the current
 store first, upload as a *new* video, then update the URL in `README.md:15`,

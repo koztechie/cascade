@@ -22,7 +22,7 @@ git clone https://github.com/koztechie/cascade.git && cd cascade && make verify
 
 **Independent check:** `make benchmark` runs 20 hand-authored scenarios three times against Cascade, direct SQLite joins and CSV-table lookups on a separate fixture. All three methods return the same answer — **100% precision and recall, 0 false positives and negatives, 120/120 finding sets, 60/60 action plans** — which establishes correctness parity, not a speed advantage. `make check-claims` re-runs it and compares those metrics against the committed snapshot on every run. Raw results and method under [`benchmark/`](benchmark/README.md).
 
-[![The offline viewer: one click highlights connected nodes and stored relationships](video/viewer.gif)](viewer.html)
+[![The offline viewer: one click highlights connected nodes and stored relationships](video/viewer.gif)](https://koztechie.github.io/cascade/)
 
 **Read the [write-up](https://dev.to/koztechie/i-stopped-guessing-what-a-product-change-breaks-and-answered-it-with-one-cypher-question-1j5i).** The GIF is [`viewer.html`](viewer.html) — offline; **the result stays in `make report`**: the graph explains, it is not the verdict.
 
@@ -157,8 +157,10 @@ the committed store and re-reads the headline figures
 gate and tool counts), so a store rebuilt with different counts fails the gate
 instead of contradicting this README. Green alone does not prove the gates look
 at the right things, so the [mutation registry](docs/mutation-testing.md)
-records 23 injected defects and whether a gate rejected each one (22 caught, one
-shown to be behaviour-preserving). `make verify` — twelve gates over query
+records 32 injected defects and whether a gate rejected each one — 27 caught;
+of the five rows that passed, one is behaviour-preserving, two are caught by a
+different gate of the same suite, and one (gutting a test body) no gate can
+see, which that file states outright. `make verify` — twelve gates over query
 outputs, MCP/CLI parity, baselines, read-only mutation probes, CLI result
 semantics and determinism — ends `== verify: OK ==`; `make golden` checks demo,
 report and verify output byte for byte; and the engine pin is reconciled with

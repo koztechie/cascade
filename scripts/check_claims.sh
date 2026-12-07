@@ -129,6 +129,33 @@ N02=$(row_count queries/02_rejected_root_cause.cypher --param "sku=$DEMO_SKU")
 N03=$(row_count queries/03_orphans.cypher)
 N04=$(row_count queries/04_merge_impact_inventory.cypher --param "from=$FROM_C" --param "to=$TO_C")
 echo "live query rows: 01=$NQ01 02=$N02 03=$N03 04=$N04"
+# tools/list proves a tool is ADVERTISED; the pin above proves its text is on
+# the page. Neither proves it still returns data: a mutation that gutted
+# `rejection_causes` (rows = []) kept the pinned string and passed every gate.
+# So the tool is actually called, through MCP, and its answer compared with the
+# live query it wraps.
+MCP_TOOL_ROWS=$(printf '%s\n' \
+  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05"}}' \
+  '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"rejection_causes","arguments":{}}}' \
+  | "$RELATE" serve --mcp stdio --database "$STORE" --read-only 2>/dev/null \
+  | ${PYTHON:-python3} -c '
+import json, sys
+for line in sys.stdin:
+    line = line.strip()
+    if not line:
+        continue
+    message = json.loads(line)
+    if message.get("id") == 2:
+        payload = json.loads(message["result"]["content"][0]["text"])
+        print(len(payload["modeled_matches"]))
+        break
+')
+if [ "$MCP_TOOL_ROWS" = "$N02" ]; then
+  echo "mcp tools/call agrees with live query 02: $MCP_TOOL_ROWS rows"
+else
+  echo "CLAIM FAIL: rejection_causes returned '$MCP_TOOL_ROWS' but live query 02 returns '$N02'"
+  fail=1
+fi
 for pair in "$N02:8" "$N03:151" "$N04:15"; do
   got=${pair%%:*} want=${pair##*:}
   [ -n "$got" ] || { echo "CLAIM FAIL: could not count rows for a query"; fail=1; continue; }
@@ -521,6 +548,26 @@ if [ -d examples/import ]; then
       echo "import provenance: --source-url round-trips into ImportBatch"
     else
       echo "CLAIM FAIL: import-csv did not record --source-url (got '$IMPORT_URL')"
+      fail=1
+    fi
+    # Importing the same files twice must report the second run as a repeat.
+    # This is a product claim, and the test that asserts it can be gutted while
+    # keeping its own text intact (registry row Y3 — no string pin can see an
+    # early `return`), so the behaviour is checked here against real output.
+    repeat_out=$("$RELATE" import-csv \
+      --catalog examples/import/catalog.csv \
+      --relationships examples/import/relationships.csv \
+      --database "$import_dir/provenance.rl" \
+      --source-name "gate" \
+      --source-url "https://example.test/catalog.csv" 2>/dev/null)
+    if [ "$(${PYTHON:-python3} -c 'import json,sys
+try:
+    print(str(json.loads(sys.argv[1]).get("idempotent_repeat")))
+except Exception:
+    print("<unparsable>")' "$repeat_out")" = "True" ]; then
+      echo "import idempotence: re-importing the same files reports idempotent_repeat=True"
+    else
+      echo "CLAIM FAIL: second import did not report idempotent_repeat=True"
       fail=1
     fi
   else

@@ -42,8 +42,15 @@ FORBIDDEN_DEVPOST=(
   'eleven gates'
   'Five read-only MCP tools'
   'five read-only'
-  '476 rows'
   '12–17 seconds'
+)
+# Rewritable surfaces must lose the string. Append-only ones cannot: a dated
+# update stays on the page forever and quotes what it corrects. For those the
+# criterion is "quoted by its correction", not "gone" — demanding absence would
+# make this gate unpassable without rewriting published history, which the
+# project's own rules forbid.
+RETRACTABLE_DEVPOST=(
+  '476 rows'
 )
 FORBIDDEN_DEVTO=(
   'breaks 1 feed contract'
@@ -53,6 +60,8 @@ FORBIDDEN_DEVTO=(
   'ten tables and a recursive CTE.'
   'every row a route from the change to its consequence'
 )
+DEVPOST_CORRECTION='Import, compare, and test catalog change reviews'
+DEVTO_CORRECTION='UPD #5'
 
 # Values the repository still claims; if a page stops carrying them the link
 # or the claim itself has moved.
@@ -68,6 +77,23 @@ check_forbidden() { # label, body-file, then the strings
   for needle in "$@"; do
     if grep -qiF -- "$needle" "$file"; then
       problems+=("$label still publishes: “$needle”")
+    fi
+  done
+}
+
+# Append-only surfaces keep their original wording forever and quote it in a
+# dated correction. The criterion there is "quoted by its correction", not
+# "gone": demanding absence would require rewriting published history.
+check_retracted() { # label, body-file, correction-marker, then the strings
+  local label="$1" file="$2" marker="$3"; shift 3
+  local needle lines
+  for needle in "$@"; do
+    grep -qiF -- "$needle" "$file" || continue
+    lines=$(grep -ciF -- "$needle" "$file")
+    if [ -n "$marker" ] && [ "$lines" -ge 2 ] && grep -qF -- "$marker" "$file"; then
+      say "   retracted (present by design, quoted by its correction): “$needle”"
+    else
+      problems+=("$label still publishes: “$needle” ($lines line(s); needs the “$marker” correction quoting it)")
     fi
   done
 }
@@ -91,6 +117,8 @@ if [ ! -s "$TMP/devpost.html" ]; then
   problems+=("could not fetch the Devpost project page — verify manually before the deadline")
 else
   check_forbidden "Devpost story" "$TMP/devpost.html" "${FORBIDDEN_DEVPOST[@]}"
+  check_retracted "Devpost" "$TMP/devpost.html" "$DEVPOST_CORRECTION" \
+    "${RETRACTABLE_DEVPOST[@]}"
   for needle in "${REQUIRED_DEVPOST[@]}"; do
     grep -qiF -- "$needle" "$TMP/devpost.html" || \
       problems+=("Devpost story no longer links to $needle")
@@ -190,7 +218,9 @@ for p in "${problems[@]}"; do
   esac
 done
 say ""
-say "Note: a string can be present AND already retracted by a published UPD;"
-say "this script lists presence, not absence of a retraction. Read the latest"
-say "UPD on the page before deciding anything further is needed."
+say "Note: append-only surfaces keep a retracted string forever, so absence is"
+say "not the criterion there — a dated correction on the same page that quotes it"
+say "is (see check_retracted). A listed string means either nothing has corrected"
+say "it yet, or the correction does not quote it verbatim. Read the latest update"
+say "on the page before deciding anything further is needed."
 exit 1

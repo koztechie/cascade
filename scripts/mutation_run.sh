@@ -181,6 +181,48 @@ step H3 check-claims "gate-02 assertion rewritten as a tautology" \
 step H4 check-claims "CHECKLIST claims a store sha the store does not have" \
   CHECKLIST.md first 'sha256 `285a7c38…`' 'sha256 `deadbeef…`'
 
+### 9 — a pin kept while the behaviour behind it is gutted
+# Reconstructed after the wider 66-probe registry in /tmp was destroyed; these
+# are the probes that ask the question our 174 syntactic pins cannot answer on
+# their own: does the string surviving mean the behaviour survived?
+step S9 check-claims "tautology inserted above gate-02, pinned line kept byte-identical" \
+  scripts/verify.sh first \
+  'assert len(rows) == len(expected) and actual == expected' \
+  $'expected = actual\nassert len(rows) == len(expected) and actual == expected'
+step E4 verify "simulate-ui port-range validation disabled" \
+  scripts/relate_lib/web.py first \
+  'if not 1 <= args.port <= 65535:' 'if False and not 1 <= args.port <= 65535:'
+step Y2 check-claims "rejection tool returns no rows while the pinned string stays" \
+  scripts/relate_lib/tools.py first \
+  $'rows = conn.execute(_load_query("02_rejected_root_cause.cypher")).fetchall()\n    return json.dumps({' \
+  $'rows = conn.execute(_load_query("02_rejected_root_cause.cypher")).fetchall()\n    rows = []  # injected: tool returns nothing\n    return json.dumps({'
+step Y3 verify "test body gutted with an early return, test name kept" \
+  tests/test_import_csv.py first \
+  $'def test_import_is_idempotent_and_preserves_provenance(self):\n        demo_hash' \
+  $'def test_import_is_idempotent_and_preserves_provenance(self):\n        return  # injected: test body gutted\n        demo_hash'
+step Y4 golden "report disclosure commented out of the rendered output" \
+  scripts/report.sh first \
+  'echo "_Counts are current missing-field' \
+  'true # echo "_Counts are current missing-field'
+step Y5 verify "NOT_FOUND assertion turned into a vacuous one" \
+  scripts/verify.sh first \
+  'assert missing == {' 'assert True or missing == {'
+
+### 10 — the same probes against the gate that was not run above
+# An ESCAPED verdict on one gate is only an escape if the others agree; the
+# rows below close that question instead of assuming it.
+step Y2b verify "rejection tool returns no rows (second gate: verify)" \
+  scripts/relate_lib/tools.py first \
+  $'rows = conn.execute(_load_query("02_rejected_root_cause.cypher")).fetchall()\n    return json.dumps({' \
+  $'rows = conn.execute(_load_query("02_rejected_root_cause.cypher")).fetchall()\n    rows = []  # injected: tool returns nothing\n    return json.dumps({'
+step Y3b check-claims "test body gutted with an early return (second gate: check-claims)" \
+  tests/test_import_csv.py first \
+  $'def test_import_is_idempotent_and_preserves_provenance(self):\n        demo_hash' \
+  $'def test_import_is_idempotent_and_preserves_provenance(self):\n        return  # injected: test body gutted\n        demo_hash'
+step Y5b check-claims "vacuous NOT_FOUND assertion (second gate: check-claims)" \
+  scripts/verify.sh first \
+  'assert missing == {' 'assert True or missing == {'
+
 echo
 # A gate that fails on a clean tree is worse than one that never runs: it
 # trains everyone to ignore it. Prove the control passes before quoting counts.
@@ -200,8 +242,12 @@ fi
 echo
 echo "TOTAL=$((caught+escaped+skipped))  CAUGHT=$caught  ESCAPED=$escaped  SKIPPED=$skipped  CONTROL=$CONTROL"
 if [ -z "$ONLY" ]; then
-  echo "Expected: TOTAL=23 CAUGHT=22 ESCAPED=1 SKIPPED=0 CONTROL=PASS"
-  echo "The one escape (G1) is a documented equivalent mutant, not a gate gap."
+  echo "Expected: TOTAL=32 CAUGHT=27 ESCAPED=5 SKIPPED=0 CONTROL=PASS"
+  echo "The five ESCAPED rows are not five defects:"
+  echo "  G1  - behaviour-preserving mutant (G1b shows the real path is guarded)"
+  echo "  Y2b - verify alone; Y2 row shows check-claims catches it"
+  echo "  Y5  - verify alone; Y5b row shows check-claims catches it"
+  echo "  Y3  - Y3b agrees: no gate sees a gutted test body (structural, documented)"
 else
   echo "Subset run (ONLY=$ONLY) — counts are only comparable to a full run."
 fi

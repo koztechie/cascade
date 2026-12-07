@@ -240,17 +240,20 @@ class CommandLineErrorTests(unittest.TestCase):
         # The range check is the only thing between a typo and a server trying
         # to bind port 65536; disabling it left every gate green, because no
         # test ever passed an out-of-range port.
-        for port in ("0", "65536"):
-            with self.subTest(port=port):
-                stderr = io.StringIO()
-                with contextlib.redirect_stderr(stderr):
-                    with self.assertRaises(SystemExit) as caught:
-                        web.run_simulation_ui(
-                            ["--database", str(ROOT / "store" / "catalog.rl"),
-                             "--port", port])
-                # argparse prints the reason to stderr and exits with 2.
-                self.assertEqual(caught.exception.code, 2)
-                self.assertIn("between 1 and 65535", stderr.getvalue())
+        #
+        # Only 65536 is used: it is out of range AND unbindable, so a build
+        # without the check raises instead of proceeding. Port 0 is out of
+        # range but bindable — a mutated build would then *serve* instead of
+        # failing, and the test would hang rather than report.
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            with self.assertRaises(SystemExit) as caught:
+                web.run_simulation_ui(
+                    ["--database", str(ROOT / "store" / "catalog.rl"),
+                     "--port", "65536"])
+        # argparse prints the reason to stderr and exits with 2.
+        self.assertEqual(caught.exception.code, 2)
+        self.assertIn("between 1 and 65535", stderr.getvalue())
 
 
 class ReportAssemblyTests(unittest.TestCase):
