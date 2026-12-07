@@ -14,8 +14,16 @@ from .render import render
 MAX_DEPTH = 4
 MAX_NODES = 2_000
 MAX_EDGES = 6_000
-MAX_SECONDS = 4.0
-WORKER_TIMEOUT_SECONDS = 5.0
+# Work bound for the walk itself, measured rather than assumed: at loadavg 15
+# the walk needs up to 6.32 s (p90 4.10 s) against 0.92 s idle, so the old
+# 4.0 s bound fired under CPU contention and appended "Context truncated at
+# time_limit" to otherwise correct output. Node and edge caps still bound the
+# payload, so a larger time bound cannot grow the result; on this store the
+# walk finishes in well under a second and this value is never reached.
+MAX_SECONDS = 10.0
+# Must fit MAX_SECONDS of walk work plus interpreter/import/connect startup;
+# sized from the same measurements as mcp.TOOL_TIMEOUT_SECONDS.
+WORKER_TIMEOUT_SECONDS = 20.0
 COUNTED_LABELS = {"Listing", "Feed", "Rule", "Campaign", "Page", "Segment"}
 
 ROOT_QUERY = (
@@ -132,7 +140,17 @@ def bounded_neighbourhood(conn, sku, max_depth=MAX_DEPTH,
                     "hops": depth,
                     "focus": False,
                 }
-                next_frontier.add(neighbor_id)
+                # A product is a boundary of the change, not a conduit to other
+                # changes. Traversing *out of* another product is what collapses
+                # this walk into the whole catalog: the store has 15 brands,
+                # 8 suppliers and 5 category roots, so one product reaches ~152
+                # other products by hop 2 and all 600 by hop 4. Measured on the
+                # committed store over all 600 roots: 600/600 roots contained
+                # every product, giving exactly ONE distinct product set and a
+                # median pairwise Jaccard of 0.653. Products are still reported
+                # as context — they are simply not expanded through.
+                if label != "Product":
+                    next_frontier.add(neighbor_id)
 
         if truncated:
             break
@@ -195,7 +213,8 @@ def run_neighbourhood_cli(argv):
             env=env,
         )
     except subprocess.TimeoutExpired:
-        parser.exit(124, "neighbourhood exceeded the 5-second time limit\n")
+        parser.exit(124, "neighbourhood exceeded the %g-second time limit\n"
+                   % WORKER_TIMEOUT_SECONDS)
     try:
         response = json.loads(completed.stdout)
     except json.JSONDecodeError:
@@ -222,14 +241,14 @@ def run_neighbourhood_cli(argv):
         # `counts` deliberately covers only the counted context labels, so the
         # table sums to far fewer objects than the walk actually visited. Without
         # this line a reader who compares the table with README's
-        # "1,158 distinct nodes" sees two numbers that never reconcile.
+        # "655 distinct nodes" sees two numbers that never reconcile.
         print("%d objects across the counted context labels — %s distinct "
               "nodes and %s distinct relationships in total"
               % (sum(row["objects"] for row in result["counts"]),
                  format(len(result["nodes"]), ","),
                  format(len(result["edges"]), ",")))
-        # Say how much of the product catalog one walk swallowed: on this store
-        # it is every product, which is exactly why this number must never be
+        # Say how many sibling products came with this context: never expanded
+        # through, but present — which is exactly why the number must never be
         # read as an impact count.
         products = sum(1 for node in result["nodes"] if node["label"] == "Product")
         if products:

@@ -3,8 +3,11 @@
 
 Runs through ./bin/relate, which uses the pinned embedded Python client.
 Output: viewer.html at the repo root, opens offline in any browser.
+Set CASCADE_VIEWER_OUT to build somewhere else — `check-claims` uses that to
+prove the committed artifact matches a fresh build without touching it.
 """
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -13,7 +16,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 RELATE = str(ROOT / "bin" / "relate")
 DB = "store/catalog.rl"
 TEMPLATE = ROOT / "templates" / "viewer.template.html"
-OUTPUT = ROOT / "viewer.html"
+OUTPUT = pathlib.Path(
+    os.environ.get("CASCADE_VIEWER_OUT") or (ROOT / "viewer.html")
+)
 
 def neighbourhood(sku):
     cmd = [RELATE, "neighbourhood", "--database", DB,

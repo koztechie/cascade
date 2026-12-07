@@ -84,7 +84,7 @@ Connected context for a discontinued product; modeled direct impacts in a separa
 ```
 
 ```
-2/ The bounded BFS for PU-1004 returns 1,158 distinct nodes and 2,753 relationships within four hops — connected context, not a consequence count. Separately, `make report` classifies 2 live listings as offline within the model; the linked page is `CONTEXT` under its stored policy. One 1.1 MB file; no server or signup. 1:30 demo → https://youtu.be/EuO9WT4_lPc
+2/ The bounded BFS for PU-1004 returns 655 distinct nodes and 806 relationships within four hops — connected context, not a consequence count. Separately, `make report` classifies 2 live listings as offline within the model; the linked page is `CONTEXT` under its stored policy. One 1.1 MB file; no server or signup. 1:30 demo → https://youtu.be/EuO9WT4_lPc
 ```
 
 ```

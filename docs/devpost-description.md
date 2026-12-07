@@ -60,7 +60,7 @@ On the synthetic demo store, proposing to discontinue `PU-1004` changes the simu
 
 As a second, different proposal, setting `BR-1343`'s missing `gtin` to the clearly synthetic value `DEMO-GTIN-0011` changes its modeled finding count from **2 to 0**. Two prior findings no longer match on the temporary copy; this does not prove that any source record changed or that a feed would accept the value. Both examples can be reproduced with `make simulate-ui` or `./bin/relate simulate-change`.
 
-On the committed demo, the bounded traversal from `PU-1004` returns **1,158 distinct nodes and 2,753 distinct relationships** within four hops, below caps of 2,000 nodes and 6,000 relationships. These are connected-context objects, not impacts. The imported sample reports **100% structural context coverage**: 90 of 90 active/pending products have a category, at least one listing, a category feed mapping and a category price rule. Neither traversal counts nor coverage prove that data is current, complete or ready to publish.
+On the committed demo, the bounded traversal from `PU-1004` returns **655 distinct nodes and 806 distinct relationships** within four hops, below caps of 2,000 nodes and 6,000 relationships. These are connected-context objects, not impacts. The imported sample reports **100% structural context coverage**: 90 of 90 active/pending products have a category, at least one listing, a category feed mapping and a category price rule. Neither traversal counts nor coverage prove that data is current, complete or ready to publish.
 
 A separate controlled benchmark uses **20 hand-authored synthetic scenarios and 22 products**, including similar-but-unrelated negative controls. Expected finding sets and action dependencies were recorded before execution. Across three repetitions, Cascade, direct SQLite joins and CSV-table lookups each matched all **120 before/after finding sets and 60 action plans**. This checks agreement with that small hand-authored oracle; it does not show that graphs are faster or validate production accuracy. Practitioner review and real anonymized incident stories remain outstanding.
 
@@ -189,7 +189,7 @@ demo store. Bolt, remote HTTP and the Rust library are not used by this
 submission.
 
 `read_cypher` accepts one statement up to 16 KiB, limits variable paths to four
-hops and returned rows to 200, and runs in a five-second isolated worker. It
+hops and returned rows to 200, and runs in a twenty-second isolated worker. It
 adds an outer query limit, but that does not bound all scan or sort work.
 
 **Third-party tools:** `cytoscape.js` (MIT, vendored in `vendor/`) for the viewer; Relate and the `relate_db` client (Apache-2.0).
@@ -228,7 +228,7 @@ Use only if a read-only check confirms gallery caption #6 is still outdated:
 - [ ] **Жодних імен суддівської панелі** — за рішенням **V1** імена не
       зберігаються в репозиторії; шаблон пошуку тримати **поза** ним (у приватних нотатках), а не в цьому файлі.
 - [ ] Перевірити числа за актуальним README: 1,667 · 3,735 · 600 · 553 ·
-      1.1 MB · BFS 1,158 nodes / 2,753 relationships · 12 gates · 7 numbered
+      1.1 MB · BFS 655 nodes / 806 relationships · 12 gates · 7 numbered
       query files · 6 MCP tools. Keep the legacy Query 01 timing clearly labeled.
 
 ## Відкриті нотатки

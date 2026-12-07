@@ -293,15 +293,15 @@ _Below: the bounded 4-hop neighbourhood — context, not a breakage verdict. Mod
 
 | type | objects |
 | --- | --- |
-| Listing | 381 |
-| Page | 56 |
-| Campaign | 15 |
-| Rule | 15 |
-| Segment | 8 |
+| Listing | 252 |
+| Page | 12 |
+| Campaign | 4 |
+| Rule | 4 |
 | Feed | 3 |
+| Segment | 3 |
 
-478 objects across the counted context labels — 1,158 distinct nodes and 2,753 distinct relationships in total
-600 Product nodes in this context — reachability is context, not an impact count.
+278 objects across the counted context labels — 655 distinct nodes and 806 distinct relationships in total
+347 Product nodes in this context — reachability is context, not an impact count.
 
 ## 2. Direct listings of `PU-1004`
 

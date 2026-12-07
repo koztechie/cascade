@@ -232,9 +232,9 @@ The repository now includes a strict two-file CSV import for products, listings,
 
 The local change-review UI demonstrates two proposals on the synthetic store. Discontinuing `PU-1004` changes the finding count from 0 to 2, both live-listing findings. Setting `BR-1343`'s missing `gtin` to `DEMO-GTIN-0011` changes the count from 2 to 0; that value is a demo placeholder, not a validated GTIN. Both simulations roll back and report the source store unchanged. These model results are not marketplace outcomes or proof that source data changed.
 
-The main context view now uses deterministic bounded BFS, separate from typed model findings. For PU-1004 in the 600-product store it returns 1,158 distinct nodes and 2,753 relationships within four hops, below caps of 2,000 nodes and 6,000 relationships; it also has a four-second query-boundary limit and a separate five-second worker timeout. Legacy query 01 still returns 478 grouped path-query rows, but is not used by the main demo, report or viewer. `read_cypher` accepts one statement up to 16 KiB, limits variable paths to four hops and returned rows to 200, and runs in a five-second worker; its row cap does not bound all scan or sort work.
+The main context view now uses deterministic bounded BFS, separate from typed model findings. For PU-1004 in the 600-product store it returns 655 distinct nodes and 806 relationships within four hops, below caps of 2,000 nodes and 6,000 relationships; it also has a four-second query-boundary limit and a separate five-second worker timeout. Legacy query 01 still returns 478 grouped path-query rows, but is not used by the main demo, report or viewer. `read_cypher` accepts one statement up to 16 KiB, limits variable paths to four hops and returned rows to 200, and runs in a five-second worker; its row cap does not bound all scan or sort work.
 
-One synthetic scale run also generated 10,000- and 100,000-product stores. Both walks stopped at the 2,000-node cap; the generated SKU differed by store size, so this is not a controlled same-root comparison. The four-second traversal budget is checked between database queries rather than during one, and the five-second CLI/MCP worker termination path was not exercised by that direct-call benchmark. Its harness does not ship with the repository, so no wall-clock figure is quoted.
+One synthetic scale run also generated 10,000- and 100,000-product stores. Both walks stopped at the 2,000-node cap; the generated SKU differed by store size, so this is not a controlled same-root comparison. At the time of that run the traversal budget was four seconds — now ten — and it is checked between database queries rather than during one; the CLI/MCP worker termination path was not exercised by that direct-call benchmark. Its harness does not ship with the repository, so no wall-clock figure is quoted.
 
 I also added a controlled benchmark with 20 hand-authored synthetic scenarios and a separate 22-product CSV fixture. The expected full finding sets and action dependencies were recorded before running the queries. Across three repetitions, Cascade, direct SQLite joins, and standard-library CSV-table lookups each matched all 120 before/after finding sets and all 60 action plans: 100% precision and recall, with zero false positives and false negatives. The fixture includes similar-but-unrelated links as negative controls.
 
@@ -286,7 +286,7 @@ The local browser UI now shows two actual simulations against the synthetic demo
 
 The existing description names Kokoro as the narration source, but the current repository does not contain the voice-generation source needed to verify that attribution. The new local review candidate has no voice-over; it uses on-screen captions and a locally synthesized score. The uploaded video remains unchanged.
 
-The main context view now uses deterministic bounded BFS, separately from typed model findings. For PU-1004 it returns 1,158 distinct nodes and 2,753 relationships within four hops, below caps of 2,000 nodes and 6,000 relationships; traversal has a four-second query-boundary limit and a separate five-second worker timeout. Legacy query 01's 478 grouped rows are not the current context result or a consequence count. `read_cypher` accepts one 16 KiB statement, limits variable paths to four hops and returned rows to 200, and has a five-second worker timeout; the row limit does not bound all scan or sort work.
+The main context view now uses deterministic bounded BFS, separately from typed model findings. For PU-1004 it returns 655 distinct nodes and 806 relationships within four hops, below caps of 2,000 nodes and 6,000 relationships; traversal has a four-second query-boundary limit and a separate five-second worker timeout. Legacy query 01's 478 grouped rows are not the current context result or a consequence count. `read_cypher` accepts one 16 KiB statement, limits variable paths to four hops and returned rows to 200, and has a five-second worker timeout; the row limit does not bound all scan or sort work.
 
 The one-run synthetic scale check also used 10,000- and 100,000-product stores; both walks stopped at the 2,000-node cap. Since the generator selected different SKUs, these runs are not a same-root performance comparison. Its harness does not ship with the repository, so no wall-clock figure for it is quoted here; the five-second worker termination path was not exercised by that run.
 
@@ -346,8 +346,8 @@ simulations roll back and report that the source store is unchanged. The
 placeholder is not a validated GTIN, and neither result predicts a feed sync
 or marketplace outcome.
 
-The context view is a deterministic bounded BFS; for PU-1004 it returns 1,158
-distinct nodes and 2,753 relationships within four hops. Those are connected
+The context view is a deterministic bounded BFS; for PU-1004 it returns 655
+distinct nodes and 806 relationships within four hops. Those are connected
 objects, not a count of impacts. A separate 20-scenario synthetic benchmark
 checks agreement with hand-authored expected findings; it is not production
 validation or evidence that graphs are faster than SQL.

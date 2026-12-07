@@ -108,7 +108,7 @@ Same **Project details** screen, `Image gallery`. Six captions are stale. Leave
 | # | Replace this | With this |
 | --- | --- | --- |
 | 2 | `600 products · 1,667 nodes · 3,730 relationships. Query 01 returns 476 four-hop neighbourhood rows — context, not a consequence count.` | `600 products · 1,667 nodes · 3,735 relationships. Query 01 returns 478 grouped rows — context, not a consequence count.` |
-| 3 | `viewer.html after a real click: 130 nodes · 142 relationships. A path shows connectivity, not proof that a distant object will break.` | `viewer.html: 130 nodes · 142 relationships in that build, 132 · 153 now. A path shows connectivity, not proof.` |
+| 3 | `viewer.html after a real click: 130 nodes · 142 relationships. A path shows connectivity, not proof that a distant object will break.` | `viewer.html: 130 nodes · 142 relationships in this snapshot. A path shows connectivity, not proof that a distant object will break.` |
 | 4 | `Same question twice: SQL needs ten tables plus a recursive CTE; Cypher needs one variable-length pattern (query 01).` | `Same neighbourhood, two query languages: a recursive CTE in SQL, one variable-length pattern in Cypher.` |
 | 5 | `Live MCP, read-only: five tools, a plain-English question, and read_cypher answers "2 rows · 4 hops" with the path itself.` | `Live MCP: six tools, a plain-English question, and read_cypher answers "2 rows · 4 hops" with the path itself.` |
 | 6 | `Report model: 2 live listings offline, 1 linked page affected; the attached category feed is context, not a proven violation.` | `Report model: 2 live listings offline; linked page CONTEXT (retained by policy); attached feed mapping CONTEXT, not a violation.` |

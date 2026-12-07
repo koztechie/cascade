@@ -385,11 +385,11 @@ def _simulate_copy(database, proposal: ChangeProposal) -> dict:
     if not source.is_file():
         raise SimulationError("database must be a regular store file")
     source_hash = _sha256(source)
-    temp_base = Path("/tmp/opencode")
-    if not temp_base.is_dir():
-        temp_base = None
-    with tempfile.TemporaryDirectory(
-            prefix="cascade-simulation-", dir=temp_base) as temp_dir:
+    # Honour TMPDIR like every other temporary file in this project. This
+    # used to prefer an unrelated hard-coded directory whenever it happened to
+    # exist, which silently ignored TMPDIR and dropped the store copy into
+    # whatever quota that directory lived under — a 1 MB+ copy per simulation.
+    with tempfile.TemporaryDirectory(prefix="cascade-simulation-") as temp_dir:
         snapshot = Path(temp_dir) / "catalog.rl"
         shutil.copyfile(source, snapshot)
         if _sha256(snapshot) != source_hash:

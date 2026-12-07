@@ -151,6 +151,31 @@ class SimulationTests(unittest.TestCase):
                 self.assertEqual(calls, 2)
                 self.assert_source_unchanged(before_hash)
 
+    def test_a_copy_whose_rollback_did_not_restore_is_reported(self):
+        # The simulation only claims `rollback.completed` after re-reading the
+        # copy and comparing it with the baseline it recorded. If that guard
+        # disappeared, a broken rollback would still be reported as completed.
+        before_hash = digest(self.store)
+        real_state = simulation._product_state
+        calls = {"count": 0}
+
+        def tampered_state(conn, sku):
+            calls["count"] += 1
+            row = dict(real_state(conn, sku))
+            if calls["count"] == 2:  # the read taken after conn.rollback()
+                row["status"] = "tampered-by-a-broken-rollback"
+            return row
+
+        with mock.patch.object(
+                simulation, "_product_state", side_effect=tampered_state):
+            with self.assertRaises(simulation.SimulationError) as raised:
+                simulation.simulate_change(
+                    str(self.store),
+                    proposal("PU-1004", {"type": "discontinue_product"}))
+        self.assertIn("rollback did not restore", str(raised.exception))
+        self.assertEqual(calls["count"], 2)
+        self.assert_source_unchanged(before_hash)
+
     def test_cli_uses_the_same_proposal_contract(self):
         before_hash = digest(self.store)
         change = proposal("PU-1004", {"type": "discontinue_product"})

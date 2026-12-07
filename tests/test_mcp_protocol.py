@@ -5,6 +5,9 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
+from io import StringIO
+from contextlib import redirect_stdout
 
 ROOT = Path(__file__).resolve().parents[1]
 RELATE = ROOT / "bin" / "relate"
@@ -15,7 +18,9 @@ from _support import disposable_store, ensure_runtime  # noqa: E402
 
 ensure_runtime()
 
+from relate_lib import mcp  # noqa: E402
 from relate_lib.simulation import simulate_change  # noqa: E402
+from relate_lib.tools import ToolError  # noqa: E402
 
 
 class MCPProtocolTests(unittest.TestCase):
@@ -31,7 +36,9 @@ class MCPProtocolTests(unittest.TestCase):
              "--database", str(self.store)],
             input=payload,
             capture_output=True,
-            timeout=15,
+            # Watchdog, not an assertion: a full gate-05 session
+            # measured 15.8-25.9 s under 4-way CPU load.
+            timeout=30,
         )
 
     def test_handshake_json_rpc_errors_and_bounded_line_reader(self):
@@ -100,7 +107,7 @@ class MCPProtocolTests(unittest.TestCase):
                      "--database", str(self.store), option],
                     capture_output=True,
                     text=True,
-                    timeout=5,
+                    timeout=30,
                 )
                 self.assertEqual(completed.returncode, 2)
                 self.assertIn("unknown serve option",
@@ -112,7 +119,7 @@ class MCPProtocolTests(unittest.TestCase):
              "--sku", "PU-1004", "--unbounded"],
             capture_output=True,
             text=True,
-            timeout=5,
+            timeout=30,
         )
         self.assertEqual(completed.returncode, 2)
 
@@ -122,7 +129,7 @@ class MCPProtocolTests(unittest.TestCase):
             input="RETURN 1",
             capture_output=True,
             text=True,
-            timeout=5,
+            timeout=30,
         )
         self.assertEqual(completed.returncode, 2)
         self.assertIn(
@@ -168,6 +175,63 @@ class MCPProtocolTests(unittest.TestCase):
         self.assertEqual(
             [item["finding_id"] for item in result["diff"]["added"]],
             [item["finding_id"] for item in expected["diff"]["added"]])
+
+    def test_get_schema_tool_returns_label_counts_and_properties(self):
+        # The tool description tells every agent to call get_schema before
+        # writing a query, yet no gate ever executed it: a broken payload
+        # would ship green. Assert the shape and the demo-store baseline.
+        requests = [
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize",
+             "params": {"protocolVersion": "2024-11-05"}},
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+             "params": {"name": "get_schema", "arguments": {}}},
+        ]
+        completed = self.run_server(
+            b"\n".join(json.dumps(item).encode() for item in requests) + b"\n")
+        self.assertEqual(completed.returncode, 0, completed.stderr.decode())
+        responses = [
+            json.loads(line) for line in completed.stdout.decode().splitlines()
+        ]
+        result = responses[1]["result"]
+        self.assertNotEqual(result.get("isError"), True)
+        payload = json.loads(result["content"][0]["text"])
+        nodes = {row["label"]: row for row in payload["node_types"]}
+        self.assertEqual(nodes["Product"]["node_count"], 600)
+        self.assertIn("sku", nodes["Product"]["properties"])
+        rel_types = {row["type"] for row in payload["relationship_types"]}
+        self.assertIn("OFFERS", rel_types)
+        self.assertTrue(payload["relationship_types"][0]["patterns"])
+
+    def test_tool_response_over_the_protocol_limit_becomes_an_error(self):
+        # The 1 MiB cap replaces an oversized payload with a marked error.
+        # Without it an oversized tool result is written to the wire as-is.
+        captured = StringIO()
+        with redirect_stdout(captured):
+            mcp._send_tool_result(7, "x" * (mcp.MAX_RESPONSE_BYTES + 1))
+        message = json.loads(captured.getvalue())
+        self.assertTrue(message["result"]["isError"])
+        self.assertIn("1 MiB", message["result"]["content"][0]["text"])
+
+        captured = StringIO()
+        with redirect_stdout(captured):
+            mcp._send_tool_result(7, "small payload")
+        message = json.loads(captured.getvalue())
+        self.assertNotIn("isError", message["result"])
+        self.assertEqual(
+            message["result"]["content"][0]["text"], "small payload")
+
+    def test_isolated_worker_timeout_is_reported_as_a_tool_error(self):
+        # The advertised execution budget must surface as a tool
+        # error, not as a hang or a raw traceback.
+        with mock.patch.object(
+                mcp.subprocess, "run",
+                side_effect=mcp.subprocess.TimeoutExpired(
+                    cmd=["worker"], timeout=mcp.TOOL_TIMEOUT_SECONDS)):
+            with self.assertRaises(ToolError) as raised:
+                mcp._isolated_tool(
+                    str(self.store), "read_cypher", {"query": "RETURN 1"})
+        self.assertIn("-second execution limit", str(raised.exception))
+        self.assertIn(str(mcp.TOOL_TIMEOUT_SECONDS), str(raised.exception))
 
 
 if __name__ == "__main__":

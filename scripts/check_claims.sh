@@ -14,6 +14,12 @@ RELATE="${RELATE:-./bin/relate}"
 STORE="${1:-store/catalog.rl}"
 fail=0
 
+# One temp workspace, created before any check can reach for it. Several
+# checks below (artifact parity, provenance, benchmark re-run) need somewhere
+# to build, and defining this later made `set -u` kill the script at first use.
+regen=$(mktemp -d "${TMPDIR:-/tmp}/cascade-regen.XXXXXX")
+trap 'rm -rf "$regen"' EXIT
+
 need_in() { # file, fixed-string, claim
   if ! grep -qF "$2" "$1" 2>/dev/null; then
     echo "CLAIM FAIL: '$1' does not contain \"$2\"  ($3)"
@@ -163,12 +169,19 @@ fi
 # first artifact a judge opens. Every gate only ever checked the *template*,
 # so a stale artifact shipped silently: mutating the template changed nothing
 # while viewer.html kept serving the old graph.
-if "${PYTHON:-python3}" scripts/build_viewer.py >/dev/null 2>&1; then
-  if git diff --quiet -- viewer.html; then
-    echo "artifact parity: viewer.html matches its template and store"
+# Compare against a FRESH BUILD, not against git. The previous version ran
+# `git diff -- quiet viewer.html`, which reports every legitimate edit as
+# "stale" until it is committed, and then restored the file with `git checkout`
+# — discarding the change it had just detected. Both were false positives; a
+# staleness check must ask whether the artifact matches its inputs, not whether
+# it matches an index.
+viewer_fresh="$regen/viewer-fresh.html"
+if CASCADE_VIEWER_OUT="$viewer_fresh" \
+   "${PYTHON:-python3}" scripts/build_viewer.py >/dev/null 2>&1; then
+  if cmp -s "$viewer_fresh" viewer.html; then
+    echo "artifact parity: viewer.html equals a fresh build from templates/ + store"
   else
-    echo "CLAIM FAIL: viewer.html is stale — 'make viewer' changes it (template or store drifted)"
-    git checkout -- viewer.html 2>/dev/null || true
+    echo "CLAIM FAIL: viewer.html differs from a fresh build — run 'make viewer'"
     fail=1
   fi
 else
@@ -325,13 +338,13 @@ need_in scale.html "3,730</b> relationships" \
   "scale card matches the 27 November frame it reproduces"
 
 # --- current BFS identity counts stay separate from the legacy path query ---
-need_in README.md "1,158 distinct nodes and 2,753 distinct relationships" \
+need_in README.md "655 distinct nodes and 806 distinct relationships" \
   "README reports BFS entity and relationship identities"
 need_in README.md "those rows are not distinct entity or consequence counts" \
   "legacy query 01 rows are not unique entities or consequences"
 need_in docs/limitations.md "not a verified count of unique entities or consequences" \
   "legacy query 01 row-count meaning in limitations"
-need_in docs/devpost-description.md "1,158 distinct nodes and 2,753" \
+need_in docs/devpost-description.md "655 distinct nodes and 806" \
   "Devpost draft reports current BFS identities"
 need_in docs/devto-article.md "legacy query 01 are not a count of consequences or a verified count of unique entities" \
   "dev.to article distinguishes legacy rows from outcomes"
@@ -450,10 +463,6 @@ else
   fi
 fi
 
-# One temp workspace shared by the provenance and artifact-parity checks below.
-regen=$(mktemp -d "${TMPDIR:-/tmp}/cascade-regen.XXXXXX")
-trap 'rm -rf "$regen"' EXIT
-
 # --- provenance of the two things README tells a judge to run ---------------
 # Neither had a gate: `import-csv --source-url` was never exercised anywhere,
 # and no script ever read benchmark/results/latest.json — falsifying it to
@@ -526,6 +535,111 @@ PY
     echo "CLAIM FAIL: benchmark could not be re-run to check the committed evidence"
     fail=1
   fi
+fi
+
+# --- claims that were stated but never verified -----------------------------
+# Three mutations escaped before this block existed: each of these is a number
+# printed in prose with nothing behind it. A claim nobody re-checks is a claim
+# that has already drifted.
+if ! ${PYTHON:-python3} - "$STORE" <<'VERIFY_UNDECLARED'
+import hashlib
+import json
+import pathlib
+import re
+import sys
+
+
+def sha256_of(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+store = sys.argv[1]
+failed = 0
+actual_sha = sha256_of(store)
+actual_bytes = pathlib.Path(store).stat().st_size
+
+# (H4) CHECKLIST states the store's sha prefix and byte size.
+checklist = pathlib.Path("CHECKLIST.md")
+if checklist.exists():
+    text = checklist.read_text(encoding="utf-8")
+    claimed = re.search(r"sha256 `([0-9a-f]{8})", text)
+    if not claimed:
+        print("CLAIM FAIL: CHECKLIST.md no longer quotes a store sha256")
+        failed = 1
+    elif claimed.group(1) != actual_sha[:8]:
+        print("CLAIM FAIL: CHECKLIST.md claims store sha %s..., actual is %s..."
+              % (claimed.group(1), actual_sha[:8]))
+        failed = 1
+    else:
+        print("checklist store sha matches the real store: %s..." % actual_sha[:8])
+    size = re.search(r"([0-9,]+) bytes", text)
+    if size and size.group(1).replace(",", "") != str(actual_bytes):
+        print("CLAIM FAIL: CHECKLIST.md claims %s bytes, the store is %d"
+              % (size.group(1), actual_bytes))
+        failed = 1
+
+# (B2) SOURCE.md records the SHA-256 of the CC0 input it was derived from.
+source_doc = pathlib.Path("examples/import/SOURCE.md")
+source_csv = pathlib.Path("examples/import/upstream-products-100.csv")
+if source_doc.exists() and source_csv.exists():
+    recorded = re.search(r"\b([0-9a-f]{64})\b",
+                          source_doc.read_text(encoding="utf-8"))
+    real = sha256_of(source_csv)
+    if not recorded:
+        print("CLAIM FAIL: examples/import/SOURCE.md records no SHA-256")
+        failed = 1
+    elif recorded.group(1) != real:
+        print("CLAIM FAIL: SOURCE.md records %s... but the input hashes to %s..."
+              % (recorded.group(1)[:12], real[:12]))
+        failed = 1
+    else:
+        print("import provenance: SOURCE.md input hash matches the committed CSV")
+
+# (A3) the generated Devpost summary must agree with the raw results it
+#      summarises; timings are excluded because they move between runs.
+summary = pathlib.Path("benchmark/DEVPOST-SUMMARY.md")
+raw = pathlib.Path("benchmark/results/latest.json")
+if summary.exists() and raw.exists():
+    text = summary.read_text(encoding="utf-8")
+    data = json.loads(raw.read_text(encoding="utf-8"))
+    row = re.search(
+        r"\| Cascade / Relate \| ([0-9.]+)% \| ([0-9.]+)% \| (\d+) \| (\d+) \|"
+        r" (\d+)/(\d+) \| (\d+)/(\d+) \|",
+        text)
+    if not row:
+        print("CLAIM FAIL: benchmark/DEVPOST-SUMMARY.md has no verifiable Cascade row")
+        failed = 1
+    else:
+        cascade = data["metrics"]["cascade"]
+        findings = cascade["finding_metrics"]
+        plans = cascade["action_plan_metrics"]
+        want = (
+            "%.1f" % (findings["precision"] * 100),
+            "%.1f" % (findings["recall"] * 100),
+            str(findings["false_positives"]),
+            str(findings["false_negatives"]),
+            str(findings["exact_finding_states"]),
+            str(findings["finding_states_compared"]),
+            str(plans["exact_plans"]),
+            str(plans["plans_compared"]),
+        )
+        got = row.groups()
+        if got != want:
+            print("CLAIM FAIL: DEVPOST-SUMMARY reports %s but results/latest.json records %s"
+                  % ("/".join(got), "/".join(want)))
+            failed = 1
+        else:
+            print("benchmark summary agrees with the raw results "
+                  "(timings excluded): precision/recall/FP/FN, sets, plans")
+
+sys.exit(1 if failed else 0)
+VERIFY_UNDECLARED
+then
+  fail=1
 fi
 
 # --- destructive-target guard: the clean recipe may not name a tracked file -

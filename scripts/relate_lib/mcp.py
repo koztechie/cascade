@@ -12,7 +12,15 @@ from .tools import TOOLS, ToolError
 SUPPORTED_PROTOCOL_VERSION = "2024-11-05"
 MAX_MESSAGE_BYTES = 65_536
 MAX_RESPONSE_BYTES = 1_048_576
-TOOL_TIMEOUT_SECONDS = 5
+# Budget for the isolated worker process, not just query time: it also absorbs
+# interpreter boot, module import and opening the store. Measured on this
+# machine (2 CPUs): readiness alone reaches 2.87 s at loadavg 15 and the walk
+# itself reaches 6.32 s, so a 5 s budget could not hold a legitimately bounded
+# call and killed it mid-run — the gate then reported that timeout as a data
+# failure. 20 s is 2.5x the worst measured whole-worker wall time (8.14 s).
+# The walk keeps its own, separate work bound (graph_walk.MAX_SECONDS).
+TOOL_TIMEOUT_SECONDS = 20
+
 ROOT = Path(__file__).resolve().parents[2]
 
 

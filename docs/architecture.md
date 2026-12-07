@@ -50,7 +50,7 @@ CORE RUNTIME
 │   └── query path              parse flags → split_statements → execute
 │                               → render; serve path: mcp_loop → TOOLS:
 │       ├── read_cypher         one statement / 16 KiB / 200 returned rows /
-│       │                       4-hop variable paths / 5-second worker
+│       │                       4-hop variable paths / 20-second worker
 │       ├── get_schema          labels / properties / patterns
 │       ├── blast_radius(sku)   typed modeled findings + bounded BFS context
 │       ├── rejection_causes    file-backed → queries/02
@@ -184,7 +184,7 @@ Rules of the flow:
   `neighbourhood`, `simulate-ui`.
 - MCP: server name `cascade`; six tool names and their input schemas;
   `read_cypher` accepts one statement up to 16 KiB, limits variable paths to
-  four hops and returned rows to 200, and runs in a five-second isolated
+  four hops and returned rows to 200, and runs in a twenty-second isolated
   worker. Its row cap bounds returned/materialized rows, not all scan/sort
   work. JSON result shapes (`row_count`, `rows`, and tool payload keys). In
   `blast_radius`, `direct_breakage` is replaced by the factual
@@ -203,8 +203,8 @@ Any change to the above is a **migration task**, not a refactor pass.
 - The MCP source connection is read-only; `simulate_change` writes only to a
   disposable copy and rolls its transaction back.
 - The context BFS stops at four hops, 2,000 nodes, 6,000 relationships or
-  four seconds between database queries; its CLI/MCP worker has a separate
-  five-second hard timeout. The legacy `queries/01_neighbourhood.cypher`
+  ten seconds between database queries; its CLI/MCP worker has a separate
+  twenty-second hard timeout. The legacy `queries/01_neighbourhood.cypher`
   enumerates paths and is not used by the main demo on wide stores.
 - Verification and golden checks fail on their first failed run; no automatic
   retry can turn a failure into a green result.

@@ -28,7 +28,7 @@ has to discover it the hard way.
 - **Bounded context walk.** The main demo uses deterministic breadth-first
   traversal over undirected stored relationships: at most 4 hops, 2,000 nodes,
   6,000 relationships and 4 seconds checked between database queries. The CLI
-  and MCP worker also impose a 5-second hard process timeout. Deeper
+  and MCP worker also impose a 20-second hard process timeout. Deeper
   connections are out of scope; a truncated result is incomplete context, not
   evidence that omitted nodes are unaffected.
 - **No time travel.** The graph is current-state. Historical change log is not
@@ -100,7 +100,7 @@ has to discover it the hard way.
 - **`read_cypher` has explicit request and result bounds.** It accepts one
   statement up to 16 KiB, rejects variable-length paths over 4 hops and literal
   `LIMIT`s over 200, adds a Relate-side outer `LIMIT 201`, and executes in a
-  5-second isolated worker. The engine result and response payload are capped
+  20-second isolated worker. The engine result and response payload are capped
   before they reach MCP; oversized responses are rejected. This bounds returned
   rows and memory held for the returned row set, but does not guarantee bounded
   scan/sort work to find them; the worker timeout is the final guard. `fetchmany`
@@ -222,27 +222,38 @@ The main demo/report/viewer use `./bin/relate neighbourhood`, a deterministic
 undirected breadth-first walk through stored relationships. It reports
 distinct node and relationship identities at shortest hop distance; cycles,
 multiple paths and duplicate display names do not merge different entities.
-It does not model deletion, causality, or the meaning of any edge. Two products
-in one category do not break each other's listings, yet both sit within four
-hops — and on the shipped store that is the majority of the neighbourhood.
+It does not model deletion, causality, or the meaning of any edge. Two
+products in one category do not break each other's listings, yet both sit
+within four hops of each other through the category hierarchy.
 
-For `PU-1004`, the 600-product store's default BFS returns **1,158 distinct
-nodes and 2,753 distinct relationships**, without hitting its node or edge
-caps. The aggregate display includes 478 objects across the counted
-`Listing`, `Page`, `Campaign`, `Rule`, `Segment` and `Feed` labels; that count
-is still context, not an impact count. The JSON result retains node IDs,
-relationship IDs, shortest hops, limits and a truncation reason.
+**The walk stops at a product.** It reports a Product it reaches but does not
+traverse *out of* it. This is a deliberate boundary, and it is the difference
+between this walk returning a change's context and returning the catalog:
 
-**The walk saturates on this store, and that is a property of the data, not
-of the limit.** The category hierarchy is two levels deep, so every product
-root reaches every other product by hop 3: across five sampled SKUs the walk
-returned 1,076–1,191 nodes, 65–71% of the 1,667-node store, with **600 of 600
-products inside each one**. Consequently this traversal cannot rank, separate
-or distinguish products — two roots have almost identical neighbourhoods — and
-the 2,000-node cap never binds on a catalog of this size. It answers "what is
-near this object", nothing more. Any claim about *what a change breaks* has to
-come from the typed model findings instead, which is where the report and the
-MCP `blast_radius` tool put theirs.
+- **Without the rule** (measured over all 600 roots on the committed store):
+  every root contained **all 600 products**, producing exactly **one** distinct
+  product set and a median pairwise Jaccard of **0.653** — two different SKUs
+  produced near-identical output. Cause: 15 brands, 8 suppliers and 5 category
+  roots each fan one product out to hundreds of others within two hops.
+- **With the rule** (current behaviour): **0 of 600** roots contain the whole
+  catalog, **593 of 600** return a distinct node-set, median Jaccard **0.213**,
+  mean 532 nodes of which 306 are sibling products that are reported but never
+  expanded through. No run hit the 2,000-node or 6,000-edge cap.
+
+For `PU-1004` the 600-product store's default BFS returns **655 distinct
+nodes and 806 distinct relationships**, including 347 sibling products, without
+hitting its node or edge caps. The aggregate display includes 478 objects
+across the counted `Listing`, `Page`, `Campaign`, `Rule`, `Segment` and `Feed`
+labels; that count is still context, not an impact count. The JSON result
+retains node IDs, relationship IDs, shortest hops, limits and a truncation
+reason. The direct-impact verdict is not part of this walk, and the model's
+two invariants are not equal in depth. The discontinuation invariant is one
+edge (`Listing -[:OFFERS]-> Product`), so across all 600 products its `added`
+count equals that product's own live-listing count exactly: the demo's
+`0 → 2` is a true result, but a one-hop one. The field-fix invariant instead
+traverses `Product → Category ← Mapping ← Feed`, and queries 02, 04, 05 and 07
+do the same — that is where multi-hop reasoning actually earns its place. The
+walk's job is context; the typed invariants' job is impact.
 
 `queries/01_neighbourhood.cypher` remains as a legacy direct-Cypher
 small-store variant. It enumerates paths, returns **478 grouped rows** on the
@@ -317,14 +328,14 @@ is kept for:
 
 | Products | Store nodes / file | Build: generate + load | Root SKU | BFS result | Direct-call time |
 | --- | --- | --- | --- | --- | --- |
-| 600 | 1,667 / 1.08 MB | 0.18 s + 4.22 s | `PU-1004` | 1,158 nodes, 2,753 relationships; complete | 0.417 s |
+| 600 | 1,667 / 1.08 MB | 0.18 s + 4.22 s | `PU-1004` | 1,158 nodes, 2,753 relationships; complete *(predates the product-boundary rule — `neighbourhood` now returns 655 / 806 for this root)* | 0.417 s |
 | 10,000 | 25,179 / 8.61 MB | 0.65 s + 48.29 s | `SU-1018` | 2,000 nodes, 2,163 relationships; `node_limit` | 0.291 s |
 | 100,000 | 250,459 / 33.29 MB | 7.35 s + 1,705.49 s | `PU-1004` | 2,000 nodes, 2,192 relationships; `node_limit` | 6.119 s |
 
-The four-second traversal budget is checked between database queries; it cannot
+The ten-second traversal budget is checked between database queries; it cannot
 interrupt a query already executing. The 100,000-product direct function call
 therefore exceeded that soft budget. CLI and MCP entry points run the walk in a
-separate worker with a five-second hard timeout, but this benchmark called the
+separate worker with a twenty-second hard timeout, but this benchmark called the
 function directly and did **not** exercise worker termination. A timed-out
 entry point returns an error, not a partial result. This boundary limits
 wall-clock exposure at those entry points; it does not make the engine's

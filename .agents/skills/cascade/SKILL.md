@@ -17,7 +17,7 @@ Imported CSV stores are separate files under `store/imported/`.
    and does not predict or prevent marketplace rejections.
 4. `read_cypher` — one read-only statement up to 16 KiB; variable paths are
    capped at four hops, returned rows at 200, and each request runs in a
-   five-second isolated worker. The row cap does not bound all scan/sort work.
+   twenty-second isolated worker. The row cap does not bound all scan/sort work.
 5. `get_schema` — labels, properties, relationship patterns.
 6. `simulate_change` — compares required-field, multiplier price-floor and discontinued/live-listing findings for a versioned `ChangeProposal` on a temporary store copy, rolls the transaction back, and returns added/removed/unchanged findings plus a dependency-ordered review plan. It never writes the source store or runs a feed sync.
 
@@ -46,7 +46,7 @@ Imported CSV stores are separate files under `store/imported/`.
 
 ## Key patterns
 
-- Neighbourhood: the CLI and `blast_radius` use deterministic BFS over stored relationships, capped at 4 hops, 2,000 nodes, 6,000 relationships and 4 seconds between database queries, with a separate five-second worker timeout; reachability alone is not proof of breakage. A truncated result is incomplete context, not evidence that omitted nodes are unaffected.
+- Neighbourhood: the CLI and `blast_radius` use deterministic BFS over stored relationships, capped at 4 hops, 2,000 nodes, 6,000 relationships and 10 seconds between database queries, with a separate five-second worker timeout; reachability alone is not proof of breakage. A truncated result is incomplete context, not evidence that omitted nodes are unaffected.
 - A modeled contract match: the rejected listing's `PUBLISHED_ON` marketplace must be reached by the feed through `PUBLISHES_TO`; that feed must map a required field for the product's category, and the product must lack that field. The synthetic store has no marketplace rejection diagnostics, so this match does not prove why the listing was rejected.
 - The fix: run `remediation` — a `gtin` backfill would clear the matched
   product/feed contract violations in the synthetic active/pending set. This

@@ -1,0 +1,72 @@
+# Publishes ONE artifact: the offline graph viewer.
+#
+# Deliberately NOT a branch deploy. `source: branch` would publish every tracked
+# file at koztechie.github.io — including docs/competitor-analysis.md,
+# docs/PUBLISH-ACTIONS.md and the publication drafts. The user-facing need is a
+# URL a judge can open to *see* the graph without cloning, and viewer.html needs
+# exactly one sibling (`vendor/cytoscape.min.js`) to do that.
+#
+# The build step asserts what it is about to publish, so a broken or empty
+# artifact fails here rather than going live.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'viewer.html'
+      - 'vendor/cytoscape.min.js'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+# Least privilege: read the repo, write only the Pages artifact.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Assemble the two-file site
+        run: |
+          set -euo pipefail
+          mkdir -p _site/vendor
+          cp viewer.html _site/index.html
+          cp vendor/cytoscape.min.js _site/vendor/cytoscape.min.js
+          # Assert what is about to be published, not just that it copied.
+          test -s _site/index.html
+          grep -q 'src="vendor/cytoscape.min.js"' _site/index.html
+          grep -q 'const G = ' _site/index.html
+          grep -q 'context_truncated' _site/index.html
+          echo "publishing exactly:"; find _site -type f -printf '  %P (%s bytes)\n'
+          # Guard against scope creep: two files, nothing else.
+          count=$(find _site -type f | wc -l)
+          [ "$count" -eq 2 ] || { echo "::error::site has $count files, expected 2"; exit 1; }
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

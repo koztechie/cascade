@@ -368,7 +368,7 @@ TOOLS = {
         "description": (
             "Run a read-only Cypher query against the Cascade catalog graph. "
             "Returns up to 200 rows, limited to one statement, a 16 KiB query, "
-            "4-hop variable paths, and a 5-second execution budget. "
+            "4-hop variable paths, and a 20-second execution budget. "
             "Variable-length patterns such as "
             "(p:Product {sku:'...'})-[*1..4]-(x) show stored connectivity; "
             "reachability alone does not establish downstream impact. "

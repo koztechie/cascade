@@ -4,28 +4,23 @@
 
 **Review an e-commerce catalog change before release with graph context and model-scoped findings.**
 
+**What it is for:** an **e-commerce catalog manager** reviewing a planned catalog change. Its context — feeds, listings, rules, campaigns and product pages — lives in spreadsheets and tribal knowledge. Cascade reads one committed graph file and returns **typed, model-scoped findings with evidence paths**, plus the connected context around them.
+
 ```bash
 git clone https://github.com/koztechie/cascade.git && cd cascade && make verify
 ```
 
 **At a glance:**
 
-**The problem:** an e-commerce change can involve feeds, listings, rules, campaigns and pages. The relevant context is scattered across spreadsheets and tribal knowledge, so teams have to piece it together by hand.
-
 **First result:** once `make verify` above is green, run `make simulate-ui`, search for `PU-1004`, keep **Discontinue product**, and press **Analyze change**. The model adds **2 live-listing findings** on a temporary copy; the linked page remains `CONTEXT` under its stored retain policy. The source store is unchanged, and nothing is sent to a marketplace.
 
 **Try the graph:** open [`viewer.html`](viewer.html) — offline, no install, no server, no network. GitHub displays an HTML file as source rather than rendering it, so open it from the clone above (or run `make viewer` to rebuild it from the current store). For a change review, `make simulate-ui` opens a local-only interface; it is not reachable from the public internet. `make verify` runs twelve gates.
 
-**Judge path:** **Watch** the [39-second current-simulator candidate](video/cascade-review-candidate.mp4) — two live simulations, rollback, on-screen captions, no voice-over — or the [90-second submitted snapshot](https://youtu.be/EuO9WT4_lPc) *(recorded 27 Nov: its scale card still reads **3,730** relationships and **476** query rows against today's 3,735 / 478, and it opens on an SQL illustration the project has since retracted — every change is listed in the [corrections register](docs/updates.md))* → **Try** the change review above → **Verify** with `make verify` → **Explore** the [benchmark](benchmark/README.md) and [architecture map](docs/architecture.md).
+**Judge path:** **Watch** the [39-second current-simulator candidate](video/cascade-review-candidate.mp4) (two live simulations, rollback, captions, no voice-over) or the [90-second submitted snapshot](https://youtu.be/EuO9WT4_lPc) *(a 27 Nov snapshot whose numbers have since changed — every correction is listed in the [corrections register](docs/updates.md))* → **Try** the change review above → **Verify** with `make verify` → **Explore** the [benchmark](benchmark/README.md) and [architecture map](docs/architecture.md).
 
 **Why Relate:** the whole graph is one **1.1 MB** file (**1,667 nodes**, **3,735 relationships**) — no signup, standard Cypher, MCP for agents; a deterministic bounded breadth-first walk makes stored context inspectable, and `simulate_change` compares before/after model findings on a temporary copy.
 
-**Limits:** the committed demo graph is synthetic; CSV import is deliberately narrow and does not connect to live systems — [limitations](docs/limitations.md), [scenario matrix](docs/scenarios.md), and the [independent benchmark](benchmark/README.md).
-
-**Use a CSV catalog:** `make import-sample` builds a separate, ignored store
-from the included publisher-labeled CC0 example. For your own catalog and channel/rule
-context, see the [CSV import guide](docs/importing-csv.md); imports never
-replace `store/catalog.rl`.
+**Independent check:** `make benchmark` runs 20 hand-authored scenarios three times against Cascade, direct SQLite joins and CSV-table lookups on a separate fixture. All three methods return the same answer — **100% precision and recall, 0 false positives and negatives, 120/120 finding sets, 60/60 action plans** — which establishes correctness parity, not a speed advantage. `make check-claims` re-runs it and compares those metrics against the committed snapshot on every run. Raw results and method under [`benchmark/`](benchmark/README.md).
 
 [![The offline viewer: one click highlights connected nodes and stored relationships](video/viewer.gif)](viewer.html)
 
@@ -41,17 +36,21 @@ Which rejected listings match a required-field contract on their modeled marketp
 
 The repository retains **seven numbered query files**. `queries/01_neighbourhood.cypher` is the legacy direct-Cypher path version for small stores; the demo, report and viewer use the bounded BFS command instead. Avoid the legacy path query on wide catalogs.
 
-For `PU-1004` in the committed 600-product store, the default traversal returns **1,158 distinct nodes and 2,753 distinct relationships** within four hops, without hitting its 2,000-node or 6,000-edge caps.
+For `PU-1004` in the committed 600-product store, the default traversal returns **655 distinct nodes and 806 distinct relationships** within four hops, without hitting its 2,000-node or 6,000-edge caps.
 
-**Measure the walk before trusting it: it saturates.** On this store *every* product root reaches **all 600 products** by hop 3, because the two-level category hierarchy connects the entire catalog. Across five sampled SKUs the walk returned 1,076–1,191 nodes — 65–71% of the 1,667-node store — and `neighbourhood` prints that coverage with the result. So the walk answers *what is near this object* and cannot answer *what is special about it*: reachability is context, not causality, and the caps only start to matter on a wider catalog. **The discriminative result is the typed one** — `PU-1004` goes from 0 to 2 model findings with evidence paths, which is what `make report` returns.
+**What the walk includes** — measured over all 600 roots, not a sample: it follows the product's own relationships and deliberately does not continue *out of* another product, because a product is a boundary of the change rather than a conduit to other changes. Without that rule the store's 15 brands, 8 suppliers and 5 category roots collapse every root into the whole catalog. With it, 0 of 600 roots contain the entire catalog, 593 of 600 return a distinct node-set, and median pairwise overlap is 0.21 (mean 532 nodes, 306 of them sibling products reported but never expanded through). `neighbourhood` prints exactly what it returned. Reachability stays context rather than causality, the caps only start to matter on a wider catalog, and the discriminative result is the typed one: `PU-1004` goes from 0 to 2 model findings with evidence paths, which is what `make report` returns.**
 
-**The walk-through, no Cypher:** run `make simulate-ui`, open its local URL, choose any SKU by search, select a discontinuation or a `gtin`, `price` or `cost` change, and press **Analyze change**. Review the model verdict, before/after finding diff, one stored evidence path, and suggested actions; copy the summary into a ticket. The proposal is evaluated on a temporary copy and rolled back, leaving the source store unchanged. This local interface does not apply the proposal to a live system.
+**The walk-through, no Cypher:** run `make simulate-ui`, open its local URL, choose any SKU by search, select a discontinuation or a `gtin`, `price` or `cost` change, and press **Analyze change**. Review the model verdict, before/after finding diff, one stored evidence path, and suggested actions; copy the summary into a ticket. The local interface applies nothing to a live system — proposals run on a temporary copy and roll back, as above.
 
-**In business words:** the primary user is an **e-commerce catalog manager** reviewing a planned catalog change before release. A **product** belongs to a **category**, with **listings** on marketplaces; a **feed** has a synthetic required-field contract (any `gtin` `required` flag is a demo fixture, not a statement of live marketplace rules; product/category GTIN eligibility exceptions are not modeled; a match does not prove why a listing was rejected); **rules/campaigns** point at categories; **pages** link products. The same graph can also be read through six MCP tools or inspected in `viewer.html`, `make report` and the optional local simulation UI.
-
-**Honest edges:** findings are candidates for review, not verdicts; an empty blast radius is not proof of safety (query `03` prints what the graph is missing); the pattern is a known dependency graph — the domain adds what *counts* as a consequence. Limits (restricted import schema, live page HTTP behavior, live integrations) are named in [limitations](docs/limitations.md) and the [scenario matrix](docs/scenarios.md).
+**In business words:** a **product** belongs to a **category**, with **listings** on marketplaces; a **feed** carries a required-field contract — any `gtin` `required` flag is a demo fixture, not a statement of live marketplace rules; **rules/campaigns** point at categories; **pages** link products. GTIN eligibility exceptions, and what a missing field does or does not prove about a rejection, are in [limitations](docs/limitations.md). The same graph reads through six MCP tools, `viewer.html`, `make report` and the optional local simulation UI.
 
 **Independent check:** `make benchmark` compares exact modeled findings and action plans on a separate hand-authored 20-scenario fixture against Cascade, straightforward SQLite SQL, and CSV-table lookups. The fixture, pre-recorded expected answers, methodology, raw results, and Devpost-ready summary are under [`benchmark/`](benchmark/README.md). The synthetic benchmark is not practitioner or production validation.
+
+## Scope and limits
+
+The committed demo graph is **synthetic**; CSV import is deliberately narrow and does not connect to live systems. Findings are candidates for review, not verdicts — **an empty result is not proof of safety** (query `03` prints what the graph is missing). The pattern is a known dependency graph; the domain is what decides what *counts* as a consequence. Restricted import schema, live page HTTP behaviour and live integrations are listed in [limitations](docs/limitations.md) and the [scenario matrix](docs/scenarios.md).
+
+To use your own catalog: `make import-sample` builds a separate, ignored store from the included publisher-labeled CC0 example; see the [CSV import guide](docs/importing-csv.md). Imports never replace `store/catalog.rl`.
 
 ## Run it
 
@@ -104,7 +103,7 @@ The MCP connection to the source is read-only by default, whether or not
 `simulate_change` uses its own disposable copy and rolls back before returning.
 `make verify` checks source preservation and write refusal. Results carry their
 own honesty: `read_cypher` accepts one statement up to 16 KiB, limits variable
-paths to four hops and responses to 200 rows, and runs in a five-second worker;
+paths to four hops and responses to 200 rows, and runs in a twenty-second worker;
 larger result payloads are rejected. The row limit bounds returned rows, not
 all scan/sort work. Ask: *"What findings would appear if we discontinue PU-1004?"*
 
@@ -156,7 +155,10 @@ Every number here comes from a run, not from typing: `make check-claims` opens
 the committed store and re-reads the headline figures
 (**1,667 · 3,735 · 600 products · 553**, the four query row counts above, the
 gate and tool counts), so a store rebuilt with different counts fails the gate
-instead of contradicting this README. `make verify` — twelve gates over query
+instead of contradicting this README. Green alone does not prove the gates look
+at the right things, so the [mutation registry](docs/mutation-testing.md)
+records 23 injected defects and whether a gate rejected each one (22 caught, one
+shown to be behaviour-preserving). `make verify` — twelve gates over query
 outputs, MCP/CLI parity, baselines, read-only mutation probes, CLI result
 semantics and determinism — ends `== verify: OK ==`; `make golden` checks demo,
 report and verify output byte for byte; and the engine pin is reconciled with
@@ -170,10 +172,10 @@ explicit writer — verification data is disposable, and CI asserts a clean tree
 
 ## How this maps to the judging criteria
 
-- **Creativity** — a Relate-backed workflow focused on e-commerce catalog and feed change reviews.
+- **Creativity** — the same change is answered in two deliberately separate ways: a typed, model-scoped verdict with evidence paths (`make report`, `simulate_change`) and a bounded graph-context walk (`neighbourhood`), over one committed `.rl` file. The separation is the idea — the walk explains what is connected, the invariants decide what is affected.
 - **Relate and connected context** — single-file store, six Cypher checks plus a bounded deterministic BFS neighbourhood, six MCP tools; context stays separate from typed modeled findings.
 - **Functionality and completeness** — twelve gates from a fresh clone; `make verify` installs its pinned client on first run, then report, demo, viewer and optional simulation UI work locally.
-- **Usefulness** — the weekly spreadsheet conversation moved into a graph; the verdict pastes into a ticket.
+- **Usefulness** — the weekly spreadsheet conversation becomes one command whose output is built to be pasted into a ticket: `make report` opens with the modeled verdict, names the next step, and never changes the source store.
 - **Documentation and reproducibility** — this README; `docs/` (agent transcript, form inventory, the step-by-step [publication actions](docs/PUBLISH-ACTIONS.md) for the pages that cannot be fixed from git, [competitor snapshot](docs/competitor-analysis.md) — internal, Ukrainian, dated 21 Nov — limitations); seed-42 generator; synthetic-data disclosure.
 
 ## Where the data lives

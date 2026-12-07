@@ -137,6 +137,60 @@ class ProposalValidationTests(unittest.TestCase):
                            "field": "description", "value": "x"}},
             "field")
 
+    def test_blank_sku_is_rejected(self):
+        # An empty SKU would match nothing, so `_product_state` would fail
+        # later with a misleading "no Product matches SKU" instead of naming
+        # the actual mistake.
+        self.rejects({"version": 1, "sku": "   ",
+                      "operation": {"type": "discontinue_product"}},
+                     "proposal sku must be a non-empty string")
+
+    def test_operation_must_be_an_object(self):
+        self.rejects({"version": 1, "sku": "PU-1004",
+                      "operation": "discontinue_product"},
+                     "proposal operation must be an object")
+
+    def test_discontinue_product_accepts_only_the_type_field(self):
+        self.rejects({"version": 1, "sku": "PU-1004",
+                      "operation": {"type": "discontinue_product",
+                                    "sku": "PU-1004"}},
+                     "accepts only the type field")
+
+    def test_set_product_field_requires_exactly_three_keys(self):
+        self.rejects({"version": 1, "sku": "PU-1004",
+                      "operation": {"type": "set_product_field",
+                                    "field": "gtin"}},
+                     "exactly type, field and value")
+
+    def test_gtin_must_be_a_non_empty_string(self):
+        for value in ("", "   "):
+            with self.subTest(value=repr(value)):
+                self.rejects({"version": 1, "sku": "PU-1004",
+                              "operation": {"type": "set_product_field",
+                                            "field": "gtin",
+                                            "value": value}},
+                             "gtin value must be a non-empty string")
+
+    def test_gtin_length_and_nul_are_rejected(self):
+        for value in ("x" * 129, "bad\x00gtin"):
+            with self.subTest(length=len(value)):
+                self.rejects({"version": 1, "sku": "PU-1004",
+                              "operation": {"type": "set_product_field",
+                                            "field": "gtin",
+                                            "value": value}},
+                             "gtin value is too long or contains NUL")
+
+    def test_price_and_cost_must_be_finite_non_negative_numbers(self):
+        for field, value in (("price", -1), ("price", "abc"),
+                             ("price", True), ("cost", float("nan")),
+                             ("cost", float("inf"))):
+            with self.subTest(field=field, value=repr(value)):
+                self.rejects({"version": 1, "sku": "PU-1004",
+                              "operation": {"type": "set_product_field",
+                                            "field": field,
+                                            "value": value}},
+                             "must be a finite non-negative number")
+
 
 class CommandLineErrorTests(unittest.TestCase):
     def run_relate(self, *args, stdin=""):
@@ -181,6 +235,68 @@ class CommandLineErrorTests(unittest.TestCase):
         self.assertIn("already in use", message)
         self.assertIn("--port", message)
         self.assertNotIn("Traceback", message)
+
+
+class ReportAssemblyTests(unittest.TestCase):
+    """`scripts/report.sh` must refuse or render every assembly branch.
+
+    `make report` is the artifact people paste into a ticket, and gate 11 only
+    ever exercises the malformed-JSON failure. These three scenarios run the
+    real script against the committed store (read-only) for the branches no
+    gate touches: an unknown SKU, a MODELED_RISK assessment, and a SKU whose
+    stored page policy actually produces an unpublish verdict plus a plural
+    feed count.
+    """
+
+    def run_report(self, sku):
+        return subprocess.run(
+            ["bash", str(ROOT / "scripts" / "report.sh"),
+             str(ROOT / "store" / "catalog.rl")],
+            cwd=str(ROOT), env=dict(os.environ, SKU=sku),
+            capture_output=True, text=True, timeout=180)
+
+    def test_unknown_sku_fails_before_any_impact_verdict(self):
+        completed = self.run_report("SKU-NOT-REAL")
+        self.assertEqual(completed.returncode, 1, completed.stdout)
+        self.assertIn(
+            "report.sh: invalid direct_counts result: "
+            "expected one row for the requested SKU; got 0",
+            completed.stderr)
+        self.assertNotIn("Traceback", completed.stderr)
+        # The header names the identifier we do have instead of inventing a
+        # product name, and no verdict may follow a SKU we could not resolve.
+        self.assertEqual(
+            completed.stdout.splitlines()[0],
+            "# Cascade impact report — `SKU-NOT-REAL`")
+        self.assertNotIn("**Modeled direct impacts:**", completed.stdout)
+
+    def test_modeled_risk_assessment_is_rendered_and_consistency_checked(self):
+        completed = self.run_report("AU-1028")
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertIn("**Modeled direct impacts:**", completed.stdout)
+        self.assertIn("`MODELED_RISK`", completed.stdout)
+        self.assertIn("missing fields: 1", completed.stdout)
+        self.assertIn("required-rule category coverage: 1/1", completed.stdout)
+
+    def test_unpublish_verdict_and_plural_feed_count_are_rendered(self):
+        completed = self.run_report("KR-1000")
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertIn(
+            "1 linked product page — CONFIRMED by stored policy (unpublish)",
+            completed.stdout)
+        self.assertIn("2 feeds are attached", completed.stdout)
+        self.assertNotIn("no linked product pages", completed.stdout)
+
+    def test_unsupported_page_policy_is_reported_as_review(self):
+        # SU-1008's stored lifecycle policy is missing, so its linked page
+        # must be called out as REVIEW. Dropping that branch would leave the
+        # report claiming there are no linked pages at all.
+        completed = self.run_report("SU-1008")
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertIn(
+            "1 linked product page — REVIEW (policy missing or unsupported)",
+            completed.stdout)
+        self.assertNotIn("no linked product pages", completed.stdout)
 
 
 if __name__ == "__main__":

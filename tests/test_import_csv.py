@@ -205,6 +205,105 @@ class CSVImportTests(unittest.TestCase):
         self.assertIn("unrecognized record_type 'mystery'", message)
         self.assertFalse(self.store.exists())
 
+    def test_row_level_validation_branches_each_report_their_own_error(self):
+        # One bad row per branch: a regression that dropped any single check
+        # would let malformed rows into a store that claims to be validated.
+        with CATALOG.open(newline="", encoding="utf-8") as stream:
+            catalog_rows = list(csv.DictReader(stream))
+        anchor = catalog_rows[0]
+        bad_catalog = self.directory / "bad-rows-catalog.csv"
+        bad_catalog.write_text(csv_text(csv_import.CATALOG_HEADERS, catalog_rows + [
+            dict(anchor, sku="SKU-BAD-STATUS", status="exploded"),
+            dict(anchor, sku="SKU-BAD-STOCK", stock="many"),
+            dict(anchor, sku="SKU-NEG-STOCK", stock="-5"),
+        ]), encoding="utf-8")
+
+        with RELATIONSHIPS.open(newline="", encoding="utf-8") as stream:
+            relationship_rows = list(csv.DictReader(stream))
+        mapping = next(row for row in relationship_rows
+                       if row["record_type"] == "mapping")
+        relationship_rows.extend([
+            # duplicate listing_id
+            {"record_type": "listing", "product_sku": "SKU-30001",
+             "listing_id": "LIST-SKU-30001", "listing_status": "live",
+             "channel": "Sample Marketplace"},
+            # unrecognized listing_status
+            {"record_type": "listing", "product_sku": "SKU-30001",
+             "listing_id": "LIST-BAD-STATUS", "listing_status": "frozen",
+             "channel": "Sample Marketplace"},
+            # only the modeled gtin mapping is supported
+            dict(mapping, category="Audio", field="price"),
+            # required must be true or false
+            dict(mapping, category="Audio", required="perhaps"),
+            # one feed may not point at more than one channel
+            dict(mapping, category="Audio", channel="Other Marketplace"),
+            # duplicate feed/category/field identity
+            dict(mapping, category="Decor"),
+            # unrecognized rule_type
+            {"record_type": "rule", "category": "Office",
+             "rule_id": "RULE-BAD-TYPE", "rule_type": "discount",
+             "rule_value": "1.5"},
+            # duplicate rule_id
+            {"record_type": "rule", "category": "Audio",
+             "rule_id": "price-floor-audio", "rule_type":
+             "price_floor_multiplier", "rule_value": "1.35"},
+        ])
+        bad_relationships = self.directory / "bad-rows-relationships.csv"
+        bad_relationships.write_text(
+            csv_text(csv_import.RELATIONSHIP_HEADERS, relationship_rows),
+            encoding="utf-8")
+
+        with self.assertRaises(csv_import.ImportError) as raised:
+            csv_import.import_csv(bad_catalog, bad_relationships, self.store)
+        message = str(raised.exception)
+        for expected in (
+                "unrecognized status 'exploded'",
+                "stock must be a non-negative integer",
+                "duplicate listing_id 'LIST-SKU-30001'",
+                "unrecognized listing_status 'frozen'",
+                "only the modeled 'gtin' mapping is supported",
+                "required must be true or false",
+                "points to more than one channel",
+                "duplicate feed/category/field mapping",
+                "unrecognized rule_type 'discount'",
+                "duplicate rule_id 'price-floor-audio'"):
+            with self.subTest(expected=expected):
+                self.assertIn(expected, message)
+        self.assertFalse(self.store.exists())
+
+    def test_a_catalog_without_a_single_valid_product_row_is_rejected(self):
+        with CATALOG.open(newline="", encoding="utf-8") as stream:
+            catalog_rows = list(csv.DictReader(stream))
+        empty_catalog = self.directory / "all-invalid-catalog.csv"
+        empty_catalog.write_text(
+            csv_text(csv_import.CATALOG_HEADERS,
+                     [dict(row, status="exploded") for row in catalog_rows]),
+            encoding="utf-8")
+        with self.assertRaisesRegex(
+                csv_import.ImportError,
+                "catalog: at least one valid product row is required"):
+            csv_import.import_csv(empty_catalog, RELATIONSHIPS, self.store)
+        self.assertFalse(self.store.exists())
+
+    def test_destination_guards_refuse_destructive_targets(self):
+        # None of these guards had a test: an import that followed a symlink,
+        # overwrote its own input CSV, or accepted a non-HTTP source URL would
+        # destroy or mislabel data while still reporting success.
+        with self.assertRaisesRegex(csv_import.ImportError,
+                                    "must not overwrite an input CSV"):
+            csv_import.import_csv(CATALOG, RELATIONSHIPS, CATALOG)
+        with self.assertRaisesRegex(csv_import.ImportError,
+                                    "source URL must use http:// or https://"):
+            csv_import.import_csv(
+                CATALOG, RELATIONSHIPS, self.store, SOURCE_NAME,
+                "ftp://example.invalid/catalog.csv")
+        link = self.directory / "link.rl"
+        link.symlink_to(self.store)
+        with self.assertRaisesRegex(csv_import.ImportError,
+                                    "must not be a symbolic link"):
+            csv_import.import_csv(CATALOG, RELATIONSHIPS, link)
+        self.assertFalse(self.store.exists())
+
     def test_malformed_csv_fails_with_a_row_error_without_a_store(self):
         malformed = self.directory / "malformed.csv"
         malformed.write_text(

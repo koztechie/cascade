@@ -146,6 +146,55 @@ class GraphWalkTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             bounded_neighbourhood(self.conn, "ROOT", max_seconds=float("nan"))
 
+    def test_a_sibling_product_is_reported_but_never_expanded_through(self):
+        """The product boundary is the whole point of the walk.
+
+        Regression guard: without it, one product reaches every other product
+        through brand/supplier/category hubs and the walk returns the entire
+        catalog from every root — measured at 600/600 roots containing all 600
+        products, one distinct product set, median Jaccard 0.653. The fix is
+        that a Product is reported as context but is not added to the frontier.
+        """
+        self.conn.execute(
+            "CREATE (root:Product {sku:'A'}), (other:Product {sku:'B'}), "
+            "(br:Brand {name:'SharedBrand'}), "
+            "(cat:Category {name:'SharedCategory'}), "
+            "(deep:Rule {name:'only-reachable-through-B'}), "
+            "(near:Rule {name:'reachable-from-A'})")
+        self.conn.execute(
+            "MATCH (root:Product {sku:'A'}), (br:Brand {name:'SharedBrand'}) "
+            "CREATE (root)-[:HAS_BRAND]->(br)")
+        self.conn.execute(
+            "MATCH (br:Brand {name:'SharedBrand'}), "
+            "(other:Product {sku:'B'}) "
+            "CREATE (br)-[:HAS_BRAND]->(other)")
+        self.conn.execute(
+            "MATCH (other:Product {sku:'B'}), "
+            "(cat:Category {name:'SharedCategory'}) "
+            "CREATE (other)-[:IN_CATEGORY]->(cat)")
+        self.conn.execute(
+            "MATCH (cat:Category {name:'SharedCategory'}), "
+            "(deep:Rule {name:'only-reachable-through-B'}) "
+            "CREATE (cat)-[:HIT_BY]->(deep)")
+        self.conn.execute(
+            "MATCH (root:Product {sku:'A'}), "
+            "(near:Rule {name:'reachable-from-A'}) "
+            "CREATE (root)-[:HIT_BY]->(near)")
+
+        result = bounded_neighbourhood(self.conn, "A")
+        labels = {(n["label"], n["name"]) for n in result["nodes"]}
+
+        # The sibling product is context a reviewer should still see.
+        self.assertIn(("Product", "B"), labels)
+        # But nothing beyond it is pulled in: B's own category and rule are
+        # not this change's context, and expanding B is how one root reaches
+        # the whole catalog.
+        self.assertNotIn(("Category", "SharedCategory"), labels)
+        self.assertNotIn(("Rule", "only-reachable-through-B"), labels)
+        # Control: A's own relationships are still followed normally.
+        self.assertIn(("Rule", "reachable-from-A"), labels)
+        self.assertFalse(result["truncated"])
+
 
 class ReadCypherBoundsTests(unittest.TestCase):
     def setUp(self):
