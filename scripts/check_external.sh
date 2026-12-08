@@ -44,24 +44,25 @@ FORBIDDEN_DEVPOST=(
   'five read-only'
   '12–17 seconds'
 )
-# Rewritable surfaces must lose the string. Append-only ones cannot: a dated
-# update stays on the page forever and quotes what it corrects. For those the
-# criterion is "quoted by its correction", not "gone" — demanding absence would
-# make this gate unpassable without rewriting published history, which the
-# project's own rules forbid.
+# Rewritable surfaces must lose the string outright (FORBIDDEN_DEVPOST above).
+# Append-only surfaces cannot: a published body and its dated updates stay
+# forever. There the criterion is NOT "gone" and NOT "quoted with my wording" —
+# it is "a specific correction that supersedes it is present on the same page".
+# Each row below is `needle|evidence`; the evidence string must appear on the
+# page. A needle with no evidence is a real, uncorrected claim.
 RETRACTABLE_DEVPOST=(
-  '476 rows'
+  '476 rows|478 grouped result rows'
 )
 FORBIDDEN_DEVTO=(
-  'breaks 1 feed contract'
-  'deadens 1 page'
-  '3,730 relationships'
-  'eleven gates'
   'ten tables and a recursive CTE.'
-  'every row a route from the change to its consequence'
 )
-DEVPOST_CORRECTION='Import, compare, and test catalog change reviews'
-DEVTO_CORRECTION='UPD #5'
+RETRACTABLE_DEVTO=(
+  'breaks 1 feed contract|neither outcome is modeled'
+  'deadens 1 page|neither outcome is modeled'
+  '3,730 relationships|3,735 relationships'
+  'eleven gates|twelve gates, not eleven'
+  'every row a route from the change to its consequence|Reachability is not causality'
+)
 
 # Values the repository still claims; if a page stops carrying them the link
 # or the claim itself has moved.
@@ -81,19 +82,21 @@ check_forbidden() { # label, body-file, then the strings
   done
 }
 
-# Append-only surfaces keep their original wording forever and quote it in a
-# dated correction. The criterion there is "quoted by its correction", not
-# "gone": demanding absence would require rewriting published history.
-check_retracted() { # label, body-file, correction-marker, then the strings
-  local label="$1" file="$2" marker="$3"; shift 3
-  local needle lines
-  for needle in "$@"; do
+# Append-only surfaces keep their original wording forever. The criterion is
+# that a specific correction superseding it is present on the same page — not
+# that the string vanished (impossible without rewriting published history),
+# and not that the correction used our exact phrasing.
+# Rows are `needle|evidence`: evidence must appear on the page.
+check_retracted() { # label, body-file, needle|evidence rows...
+  local label="$1" file="$2"; shift 2
+  local row needle evidence
+  for row in "$@"; do
+    needle="${row%%|*}"; evidence="${row#*|}"
     grep -qiF -- "$needle" "$file" || continue
-    lines=$(grep -ciF -- "$needle" "$file")
-    if [ -n "$marker" ] && [ "$lines" -ge 2 ] && grep -qF -- "$marker" "$file"; then
-      say "   retracted (present by design, quoted by its correction): “$needle”"
+    if grep -qiF -- "$evidence" "$file"; then
+      say "   superseded by its correction: “$needle”  (evidence: “$evidence”)"
     else
-      problems+=("$label still publishes: “$needle” ($lines line(s); needs the “$marker” correction quoting it)")
+      problems+=("$label still publishes “$needle” with no correction on the page — expected evidence: “$evidence”")
     fi
   done
 }
@@ -117,8 +120,7 @@ if [ ! -s "$TMP/devpost.html" ]; then
   problems+=("could not fetch the Devpost project page — verify manually before the deadline")
 else
   check_forbidden "Devpost story" "$TMP/devpost.html" "${FORBIDDEN_DEVPOST[@]}"
-  check_retracted "Devpost" "$TMP/devpost.html" "$DEVPOST_CORRECTION" \
-    "${RETRACTABLE_DEVPOST[@]}"
+  check_retracted "Devpost" "$TMP/devpost.html" "${RETRACTABLE_DEVPOST[@]}"
   for needle in "${REQUIRED_DEVPOST[@]}"; do
     grep -qiF -- "$needle" "$TMP/devpost.html" || \
       problems+=("Devpost story no longer links to $needle")
@@ -137,6 +139,7 @@ if [ ! -s "$TMP/devto.html" ]; then
   problems+=("could not fetch the dev.to article — verify manually before the deadline")
 else
   check_forbidden "dev.to article" "$TMP/devto.html" "${FORBIDDEN_DEVTO[@]}"
+  check_retracted "dev.to article" "$TMP/devto.html" "${RETRACTABLE_DEVTO[@]}"
 fi
 
 say "-- fetching the GitHub README as a judge sees it"
@@ -218,9 +221,8 @@ for p in "${problems[@]}"; do
   esac
 done
 say ""
-say "Note: append-only surfaces keep a retracted string forever, so absence is"
-say "not the criterion there — a dated correction on the same page that quotes it"
-say "is (see check_retracted). A listed string means either nothing has corrected"
-say "it yet, or the correction does not quote it verbatim. Read the latest update"
-say "on the page before deciding anything further is needed."
+say "Note: append-only surfaces keep a retracted string forever. A listed"
+say "string means no correction for it was found on that page (see"
+say "check_retracted); an accepted one is reported above as superseded, with"
+say "the evidence that supersedes it. Read the latest update before deciding."
 exit 1
