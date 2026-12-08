@@ -91,7 +91,7 @@ Connected context for a discontinued product; modeled direct impacts in a separa
 3/ Solo Relate hackathon entry: graph context plus a separate report of modeled direct impacts. Write-up → https://dev.to/koztechie/i-stopped-guessing-what-a-product-change-breaks-and-answered-it-with-one-cypher-question-1j5i · Code → https://github.com/koztechie/cascade
 ```
 
-**Зображення (одне до поста):** `docs/devto-cover.png` (**1000×420**, той самий
+**Зображення (одне до поста):** `docs/devto-cover.png` (**2000×840**, той самий
 візуал, що й у статті); альтернатива — `video/viewer.gif` (720×406, 1.71 МБ).
 
 **Порядок дій:** обрати A *або* B → вставити текст → прикріпити одне зображення

@@ -234,15 +234,15 @@ date, and `#5` is no longer last.
 
 ---
 
-## 5. dev.to — append UPD #5
+## 5. dev.to — append UPD #5 and UPD #6, replace the cover
 
 **Where:** `https://dev.to/koztechie/…/edit`.
 
 **Delete nothing.** Put the cursor at the very end of the body — after the
 existing `UPD #4 …` block and its `Details:` line — press Enter twice, and
-paste **from the line starting `**UPD #5 — 6 December 2026 (Kyiv):**` to the
-end of that `Details:` line** in [`docs/devto-article.md`](devto-article.md)
-(currently lines 108–124).
+paste **everything from the line starting `**UPD #5 — 6 December 2026 (Kyiv):**`
+to the end of the file** in [`docs/devto-article.md`](devto-article.md)
+(UPD #5 = lines 108–124, UPD #6 = lines 126–132; paste both, in that order).
 
 Insert the real Kyiv time when you post; the draft deliberately carries none
 rather than a fabricated one.
@@ -260,6 +260,11 @@ UPD #5 corrects everything `make check-external` still reports on the article:
 - the benchmark, with correctness numbers only — **no timings**, because they
   move between runs.
 
+**Cover (same session):** in the editor's cover/image slot upload
+`docs/devto-cover.png` — **2000×840**, slogan *"Know what breaks before you
+change it."*, one change → two modeled findings, same dark palette. Only the
+cover image changes; the article body is appended to, never rewritten.
+
 Optional: fix the five image `alt` strings in the editor (they still say
 "eleven gates", "five read-only tools", "130 nodes", "blast radius", "ten
 tables"). Alt text is not body copy, so editing it does not rewrite the article.
@@ -269,10 +274,18 @@ tables"). Alt text is not body copy, so editing it does not rewrite the article.
 ```bash
 curl -sL -A "Mozilla/5.0" https://dev.to/koztechie/i-stopped-guessing-what-a-product-change-breaks-and-answered-it-with-one-cypher-question-1j5i > /tmp/devto.html
 printf 'UPD #5: %s (expect 1)\n' "$(grep -cF 'UPD #5' /tmp/devto.html)"
+printf 'UPD #6: %s (expect 1)\n' "$(grep -cF 'UPD #6' /tmp/devto.html)"
 printf 'UPD #4: %s (expect 1 — nothing rewritten)\n' "$(grep -cF 'UPD #4' /tmp/devto.html)"
 printf '478 rows: %s (expect >=1)\n' "$(grep -cF '478 rows' /tmp/devto.html)"
 printf 'twelve gates: %s (expect >=1)\n' "$(grep -cF 'twelve gates' /tmp/devto.html)"
 printf 'install.sh: %s (expect 0)\n' "$(grep -cF 'relatedb.ai/install.sh | bash' /tmp/devto.html)"
+# cover: the uploaded image must be the new board (dev.to may serve a resized
+# copy, so a mismatch means "look at it", not "it failed")
+COVER=$(grep -oE 'https://media\.dev\.to/[^"]+\.(png|jpg|jpeg|webp)' /tmp/devto.html | head -1)
+if [ -n "$COVER" ]; then
+  curl -sL "$COVER" -o /tmp/devto-cover-live.png
+  python3 -c "from PIL import Image; s=Image.open('/tmp/devto-cover-live.png').size; print('cover:', s, '->', 'OK' if s==(2000,840) else 'check visually: the card must read \"Know what breaks before you change it.\"')"
+fi
 ```
 
 Note: the body text *around* UPD #5 will still contain the old numbers. That is
